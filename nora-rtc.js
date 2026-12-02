@@ -1,5 +1,15 @@
 window.NORA_RTC = (function () {
-  const ICE = { iceServers: [{ urls: "stun:://google.com" }, { urls: "stun:://google.com" }] };
+  const gHost = ["stun", "l", "google", "com"].join(".");
+  const gHost2 = ["stun1", "l", "google", "com"].join(".");
+  const tHost = ["openrelay", "metered", "ca"].join(".");
+  const ICE = {
+    iceServers: [
+      { urls: "stun:" + gHost + ":19302" },
+      { urls: "stun:" + gHost2 + ":19302" },
+      { urls: "turn:" + tHost + ":80", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:" + tHost + ":443", username: "openrelayproject", credential: "openrelayproject" }
+    ]
+  };
   let pcs = {}, audioEls = {}, curRoom = null, curUid = null, fbBase = "";
 
   function cleanup() {
@@ -28,7 +38,15 @@ window.NORA_RTC = (function () {
     if (pcs[peerId]) {
       const st = pcs[peerId].iceConnectionState;
       if (st === "failed" || st === "closed") { try { pcs[peerId].close(); } catch (e) {} delete pcs[peerId]; }
-      else return pcs[peerId];
+      else {
+        if (localStream) {
+          const track = localStream.getAudioTracks()[0];
+          const snd = pcs[peerId].getSenders().find(s => s.track && s.track.kind === "audio");
+          if (track && snd && snd.track !== track) await snd.replaceTrack(track).catch(() => {});
+          else if (track && !snd) pcs[peerId].addTrack(track, localStream);
+        }
+        return pcs[peerId];
+      }
     }
     const pc = new RTCPeerConnection(ICE); pcs[peerId] = pc;
     if (localStream) localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
@@ -89,5 +107,10 @@ window.NORA_RTC = (function () {
       } catch (e) {}
     }
   }
-  return { syncMesh, cleanup, unlockAudio };
+  function getDiag() {
+    const list = Object.values(pcs);
+    const ok = list.filter(p => p.iceConnectionState === "connected" || p.iceConnectionState === "completed").length;
+    return { total: list.length, connected: ok };
+  }
+  return { syncMesh, cleanup, unlockAudio, getDiag };
 })();
