@@ -79,3 +79,16 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .seat-mic-on{position:absolute;bottom:-3px;left:-3px;background:linear-gradient(135deg,#10b981,#34d399);color:#06281e;font-size:9px;padding:1px 5px;border-radius:99px;font-weight:900;box-shadow:0 0 8px rgba(52,211,153,.7)}
 .mic-status-bar{display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800;margin-bottom:6px}
 .room-mini-orb{position:fixed;right:14px;bottom:76px;z-index:990;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#4c1d95,#db2777);border:2px solid #fde68a;box-shadow:0 8px 26px rgba(244,114,182,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;animation:micWaveRing 1.6s infinite}
+body.in-room-mode .topbar,body.in-room-mode .bottom-nav{display:none!important}
+body.in-room-mode .app-shell{height:100dvh;min-height:100dvh;overflow:hidden}
+body.in-room-mode .main-view{padding:0;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.nora-fs-room{display:flex;flex-direction:column;height:100%;width:100%;background:radial-gradient(circle at 50% 18%,rgba(153,27,27,.32) 0%,rgba(49,16,47,.45) 38%,#110e1b 82%);overflow:hidden}
+.fs-room-hdr{padding:11px 13px 9px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(17,14,27,.75);backdrop-filter:blur(12px);border-bottom:1px solid rgba(248,113,113,.2);flex-shrink:0}
+.fs-stage{padding:12px 12px 6px;flex-shrink:0}
+.fs-stage .seat-grid{margin:0;gap:10px 8px}
+.fs-stage .seat-circle{width:58px;height:58px;background:radial-gradient(circle at 30% 25%,rgba(239,68,68,.22),rgba(24,16,32,.92));border:1.5px solid rgba(248,113,113,.38);box-shadow:inset 0 0 14px rgba(220,38,38,.25),0 4px 12px rgba(0,0,0,.35)}
+.fs-stage .seat-num{background:linear-gradient(135deg,#ef4444,#b91c1c);border:1.5px solid #fde68a}
+.fs-chat-wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 12px 6px}
+.fs-chat-box{flex:1;min-height:0;overflow-y:auto;background:rgba(14,11,22,.62);border:1px solid rgba(248,113,113,.18);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.fs-dock{padding:8px 11px 12px;display:flex;align-items:center;gap:6px;background:rgba(17,14,27,.94);border-top:1px solid rgba(248,113,113,.22);flex-shrink:0}
+.ruby-btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;border:1px solid rgba(253,230,138,.45);box-shadow:0 4px 14px rgba(239,68,68,.38);cursor:pointer}
