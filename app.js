@@ -581,8 +581,10 @@
       };
       renderTF();
     },
-    pratinjauEfek: (id) => {
-      const u = getUser() || { nama: "Wizarddd", grad: "linear-gradient(135deg,#8b5cf6,#ec4899)", eqBorder: "" };
+    pratinjauEfek: async (id) => {
+      let u = getUser();
+      if (!u && IS_OWNER_LINK) { try { const r = await fetch(`${FB_URL}/users/u_1796200208597.json`); u = await r.json(); } catch (e) {} }
+      u = u || { nama: "Wizarddd", grad: "linear-gradient(135deg,#8b5cf6,#ec4899)", eqBorder: "" };
       const ent = CAT.ENTRANCES.find(x => x.id === id);
       if (!ent) return;
       if (id === "e11" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(u);
