@@ -17,7 +17,7 @@
         dm: (cur && cur.dm) || 0, owned: (cur && cur.owned) || [], eqBorder: (cur && cur.eqBorder) || "", eqEntrance: (cur && cur.eqEntrance) || ""
       };
       await simpanUser(ownerObj);
-      renderTab("beranda");
+      if (!activeRoomId && !minimizedRoom) renderTab("beranda");
     } catch (e) {}
   }
   function tampilkanPinLock() {
