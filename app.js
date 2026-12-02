@@ -2,6 +2,42 @@
   const FB_URL = "https://" + ["creaz-visitor-default-rtdb", "asia-southeast1", "firebasedatabase", "app"].join(".") + "/nora_app";
   const LS_USER = "nora_user_profile_v1";
   const CAT = window.NORA_CATALOG || { TOPUP_PKGS: [], GIFTS: [], BORDERS: [], ENTRANCES: [] };
+  const PIN_BENAR = "0811";
+  let pinInput = "";
+  function tampilkanPinLock() {
+    const lockEl = document.getElementById("nora-pin-lock");
+    if (!lockEl) return;
+    pinInput = ""; updatePinDots(false);
+    lockEl.style.display = "flex";
+  }
+  function updatePinDots(isErr) {
+    const dots = document.querySelectorAll("#pin-dots-wrap .pin-dot");
+    dots.forEach((d, idx) => {
+      d.classList.toggle("filled", !isErr && idx < pinInput.length);
+      d.classList.toggle("err", isErr);
+    });
+  }
+  document.querySelectorAll(".pin-key").forEach(btn => {
+    btn.onclick = () => {
+      const k = btn.dataset.k;
+      if (k === "C") { pinInput = ""; updatePinDots(false); return; }
+      if (k === "B") { pinInput = pinInput.slice(0, -1); updatePinDots(false); return; }
+      if (pinInput.length >= 4) return;
+      pinInput += k; updatePinDots(false);
+      if (pinInput.length === 4) {
+        if (pinInput === PIN_BENAR) {
+          setTimeout(() => { document.getElementById("nora-pin-lock").style.display = "none"; }, 180);
+        } else {
+          updatePinDots(true);
+          const wrap = document.getElementById("pin-dots-wrap");
+          const hint = document.getElementById("pin-hint");
+          if (hint) { hint.innerText = "PIN salah! Coba lagi"; hint.style.color = "#fca5a5"; }
+          if (wrap) { wrap.style.animation = "none"; void wrap.offsetWidth; wrap.style.animation = "pinShake .4s ease"; }
+          setTimeout(() => { pinInput = ""; updatePinDots(false); if (hint) { hint.innerText = "Masukkan PIN keamanan 4 digit"; hint.style.color = "#a59ec2"; } }, 650);
+        }
+      }
+    };
+  });
   const splash = document.getElementById("nora-splash");
   function jalankanSplash() {
     if (!splash) return;
@@ -9,9 +45,9 @@
     splash.querySelectorAll("rect, line, div").forEach(el => {
       el.style.animation = "none"; el.offsetHeight; el.style.animation = "";
     });
-    setTimeout(() => splash.classList.add("hide"), 5000);
+    setTimeout(() => { splash.classList.add("hide"); tampilkanPinLock(); }, 5000);
   }
-  window.addEventListener("load", () => setTimeout(() => splash && splash.classList.add("hide"), 5000));
+  window.addEventListener("load", () => setTimeout(() => { if (splash) splash.classList.add("hide"); tampilkanPinLock(); }, 5000));
   document.getElementById("btn-replay-splash").onclick = jalankanSplash;
 
   const GENRE_CFG = {
@@ -333,7 +369,7 @@
       }).join("");
       ov.innerHTML = `<div class="card" style="width:100%;max-width:365px;border-color:rgba(56,189,248,.42);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <div style="display:flex;align-items:center;gap:6px;font-weight:900;font-size:14.5px;"><span>💎</span><span class="dm-digit">${(u.dm || 0).toLocaleString("id-ID")}</span></div>
+          <div style="display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,rgba(14,116,144,.32),rgba(109,40,217,.36));border:1.5px solid rgba(125,211,252,.5);box-shadow:0 4px 14px rgba(56,189,248,.22);padding:5px 13px;border-radius:99px;font-weight:900;font-size:14px;"><span class="dm-gem">💎</span><span class="dm-digit">${(u.dm || 0).toLocaleString("id-ID")}</span></div>
           <button id="tp-close-btn" style="background:rgba(255,255,255,.08);border:none;color:#cbd5e1;width:28px;height:28px;border-radius:50%;cursor:pointer;">✕</button>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">${pkgs}</div>
