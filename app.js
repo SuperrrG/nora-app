@@ -594,7 +594,18 @@
         if (!slot || activeRoomId) return;
         try {
           const res = await fetch(`${FB_URL}/rooms.json?t=${Date.now()}`, { cache: "no-store" }), obj = await res.json();
-          const list = obj ? Object.values(obj).filter(r => r && r.id && r.judul).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)) : [];
+          const nowMs = Date.now(), list = [];
+          if (obj) {
+            for (const [k, r] of Object.entries(obj)) {
+              if (!r || !r.id || !r.judul) continue;
+              if (r.updatedAt && (nowMs - r.updatedAt) > 600000) {
+                fetch(`${FB_URL}/rooms/${k}.json`, { method: "DELETE" }).catch(() => {});
+                continue;
+              }
+              list.push(r);
+            }
+            list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          }
           slot.innerHTML = list.length === 0
             ? `<div class="card" style="text-align:center;padding:24px;">Belum ada room aktif. Tekan <b>+ Buat Room</b>!</div>`
             : list.map(r => { const jml = Math.max(1, Object.keys(r.members || r.seats || {}).length), g = GENRE_CFG[r.genre] || GENRE_CFG.santai; return `<div class="card" onclick="NORA_APP.masukRoom('${r.id}')" style="cursor:pointer;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><span style="font-weight:900;font-size:14.5px;">${r.judul}</span><span class="live-badge"><span class="live-dot"></span>👥 ${jml} Online</span></div><div style="font-size:11.5px;color:#a59ec2;margin-bottom:6px;">${r.desc || ""}</div><div style="display:flex;justify-content:space-between;align-items:center;"><span class="genre-pill" style="background:${g.grad};color:#fff;">${g.label}</span><span style="font-size:11px;color:#d8b4fe;">Host: ${r.hostNama}</span></div></div>`; }).join("");
