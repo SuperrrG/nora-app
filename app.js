@@ -270,6 +270,11 @@
       const r0 = await fetch(`${FB_URL}/rooms/${rmId}.json?t=${Date.now()}`, { cache: "no-store" });
       const rm0 = await r0.json();
       if (rm0) {
+        if (rm0.kicked && rm0.kicked[u.id] && !IS_OWNER_LINK && u.id !== "u_1796200208597" && rm0.hostId !== u.id) {
+          activeRoomId = null; renderTab("room");
+          noraAlert("Akses Diblokir Host", "Anda telah diblokir dari ruang obrolan ini oleh Host.", "🚫");
+          return;
+        }
         const sapa = (rm0.welcome || "Selamat datang {nama}!").replace("{nama}", u.nama);
         const arrC = Array.isArray(rm0.chats) ? rm0.chats : Object.values(rm0.chats || {});
         arrC.push({ sender: "sys", text: `👋 ${sapa}` });

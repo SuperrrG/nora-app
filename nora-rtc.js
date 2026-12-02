@@ -10,19 +10,24 @@ window.NORA_RTC = (function () {
       { urls: "turn:" + tHost + ":443", username: "openrelayproject", credential: "openrelayproject" }
     ]
   };
-  let pcs = {}, audioEls = {}, curRoom = null, curUid = null, fbBase = "";
+  let pcs = {}, audioEls = {}, actx = null, curRoom = null, curUid = null, fbBase = "", hadMic = false;
 
   function cleanup() {
     Object.values(pcs).forEach(pc => { try { pc.close(); } catch (e) {} }); pcs = {};
     Object.values(audioEls).forEach(a => a.remove()); audioEls = {};
-    curRoom = null;
+    curRoom = null; hadMic = false;
   }
 
   function unlockAudio() {
+    if (!actx && (window.AudioContext || window.webkitAudioContext)) {
+      try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+    }
+    if (actx && actx.state === "suspended") actx.resume().catch(() => {});
     Object.values(audioEls).forEach(a => { a.muted = false; a.volume = 1.0; a.play().catch(() => {}); });
   }
 
   function attachRemote(peerId, stream) {
+    unlockAudio();
     let el = audioEls[peerId];
     if (!el) {
       el = document.createElement("audio");
@@ -32,24 +37,21 @@ window.NORA_RTC = (function () {
     if (el.srcObject !== stream) el.srcObject = stream;
     el.muted = false; el.volume = 1.0;
     el.play().catch(() => {});
+    if (actx && !el._ctxConnected) {
+      try { const src = actx.createMediaStreamSource(stream); src.connect(actx.destination); el._ctxConnected = true; } catch (e) {}
+    }
   }
 
   async function ensurePC(peerId, isCaller, localStream) {
+    const hasMicNow = !!(localStream && localStream.getAudioTracks().length > 0);
     if (pcs[peerId]) {
       const st = pcs[peerId].iceConnectionState;
-      if (st === "failed" || st === "closed") { try { pcs[peerId].close(); } catch (e) {} delete pcs[peerId]; }
-      else {
-        if (localStream) {
-          const track = localStream.getAudioTracks()[0];
-          const snd = pcs[peerId].getSenders().find(s => s.track && s.track.kind === "audio");
-          if (track && snd && snd.track !== track) await snd.replaceTrack(track).catch(() => {});
-          else if (track && !snd) pcs[peerId].addTrack(track, localStream);
-        }
-        return pcs[peerId];
-      }
+      if (st === "failed" || st === "closed" || (hasMicNow && !pcs[peerId]._withMic)) {
+        try { pcs[peerId].close(); } catch (e) {} delete pcs[peerId];
+      } else return pcs[peerId];
     }
-    const pc = new RTCPeerConnection(ICE); pcs[peerId] = pc;
-    if (localStream) localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+    const pc = new RTCPeerConnection(ICE); pc._withMic = hasMicNow; pcs[peerId] = pc;
+    if (hasMicNow) localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
     else pc.addTransceiver("audio", { direction: "recvonly" });
     pc.ontrack = (ev) => {
       const st = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
@@ -66,8 +68,8 @@ window.NORA_RTC = (function () {
     if (isCaller) {
       const offer = await pc.createOffer({ offerToReceiveAudio: true });
       await pc.setLocalDescription(offer);
-      await fetch(`${fbBase}/rooms/${curRoom}/rtc/${pairKey}/offer.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ from: curUid, sdp: offer })
+      await fetch(`${fbBase}/rooms/${curRoom}/rtc/${pairKey}.json`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer: { from: curUid, sdp: offer } })
       });
     }
     return pc;
