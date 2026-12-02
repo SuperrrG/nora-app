@@ -467,6 +467,20 @@
       </div>`;
     }
   }
+  document.addEventListener("pointerdown", (e) => {
+    const dot = document.createElement("span");
+    dot.className = "nora-ripple-dot";
+    dot.style.left = e.clientX + "px";
+    dot.style.top = e.clientY + "px";
+    document.body.appendChild(dot);
+    setTimeout(() => dot.remove(), 500);
+    const target = e.target.closest("button,[onclick],.nav-item,.bento-box,.seat-item,.pin-key,.dm-luxe-pill");
+    if (target) {
+      if (navigator.vibrate) try { navigator.vibrate(14); } catch (err) {}
+      target.classList.add("nora-pressed");
+      setTimeout(() => target.classList.remove("nora-pressed"), 140);
+    }
+  }, { passive: true });
   renderTab("beranda");
   document.querySelectorAll(".nav-item").forEach(btn => { btn.onclick = () => renderTab(btn.dataset.tab); });
 })();

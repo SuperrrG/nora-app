@@ -69,3 +69,8 @@ button:active,[onclick]:active{transform:scale(.94)!important;filter:brightness(
 .pin-pad{display:grid;grid-template-columns:repeat(3,68px);gap:12px}
 .pin-key{width:68px;height:68px;border-radius:50%;background:rgba(32,29,48,.92);border:1.5px solid rgba(167,139,250,.25);color:#f4f1fa;font-size:22px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.28)}
 .pin-key:active{background:linear-gradient(135deg,#8b5cf6,#ec4899);border-color:#fde68a;box-shadow:0 0 20px rgba(244,114,182,.5)}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+@keyframes noraRipple{0%{transform:translate(-50%,-50%) scale(0);opacity:.75}100%{transform:translate(-50%,-50%) scale(2.8);opacity:0}}
+.nora-ripple-dot{position:fixed;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,rgba(253,230,138,.85) 0%,rgba(244,114,182,.45) 55%,transparent 75%);pointer-events:none;z-index:99999;animation:noraRipple .48s cubic-bezier(.22,1,.36,1) forwards}
+.nora-pressed{transform:scale(.92)!important;filter:brightness(1.18)!important;transition:transform .08s ease!important}
