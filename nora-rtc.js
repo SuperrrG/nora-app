@@ -72,8 +72,8 @@ window.NORA_RTC = (function () {
         };
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
-        await fetch(`${fbBase}/rooms/${curRoom}/rtc/${box}.json`, {
-          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer })
+        await fetch(`${fbBase}/rooms/${curRoom}/rtc/${box}/offer.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(offer)
         });
       }
       try {
