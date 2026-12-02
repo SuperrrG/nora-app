@@ -3,62 +3,130 @@
   function jalankanSplash() {
     if (!splash) return;
     splash.classList.remove("hide");
-    splash.querySelectorAll("rect, line, div").forEach(el => { el.style.animation = "none"; el.offsetHeight; el.style.animation = ""; });
+    splash.querySelectorAll("rect, line, div").forEach(el => {
+      el.style.animation = "none"; el.offsetHeight; el.style.animation = "";
+    });
     setTimeout(() => splash.classList.add("hide"), 2200);
   }
   window.addEventListener("load", () => setTimeout(() => splash && splash.classList.add("hide"), 2100));
   document.getElementById("btn-replay-splash").onclick = jalankanSplash;
 
   const SARAN_ORANG = [
-    { nama: "Alya", umur: 21, bio: "Suka obrolan santai tengah malam & musik akustik 🌙", warna: "#ec4899" },
-    { nama: "Dimas", umur: 23, bio: "Nyari teman cerita habis kerja, pendengar yang baik 🎧", warna: "#7c3aed" },
-    { nama: "Nadia", umur: 20, bio: "Bosan scrolling, yuk ngobrol suara atau tukar cerita ✨", warna: "#f59e0b" }
+    { nama: "Alya", umur: 21, tag: "Musik & Malam", bio: "Suka obrolan santai tengah malam & lagu akustik 🌙", grad: "linear-gradient(135deg,#ec4899,#f472b6)" },
+    { nama: "Dimas", umur: 23, tag: "Pendengar Baik", bio: "Nyari teman cerita habis kerja, pendengar setia 🎧", grad: "linear-gradient(135deg,#7c3aed,#a78bfa)" },
+    { nama: "Nadia", umur: 20, tag: "Cerita Random", bio: "Bosan scrolling, yuk ngobrol suara atau tukar cerita ✨", grad: "linear-gradient(135deg,#d97706,#fbbf24)" }
   ];
   const DAFTAR_ROOM = [
-    { id: "rm1", judul: "🎙️ Ruang Curhat Malam", isi: 6, maks: 10, topik: "Cerita bebas sebelum tidur" },
-    { id: "rm2", judul: "🎵 Tebak Lagu & Santai", isi: 4, maks: 10, topik: "Ngobrol ringan sambil dengerin suara" },
-    { id: "rm3", judul: "☕ Kenalan & Cari Teman", isi: 8, maks: 10, topik: "Obrolan ramah pengguna baru Nora" }
+    { id: "rm1", judul: "Ruang Curhat Malam", host: "Alya", isi: 7, maks: 10, topik: "Cerita bebas sebelum tidur" },
+    { id: "rm2", judul: "Tebak Lagu & Santai", host: "Dimas", isi: 5, maks: 10, topik: "Ngobrol ringan sambil dengerin suara" },
+    { id: "rm3", judul: "Kenalan Warga Baru Nora", host: "Nadia", isi: 8, maks: 10, topik: "Obrolan ramah & santai tanpa kamera" }
   ];
-
   const mainEl = document.getElementById("nora-main");
   function bukaModalNora(judul, pesan, tombolTeks, aksi) {
     let ov = document.getElementById("nora-modal");
-    if (!ov) { ov = document.createElement("div"); ov.id = "nora-modal"; ov.style.cssText = "position:fixed;inset:0;background:rgba(11,9,20,.82);backdrop-filter:blur(5px);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;"; document.body.appendChild(ov); }
-    ov.innerHTML = `<div class="card" style="width:100%;max-width:340px;text-align:center;border-color:#ec4899;"><div style="font-weight:900;font-size:16px;margin-bottom:8px;">${judul}</div><div style="font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:14px;">${pesan}</div><div style="display:flex;gap:8px;justify-content:center;"><button id="nm-ok" class="btn-grad">${tombolTeks}</button><button id="nm-close" style="background:#27233a;color:#cbd5e1;border:none;border-radius:99px;padding:9px 15px;font-weight:800;font-size:12.5px;cursor:pointer;">Tutup</button></div></div>`;
+    if (!ov) {
+      ov = document.createElement("div"); ov.id = "nora-modal";
+      ov.style.cssText = "position:fixed;inset:0;background:rgba(15,13,24,.82);backdrop-filter:blur(6px);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;";
+      document.body.appendChild(ov);
+    }
+    ov.innerHTML = `<div class="card" style="width:100%;max-width:340px;text-align:center;border-color:rgba(244,114,182,.35);"><div style="font-weight:900;font-size:16px;margin-bottom:8px;">${judul}</div><div style="font-size:13px;color:#cbd5e1;line-height:1.5;margin-bottom:15px;">${pesan}</div><div style="display:flex;gap:8px;justify-content:center;"><button id="nm-ok" class="btn-soft">${tombolTeks}</button><button id="nm-close" style="background:rgba(255,255,255,.08);color:#cbd5e1;border:none;border-radius:99px;padding:9px 15px;font-weight:800;font-size:12px;cursor:pointer;">Tutup</button></div></div>`;
     document.getElementById("nm-close").onclick = () => ov.remove();
     document.getElementById("nm-ok").onclick = () => { ov.remove(); if (aksi) aksi(); };
   }
-
   window.NORA_APP = {
-    matchChatPublik: () => bukaModalNora("💬 Match Chat Publik", "Mencari pasangan obrolan teks acak yang sedang online di Nora...", "Mulai Chat Acak", () => renderTab("chat")),
-    matchCallPublik: () => bukaModalNora("📞 Match Call Publik", "Menghubungkan panggilan suara acak 1-on-1 tanpa kamera...", "Mulai Call Acak"),
-    roomRandom: () => {
-      const acak = DAFTAR_ROOM[Math.floor(Math.random() * DAFTAR_ROOM.length)];
-      bukaModalNora("🎲 Masuk Room Random!", `Kamu otomatis diarahkan masuk ke <b>${acak.judul}</b> (${acak.isi}/${acak.maks} orang online).`, "Gabung Sekarang", () => renderTab("room"));
-    },
-    sapaOrang: (nama) => bukaModalNora(`💬 Sapa ${nama}`, `Kirim sapaan teks pertama ke <b>${nama}</b> untuk membuka ruang obrolan pribadi.`, "Kirim Sapaan", () => renderTab("chat"))
+    noraAksara: () => bukaModalNora("💬 Nora Aksara", "Mencocokkanmu dengan 1 dari <b>128 pengguna online</b> untuk obrolan teks acak...", "Mulai Sapaan", () => renderTab("chat")),
+    noraNada: () => bukaModalNora("🎙️ Nora Nada", "Menghubungkan jalur suara jernih dengan 1 dari <b>64 pengguna online</b>...", "Mulai Panggilan"),
+    noraLingkar: () => { const acak = DAFTAR_ROOM[Math.floor(Math.random() * DAFTAR_ROOM.length)]; bukaModalNora("✨ Nora Lingkar", `Kamu diarahkan ke <b>${acak.judul}</b> (${acak.isi}/${acak.maks} peserta aktif).`, "Singgah Sekarang", () => renderTab("room")); },
+    sapaOrang: (nama) => bukaModalNora(`💬 Sapa ${nama}`, `Kirim sapaan teks lembut pertama ke <b>${nama}</b> untuk membuka ruang obrolan.`, "Kirim Sapaan", () => renderTab("chat"))
   };
-
   function renderTab(tab) {
     document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     if (tab === "beranda") {
-      const saranHTML = SARAN_ORANG.map(u => `<div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;"><div style="display:flex;align-items:center;gap:10px;min-width:0;"><div style="width:42px;height:42px;border-radius:50%;background:${u.warna};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;flex-shrink:0;">${u.nama[0]}</div><div style="min-width:0;"><div style="font-weight:800;font-size:13.5px;">${u.nama}, ${u.umur} <span style="color:#10b981;font-size:10px;">● Online</span></div><div style="font-size:11.5px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.bio}</div></div></div><button class="btn-grad" style="padding:7px 13px;font-size:11.5px;flex-shrink:0;" onclick="NORA_APP.sapaOrang('${u.nama}')">Chat</button></div>`).join("");
-      mainEl.innerHTML = `<div style="font-weight:900;font-size:13px;color:#cbd5e1;margin-bottom:8px;">✨ Temukan Teman Ngobrol</div>
-        <div class="match-grid">
-          <div class="match-card" onclick="NORA_APP.matchChatPublik()" style="background:linear-gradient(160deg,#4c1d95,#7c3aed);"><div style="font-size:24px;margin-bottom:5px;">💬</div><div style="font-weight:900;font-size:11.5px;">Chat Publik</div><div style="font-size:9.5px;color:#e9d5ff;margin-top:2px;">Match Teks</div></div>
-          <div class="match-card" onclick="NORA_APP.matchCallPublik()" style="background:linear-gradient(160deg,#9d174d,#ec4899);"><div style="font-size:24px;margin-bottom:5px;">📞</div><div style="font-weight:900;font-size:11.5px;">Match Call</div><div style="font-size:9.5px;color:#fce7f3;margin-top:2px;">Suara Acak</div></div>
-          <div class="match-card" onclick="NORA_APP.roomRandom()" style="background:linear-gradient(160deg,#1e3a8a,#0284c7);"><div style="font-size:24px;margin-bottom:5px;">🎲</div><div style="font-weight:900;font-size:11.5px;">Room Random</div><div style="font-size:9.5px;color:#e0f2fe;margin-top:2px;">Auto Masuk</div></div>
+      const saranHTML = SARAN_ORANG.map(u => `
+        <div class="card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px;">
+          <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+            <div style="width:46px;height:46px;border-radius:16px;background:${u.grad};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:#fff;flex-shrink:0;">${u.nama[0]}</div>
+            <div style="min-width:0;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-weight:800;font-size:13.5px;">${u.nama}, ${u.umur}</span>
+                <span style="background:rgba(167,139,250,.15);color:#d8b4fe;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:99px;">${u.tag}</span>
+              </div>
+              <div style="font-size:11.5px;color:#a59ec2;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${u.bio}</div>
+            </div>
+          </div>
+          <button class="btn-soft" style="padding:7px 13px;font-size:11.5px;flex-shrink:0;" onclick="NORA_APP.sapaOrang('${u.nama}')">Sapa</button>
+        </div>`).join("");
+      mainEl.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span style="font-weight:900;font-size:14px;">✨ Jelajah Nora</span>
+          <span style="font-size:11px;color:#a59ec2;font-weight:700;">211 Warga Aktif</span>
         </div>
-        <div style="font-weight:900;font-size:13px;color:#cbd5e1;margin:6px 0 8px;">👥 Saran Orang untuk Di-chat</div>${saranHTML}`;
+        <div class="bento-top">
+          <div class="bento-box" onclick="NORA_APP.noraAksara()" style="background:linear-gradient(155deg,#3b2667,#6d4aff);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <div style="width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;">💬</div>
+              <span class="live-badge"><span class="live-dot"></span>128</span>
+            </div>
+            <div style="font-weight:900;font-size:14.5px;">Nora Aksara</div>
+            <div style="font-size:11px;color:#e9d5ff;margin-top:3px;">Match obrolan teks acak berdua</div>
+          </div>
+          <div class="bento-box" onclick="NORA_APP.noraNada()" style="background:linear-gradient(155deg,#6b2146,#db5a94);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+              <div style="width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;">🎙️</div>
+              <span class="live-badge"><span class="live-dot"></span>64</span>
+            </div>
+            <div style="font-weight:900;font-size:14.5px;">Nora Nada</div>
+            <div style="font-size:11px;color:#fce7f3;margin-top:3px;">Match panggilan suara instan</div>
+          </div>
+        </div>
+        <div class="bento-box" onclick="NORA_APP.noraLingkar()" style="background:linear-gradient(135deg,#25203b,#2e264d);border:1px solid rgba(167,139,250,.28);display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;">
+          <div style="display:flex;align-items:center;gap:11px;">
+            <div style="display:flex;align-items:center;">
+              <span style="width:28px;height:28px;border-radius:50%;background:#f472b6;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;border:2px solid #25203b;">A</span>
+              <span style="width:28px;height:28px;border-radius:50%;background:#8b5cf6;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;border:2px solid #25203b;margin-left:-9px;">D</span>
+              <span style="width:28px;height:28px;border-radius:50%;background:#38bdf8;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;border:2px solid #25203b;margin-left:-9px;">N</span>
+            </div>
+            <div>
+              <div style="display:flex;align-items:center;gap:6px;"><span style="font-weight:900;font-size:14px;">Nora Lingkar</span><span class="live-badge"><span class="live-dot"></span>19 Ruang</span></div>
+              <div style="font-size:11px;color:#a59ec2;margin-top:2px;">Singgah ke ruang obrolan grup acak</div>
+            </div>
+          </div>
+          <span style="background:rgba(244,114,182,.18);color:#f9a8d4;padding:6px 12px;border-radius:99px;font-size:11px;font-weight:900;">Singgah ›</span>
+        </div>
+        <div style="font-weight:900;font-size:13.5px;margin-bottom:9px;">💫 Rekomendasi Teman Ngobrol</div>${saranHTML}`;
     } else if (tab === "room") {
-      mainEl.innerHTML = `<div style="font-weight:900;font-size:14px;margin-bottom:10px;">🎙️ Ruang Obrolan Suara (Maks 10 Kursi)</div>` + DAFTAR_ROOM.map(r => `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-weight:900;font-size:14px;">${r.judul}</span><span style="background:rgba(16,185,129,.18);color:#34d399;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;">● ${r.isi}/${r.maks}</span></div><div style="font-size:12px;color:#94a3b8;margin-bottom:10px;">${r.topik}</div><button class="btn-grad" style="width:100%;">Gabung ke Ruang Ini</button></div>`).join("");
+      mainEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-weight:900;font-size:14.5px;">🎙️ Ruang Obrolan Suara</span><span class="live-badge"><span class="live-dot"></span>19 Aktif</span></div>` +
+        DAFTAR_ROOM.map(r => `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><span style="font-weight:900;font-size:14px;">${r.judul}</span><span class="live-badge"><span class="live-dot"></span>${r.isi}/${r.maks} Kursi</span></div><div style="font-size:12px;color:#a59ec2;margin-bottom:10px;">Host: <b style="color:#d8b4fe;">${r.host}</b> • ${r.topik}</div><button class="btn-soft" style="width:100%;">Gabung ke Ruang Ini</button></div>`).join("");
     } else if (tab === "postingan") {
-      mainEl.innerHTML = `<div class="card"><div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">📝 Bagikan Status Teks (Tanpa Foto)</div><textarea rows="2" placeholder="Tulis cerita atau topik obrolanmu hari ini..." style="width:100%;background:#12101c;border:1px solid #2d2747;border-radius:12px;padding:10px;color:#fff;font-family:inherit;font-size:13px;resize:none;"></textarea><div style="display:flex;justify-content:flex-end;margin-top:8px;"><button class="btn-grad">Posting</button></div></div>
-        <div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;"><span style="background:#7c3aed;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">R</span><div><div style="font-weight:800;font-size:13px;">Raka • <span style="color:#f472b6;">#NgobrolMalam</span></div><div style="font-size:10.5px;color:#94a3b8;">Baru saja</div></div></div><div style="font-size:13px;line-height:1.5;color:#e2e8f0;">Lagi nyari teman ngobrol santai sebelum tidur, siapa yang masih bangun? 🌙</div></div>`;
+      mainEl.innerHTML = `
+        <div class="card">
+          <div style="font-weight:800;font-size:13.5px;margin-bottom:8px;">📝 Bagikan Cerita Teks (Tanpa Foto)</div>
+          <textarea rows="2" placeholder="Apa yang sedang kamu pikirkan malam ini?" style="width:100%;background:rgba(15,13,24,.6);border:1px solid rgba(167,139,250,.22);border-radius:14px;padding:10px;color:#f4f1fa;font-family:inherit;font-size:13px;resize:none;"></textarea>
+          <div style="display:flex;justify-content:flex-end;margin-top:8px;"><button class="btn-soft">Kirim Cerita</button></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px;">
+            <span style="background:linear-gradient(135deg,#8b5cf6,#f472b6);width:34px;height:34px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;">R</span>
+            <div><div style="font-weight:800;font-size:13px;">Raka • <span style="color:#f472b6;">#CeritaMalam</span></div><div style="font-size:10.5px;color:#a59ec2;">Baru saja</div></div>
+          </div>
+          <div style="font-size:13px;line-height:1.55;color:#e2e8f0;">Kadang obrolan suara tanpa tahu wajah justru bikin cerita terasa lebih jujur 🌙</div>
+        </div>`;
     } else if (tab === "chat") {
-      mainEl.innerHTML = `<div class="card" style="text-align:center;padding:24px 14px;"><div style="font-size:28px;margin-bottom:8px;">💬</div><div style="font-weight:800;font-size:14px;">Daftar Chat Pribadi</div><div style="font-size:12px;color:#94a3b8;margin-top:4px;">Gunakan Match Chat Publik di Beranda atau sapa saran pengguna untuk memulai obrolan.</div></div>`;
+      mainEl.innerHTML = `<div class="card" style="text-align:center;padding:28px 16px;"><div style="font-size:30px;margin-bottom:8px;">💬</div><div style="font-weight:900;font-size:14.5px;">Ruang Obrolan Pribadi</div><div style="font-size:12px;color:#a59ec2;margin-top:5px;line-height:1.45;">Gunakan <b>Nora Aksara</b> di Beranda atau sapa rekomendasi teman untuk memulai percakapan.</div></div>`;
     } else if (tab === "profil") {
-      mainEl.innerHTML = `<div class="card" style="text-align:center;padding:24px 16px;"><div style="width:68px;height:68px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#ec4899);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;">N</div><div style="font-weight:900;font-size:16px;">Pengguna Nora</div><div style="font-size:12px;color:#94a3b8;margin-top:4px;">Akun Obrolan Teks &amp; Suara</div></div>`;
+      mainEl.innerHTML = `
+        <div class="card" style="text-align:center;padding:24px 16px;">
+          <div style="width:74px;height:74px;border-radius:24px;background:linear-gradient(135deg,#8b5cf6,#f472b6);padding:3px;margin:0 auto 12px;box-shadow:0 8px 22px rgba(244,114,182,.3);">
+            <div style="width:100%;height:100%;border-radius:21px;background:#1e1a2e;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;">N</div>
+          </div>
+          <div style="font-weight:900;font-size:17px;">Warga Nora</div>
+          <div style="font-size:12px;color:#a59ec2;margin-top:4px;">Suara &amp; Cerita Tanpa Batas</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid rgba(167,139,250,.14);">
+            <div><div style="font-weight:900;font-size:15px;">0</div><div style="font-size:10.5px;color:#a59ec2;">Obrolan</div></div>
+            <div><div style="font-weight:900;font-size:15px;color:#f472b6;">0</div><div style="font-size:10.5px;color:#a59ec2;">Teman</div></div>
+            <div><div style="font-weight:900;font-size:15px;color:#7dd3fc;">120</div><div style="font-size:10.5px;color:#a59ec2;">Diamond</div></div>
+          </div>
+        </div>`;
     }
   }
   renderTab("beranda");
