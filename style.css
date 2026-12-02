@@ -30,3 +30,4 @@ body{background:#0f0d18;color:#f4f1fa;font-family:-apple-system,BlinkMacSystemFo
 .nav-item{background:none;border:none;color:#8e87ad;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:3px 2px;transition:color .2s}
 .nav-item.active{color:#f472b6}
 .nav-item span:first-child{font-size:17px}
+.nora-beta-badge{margin-top:16px;padding:7px 26px;border-radius:99px;font-size:18px;font-weight:900;letter-spacing:6px;color:#fbcfe8;background:linear-gradient(135deg,rgba(139,92,246,.28),rgba(244,114,182,.28));border:1.5px solid rgba(244,114,182,.55);box-shadow:0 0 24px rgba(244,114,182,.28);opacity:0;animation:textReveal .8s ease 1.3s forwards}

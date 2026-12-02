@@ -6,9 +6,9 @@
     splash.querySelectorAll("rect, line, div").forEach(el => {
       el.style.animation = "none"; el.offsetHeight; el.style.animation = "";
     });
-    setTimeout(() => splash.classList.add("hide"), 2200);
+    setTimeout(() => splash.classList.add("hide"), 5000);
   }
-  window.addEventListener("load", () => setTimeout(() => splash && splash.classList.add("hide"), 2100));
+  window.addEventListener("load", () => setTimeout(() => splash && splash.classList.add("hide"), 5000));
   document.getElementById("btn-replay-splash").onclick = jalankanSplash;
 
   const SARAN_ORANG = [
