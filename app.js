@@ -20,6 +20,23 @@
     kencan: { label: "Kencan", grad: "linear-gradient(135deg,#db2777,#fb7185)" },
     santai: { label: "Santai", grad: "linear-gradient(135deg,#059669,#34d399)" }
   };
+  let _lastShownDm = 0;
+  function animasiAngkaDM(targetVal) {
+    const el = document.getElementById("nora-diamond-val");
+    if (!el) return;
+    const tujuan = Number(targetVal) || 0;
+    const awal = _lastShownDm;
+    _lastShownDm = tujuan;
+    if (awal === tujuan) { el.innerText = tujuan.toLocaleString("id-ID"); return; }
+    const dur = 480, t0 = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - t0) / dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      el.innerText = Math.round(awal + (tujuan - awal) * ease).toLocaleString("id-ID");
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
   function getUser() {
     try {
       const u = JSON.parse(localStorage.getItem(LS_USER) || "null");
@@ -30,8 +47,7 @@
   }
   async function simpanUser(u) {
     localStorage.setItem(LS_USER, JSON.stringify(u));
-    const dmEl = document.getElementById("nora-diamond-val");
-    if (dmEl) dmEl.innerText = (u.dm || 0).toLocaleString("id-ID");
+    animasiAngkaDM(u.dm || 0);
     try {
       await fetch(`${FB_URL}/users/${u.id}.json`, {
         method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(u)
@@ -280,14 +296,14 @@
           </div>
           <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-height:44vh;overflow-y:auto;padding-bottom:6px;">${grid}</div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid rgba(167,139,250,.15);">
-            <div id="gf-dm-pill" style="display:inline-flex;align-items:center;gap:6px;background:#12101c;border:1px solid rgba(56,189,248,.35);padding:7px 13px;border-radius:99px;font-size:12.5px;font-weight:900;color:#7dd3fc;cursor:pointer;"><span>💎</span><span>${(u.dm||0).toLocaleString("id-ID")}</span><span style="color:#a59ec2;">›</span></div>
+            <div id="gf-dm-pill" style="display:inline-flex;align-items:center;gap:6px;background:#12101c;border:1px solid rgba(56,189,248,.35);padding:7px 13px;border-radius:99px;font-size:12.5px;font-weight:900;color:#7dd3fc;cursor:pointer;"><span>💎</span><span class="dm-digit">${(u.dm||0).toLocaleString("id-ID")}</span><span style="color:#a59ec2;">›</span></div>
             <button id="gf-send" class="btn-soft" style="padding:9px 26px;font-size:13px;">Kirim</button>
           </div>
         </div>`;
         ov.querySelectorAll(".nora-gf-item").forEach(el => { el.onclick = () => { selGift = el.dataset.gid; renderSheet(); }; });
         document.getElementById("gf-x").onclick = () => { ov.style.alignItems = "center"; ov.style.padding = "16px"; ov.remove(); };
         document.getElementById("gf-send").onclick = () => { ov.style.alignItems = "center"; ov.style.padding = "16px"; window.NORA_APP.kirimGift(rmId, selGift); };
-        document.getElementById("gf-dm-pill").onclick = () => { ov.style.alignItems = "center"; ov.style.padding = "16px"; ov.remove(); renderTab("profil"); };
+        document.getElementById("gf-dm-pill").onclick = () => { ov.style.alignItems = "center"; ov.style.padding = "16px"; window.NORA_APP.bukaTopup(); };
       };
       renderSheet();
     },
@@ -303,7 +319,32 @@
       if (g.dm >= 155) patch.liveFx = { id: "fx_" + Date.now(), judul: `${g.ic} ${g.nama}!`, sub: `Dikirim oleh ${u.nama} (💎 ${g.dm.toLocaleString("id-ID")})`, ikon: g.ic, tipe: g.tier };
       await fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) });
     },
-    topupGratis: async (jml) => { const u = getUser(); if (!u) return; u.dm = (u.dm || 0) + jml; await simpanUser(u); renderTab("profil"); },
+    bukaTopup: () => {
+      const u = getUser(); if (!u) { bukaFormDaftar(() => window.NORA_APP.bukaTopup()); return; }
+      const ov = buatModalBase();
+      const pkgs = CAT.TOPUP_PKGS.map((n, idx) => {
+        const bonus = [10, 45, 250, 1200, 6500, 30000][idx] || 50;
+        return `<div onclick="NORA_APP.topupGratis(${n + bonus},true)" style="background:#181526;border:1px solid #2e284a;border-radius:16px;padding:10px 6px 11px;text-align:center;cursor:pointer;">
+          <div style="display:inline-block;background:rgba(56,189,248,.16);color:#7dd3fc;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:99px;margin-bottom:5px;">+${bonus.toLocaleString("id-ID")} 💎</div>
+          <div style="font-size:20px;margin-bottom:3px;">💎</div>
+          <div style="font-weight:900;font-size:13px;color:#fff;margin-bottom:6px;">${n.toLocaleString("id-ID")}</div>
+          <div style="background:linear-gradient(135deg,#8b5cf6,#a855f7);color:#fff;font-size:10.5px;font-weight:800;padding:4px 0;border-radius:99px;">Gratis Beta</div>
+        </div>`;
+      }).join("");
+      ov.innerHTML = `<div class="card" style="width:100%;max-width:360px;border-color:rgba(56,189,248,.4);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:6px;font-weight:900;font-size:14.5px;"><span>💎</span><span class="dm-digit">${(u.dm || 0).toLocaleString("id-ID")}</span></div>
+          <button onclick="document.getElementById('nora-modal').remove()" style="background:rgba(255,255,255,.08);border:none;color:#cbd5e1;width:28px;height:28px;border-radius:50%;cursor:pointer;">✕</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">${pkgs}</div>
+      </div>`;
+    },
+    topupGratis: async (jml, dariModal) => {
+      const u = getUser(); if (!u) return;
+      u.dm = (u.dm || 0) + jml; await simpanUser(u);
+      if (dariModal) { window.NORA_APP.bukaTopup(); return; }
+      renderTab("profil");
+    },
     beliItem: async (jenis, id, harga) => {
       const u = getUser(); if (!u) return;
       if (!u.owned.includes(id)) {
@@ -322,7 +363,7 @@
     activeRoomId = null; if (roomPoll) clearInterval(roomPoll);
     document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     const u = getUser();
-    const dmEl = document.getElementById("nora-diamond-val"); if (dmEl) dmEl.innerText = ((u && u.dm) || 0).toLocaleString("id-ID");
+    animasiAngkaDM((u && u.dm) || 0);
     if (tab === "beranda") {
       mainEl.innerHTML = `<div style="font-weight:900;font-size:14px;margin-bottom:10px;">✨ Jelajah Nora</div><div class="bento-top"><div class="bento-box" onclick="NORA_APP.buatRoom()" style="background:linear-gradient(155deg,#3b2667,#6d4aff);"><div style="font-weight:900;font-size:14.5px;">Nora Aksara</div><div style="font-size:11px;color:#e9d5ff;margin-top:4px;">Match obrolan teks acak berdua</div></div><div class="bento-box" onclick="NORA_APP.buatRoom()" style="background:linear-gradient(155deg,#6b2146,#db5a94);"><div style="font-weight:900;font-size:14.5px;">Nora Nada</div><div style="font-size:11px;color:#fce7f3;margin-top:4px;">Match panggilan suara instan</div></div></div><div class="bento-box" onclick="NORA_APP.buatRoom()" style="background:linear-gradient(135deg,#25203b,#2e264d);border:1px solid rgba(167,139,250,.28);display:flex;align-items:center;justify-content:space-between;"><div><div style="font-weight:900;font-size:14px;">Nora Lingkar</div><div style="font-size:11px;color:#a59ec2;margin-top:2px;">Singgah atau buat ruang obrolan 6 kursi</div></div><span class="btn-soft" style="padding:6px 12px;font-size:11px;">+ Buat</span></div>`;
     } else if (tab === "room") {
@@ -355,7 +396,7 @@
       mainEl.innerHTML = `<div class="card" style="padding:16px;position:relative;">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
             <div class="${bObj?.cls||""}" style="width:66px;height:66px;border-radius:50%;background:${u.grad};${bObj?.css||"border:2px solid #a78bfa;"}display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;">${u.nama[0]}</div>
-            <div onclick="window._noraProfTab='berlian';NORA_APP.refreshProfil()" style="display:inline-flex;align-items:center;gap:6px;background:#12101c;border:1px solid rgba(56,189,248,.4);padding:6px 11px;border-radius:99px;font-size:12px;font-weight:900;color:#7dd3fc;cursor:pointer;"><span>💎</span><span>${(u.dm||0).toLocaleString("id-ID")}</span><span style="width:17px;height:17px;border-radius:50%;background:#38bdf8;color:#0f0d18;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;">+</span></div>
+            <div onclick="window._noraProfTab='berlian';NORA_APP.refreshProfil()" style="display:inline-flex;align-items:center;gap:6px;background:#12101c;border:1px solid rgba(56,189,248,.4);padding:6px 11px;border-radius:99px;font-size:12px;font-weight:900;color:#7dd3fc;cursor:pointer;"><span>💎</span><span class="dm-digit">${(u.dm||0).toLocaleString("id-ID")}</span><span style="width:17px;height:17px;border-radius:50%;background:#38bdf8;color:#0f0d18;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;">+</span></div>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <div><div style="font-weight:900;font-size:17px;">${u.nama} <span style="font-size:12px;color:#38bdf8;">♂ ${u.umur}</span></div><div style="font-size:11px;color:#a59ec2;margin-top:2px;">ID: ${u.id}</div></div>
@@ -367,7 +408,7 @@
           <button onclick="window._noraProfTab='koleksi';NORA_APP.refreshProfil()" style="background:${subTab==="koleksi"?"#25203b":"transparent"};color:${subTab==="koleksi"?"#fff":"#8e87ad"};border:none;border-bottom:2.5px solid ${subTab==="koleksi"?"#f472b6":"transparent"};padding:9px;font-weight:900;font-size:13px;cursor:pointer;">👑 Border &amp; Efek</button>
         </div>
         ${subTab === "berlian"
-          ? `<div class="card"><div style="display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;margin-bottom:12px;color:#7dd3fc;"><span>💎</span><span>${(u.dm||0).toLocaleString("id-ID")}</span></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">${topupHTML}</div></div>`
+          ? `<div class="card"><div style="display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;margin-bottom:12px;color:#7dd3fc;"><span>💎</span><span class="dm-digit">${(u.dm||0).toLocaleString("id-ID")}</span></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">${topupHTML}</div></div>`
           : `<div class="card"><div style="font-weight:900;font-size:13px;margin-bottom:8px;">👑 10 Border Avatar</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">${bdrHTML}</div></div><div class="card"><div style="font-weight:900;font-size:13px;margin-bottom:8px;">✨ 10 Efek Masuk Room</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">${entHTML}</div></div>`}`;
     }
   }
