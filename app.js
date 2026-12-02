@@ -67,6 +67,52 @@
     }
     return ov;
   }
+  let localMicStream = null, micGranted = localStorage.getItem("nora_mic_ok") === "1";
+  function noraAlert(judul, pesan, ikon = "✨") {
+    const ov = buatModalBase();
+    ov.innerHTML = `<div class="card" style="width:100%;max-width:340px;text-align:center;border-color:rgba(244,114,182,.45);box-shadow:0 12px 32px rgba(139,92,246,.35);">
+      <div style="width:52px;height:52px;border-radius:18px;background:linear-gradient(135deg,#8b5cf6,#ec4899);margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 6px 18px rgba(244,114,182,.35);">${ikon}</div>
+      <div style="font-weight:900;font-size:15.5px;color:#f4f1fa;">${judul}</div>
+      <div style="font-size:12.5px;color:#cbd5e1;line-height:1.5;margin:6px 0 15px;">${pesan}</div>
+      <button onclick="document.getElementById('nora-modal').remove()" class="btn-soft" style="width:100%;">Mengerti</button>
+    </div>`;
+  }
+  async function ensureMicOnce() {
+    if (localMicStream) return true;
+    try {
+      localMicStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      micGranted = true; localStorage.setItem("nora_mic_ok", "1");
+      return true;
+    } catch (e) {
+      noraAlert("Izin Mikrofon Diperlukan", "Aktifkan izin mikrofon di browser agar kamu bisa naik ke kursi dan berbicara di dalam room.", "🎙️");
+      return false;
+    }
+  }
+  function verifikasiMasukRoom(rmId) {
+    const u = getUser(); if (!u) { bukaFormDaftar(() => verifikasiMasukRoom(rmId)); return; }
+    const ov = buatModalBase();
+    ov.innerHTML = `<div class="card" style="width:100%;max-width:350px;border-color:rgba(244,114,182,.45);">
+      <div style="font-weight:900;font-size:15.5px;margin-bottom:4px;">🛡️ Verifikasi 2 Langkah Room</div>
+      <div style="font-size:11.5px;color:#a59ec2;margin-bottom:12px;">Pastikan kenyamanan bersama sebelum memasuki ruang obrolan.</div>
+      <div style="background:#12101c;border:1px solid #3b335c;border-radius:14px;padding:10px;margin-bottom:8px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;"><input type="checkbox" id="vrf-1" style="accent-color:#ec4899;width:16px;height:16px;"> <span>1. Saya setuju menjaga kesopanan &amp; etika obrolan</span></label>
+      </div>
+      <div style="background:#12101c;border:1px solid #3b335c;border-radius:14px;padding:10px;margin-bottom:12px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;cursor:pointer;"><input type="checkbox" id="vrf-2" style="accent-color:#8b5cf6;width:16px;height:16px;"> <span>2. Konfirmasi identitas warga <b>${u.nama}</b></span></label>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button onclick="document.getElementById('nora-modal').remove()" style="background:rgba(255,255,255,.08);color:#cbd5e1;border:none;border-radius:99px;padding:9px 14px;font-weight:800;font-size:12px;">Batal</button>
+        <button id="vrf-go" class="btn-soft">✨ Verifikasi &amp; Masuk</button>
+      </div>
+    </div>`;
+    document.getElementById("vrf-go").onclick = () => {
+      if (!document.getElementById("vrf-1").checked || !document.getElementById("vrf-2").checked) {
+        noraAlert("Verifikasi Belum Lengkap", "Centang kedua langkah verifikasi terlebih dahulu untuk memasuki room.", "🛡️");
+        return;
+      }
+      ov.remove(); masukKeRoom(rmId);
+    };
+  }
   function bukaFormDaftar(cb) {
     const ov = buatModalBase();
     ov.innerHTML = `<div class="card" style="width:100%;max-width:350px;border-color:rgba(244,114,182,.4);">
@@ -168,6 +214,7 @@
         if (inpEl) { if (wasFocus) { inpEl.focus(); inpEl.setSelectionRange(inpVal.length, inpVal.length); } inpEl.onkeydown = e => { if (e.key === "Enter") window.NORA_APP.kirimChatRoom(rmId); }; }
       } catch (e) {}
     };
+    window._forceRoomSync = renderRoomLive;
     await renderRoomLive();
     if (roomPoll) clearInterval(roomPoll);
     roomPoll = setInterval(renderRoomLive, 2200);
@@ -175,17 +222,34 @@
   window.NORA_APP = {
     klikKursi: async (rmId, idx) => {
       const u = getUser(); if (!u) return;
+      const micOk = await ensureMicOnce();
+      if (!micOk) return;
+      const key = "s" + idx;
+      const curEl = document.querySelectorAll(".seat-item")[idx - 1];
+      if (curEl) {
+        curEl.style.transform = "scale(0.92)";
+        setTimeout(() => { if (curEl) curEl.style.transform = ""; }, 180);
+      }
       const r = await fetch(`${FB_URL}/rooms/${rmId}/seats.json?t=${Date.now()}`, { cache: "no-store" });
-      const seats = (await r.json()) || {}, key = "s" + idx;
+      const seats = (await r.json()) || {};
+      if (seats[key] && seats[key].id !== u.id) {
+        noraAlert("Kursi Sudah Terisi", "Silakan pilih kursi kosong bertanda <b>+</b> lainnya.", "💺");
+        return;
+      }
       if (!seats[key]) {
-        for (let k = 1; k <= 6; k++) { if (seats["s" + k]?.id === u.id) await fetch(`${FB_URL}/rooms/${rmId}/seats/s${k}.json`, { method: "DELETE" }); }
-        await fetch(`${FB_URL}/rooms/${rmId}/seats/${key}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...u, muted: isMuted }) });
+        const nextSeats = { ...seats };
+        for (let k = 1; k <= 6; k++) { if (nextSeats["s" + k]?.id === u.id) delete nextSeats["s" + k]; }
+        nextSeats[key] = { ...u, muted: isMuted };
+        await fetch(`${FB_URL}/rooms/${rmId}/seats.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nextSeats) });
+        if (typeof window._forceRoomSync === "function") window._forceRoomSync();
       }
     },
-    turunKursi: async (rmId, key) => { await fetch(`${FB_URL}/rooms/${rmId}/seats/${key}.json`, { method: "DELETE" }); },
+    turunKursi: async (rmId, key) => { await fetch(`${FB_URL}/rooms/${rmId}/seats/${key}.json`, { method: "DELETE" }); if (typeof window._forceRoomSync === "function") window._forceRoomSync(); },
     toggleMuteRoom: async (rmId, key) => {
       isMuted = !isMuted;
+      if (localMicStream) localMicStream.getAudioTracks().forEach(t => { t.enabled = !isMuted; });
       await fetch(`${FB_URL}/rooms/${rmId}/seats/${key}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ muted: isMuted }) });
+      if (typeof window._forceRoomSync === "function") window._forceRoomSync();
     },
     kirimChatRoom: async (rmId) => {
       const u = getUser(), inp = document.getElementById("rm-chat-inp"), txt = (inp?.value || "").trim(); if (!u || !txt) return;
@@ -203,7 +267,7 @@
     },
     kirimGift: async (rmId, gId) => {
       const u = getUser(), g = CAT.GIFTS.find(x => x.id === gId); if (!u || !g) return;
-      if ((u.dm || 0) < g.dm) { alert("Saldo DM tidak cukup! Klaim Top Up gratis dulu di menu Profil."); return; }
+      if ((u.dm || 0) < g.dm) { noraAlert("Saldo DM Tidak Cukup", "Klaim paket <b>Top Up DM Gratis (Beta)</b> terlebih dahulu di menu Profil.", "💎"); return; }
       u.dm -= g.dm; await simpanUser(u);
       const ov = document.getElementById("nora-modal"); if (ov) ov.remove();
       const r = await fetch(`${FB_URL}/rooms/${rmId}/chats.json?t=${Date.now()}`, { cache: "no-store" });
@@ -217,7 +281,7 @@
     beliItem: async (jenis, id, harga) => {
       const u = getUser(); if (!u) return;
       if (!u.owned.includes(id)) {
-        if ((u.dm || 0) < harga) { alert("Saldo DM kurang! Klaim Top Up DM gratis di atas."); return; }
+        if ((u.dm || 0) < harga) { noraAlert("Saldo DM Kurang", "Silakan klaim paket <b>Top Up DM Gratis (Beta)</b> di bagian atas Profil.", "💎"); return; }
         u.dm -= harga; u.owned.push(id);
       }
       if (jenis === "border") u.eqBorder = (u.eqBorder === id) ? "" : id;
@@ -225,7 +289,7 @@
       await simpanUser(u); renderTab("profil");
     },
     keluarRoom: () => { activeRoomId = null; if (roomPoll) clearInterval(roomPoll); renderTab("room"); },
-    masukRoom: (id) => masukKeRoom(id), buatRoom: () => bukaFormBuatRoom(), daftarAkun: () => bukaFormDaftar()
+    masukRoom: (id) => verifikasiMasukRoom(id), buatRoom: () => bukaFormBuatRoom(), daftarAkun: () => bukaFormDaftar()
   };
 
   async function renderTab(tab) {
