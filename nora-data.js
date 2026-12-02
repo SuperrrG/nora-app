@@ -1,5 +1,12 @@
 window.NORA_CATALOG = {
-  TOPUP_PKGS: [50, 200, 1000, 5000, 25000, 100000],
+  TOPUP_PKGS: [
+    { dm: 60, bonus: 10, rp: 2000 },
+    { dm: 450, bonus: 115, rp: 14000 },
+    { dm: 1350, bonus: 350, rp: 42000 },
+    { dm: 3300, bonus: 900, rp: 102000 },
+    { dm: 15500, bonus: 4500, rp: 490000 },
+    { dm: 37000, bonus: 11000, rp: 1175000 }
+  ],
   GIFTS: [
     { id: "g1", nama: "Jempol Hangat", dm: 1, tier: "basic", ic: "👍" },
     { id: "g2", nama: "Mawar Merah", dm: 1, tier: "basic", ic: "🌹" },

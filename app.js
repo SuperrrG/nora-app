@@ -357,14 +357,19 @@
     },
     bukaTopup: (kembaliKeToko) => {
       const u = getUser(); if (!u) { bukaFormDaftar(() => window.NORA_APP.bukaTopup(kembaliKeToko)); return; }
+      const isOwner = u.id === "u_1796200208597";
       const ov = buatModalBase();
-      const pkgs = CAT.TOPUP_PKGS.map((n, idx) => {
-        const bonus = [10, 45, 250, 1200, 6500, 30000][idx] || 50;
-        return `<div onclick="NORA_APP.topupGratis(${n + bonus},${kembaliKeToko ? "true" : "false"})" style="background:#181526;border:1px solid rgba(244,114,182,.25);border-radius:16px;padding:10px 6px 11px;text-align:center;cursor:pointer;">
-          <div style="display:inline-block;background:rgba(56,189,248,.16);color:#7dd3fc;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:99px;margin-bottom:5px;">+${bonus.toLocaleString("id-ID")} 💎</div>
+      const pkgs = CAT.TOPUP_PKGS.map(p => {
+        const total = p.dm + p.bonus;
+        const aksi = isOwner
+          ? `NORA_APP.topupGratis(${total},${kembaliKeToko ? "true" : "false"})`
+          : `NORA_APP.bukaRuangTF(${p.dm},${p.bonus},${p.rp},${kembaliKeToko ? "true" : "false"})`;
+        const lbl = isOwner ? "👑 Klaim Owner" : `Rp ${p.rp.toLocaleString("id-ID")}`;
+        return `<div onclick="${aksi}" style="background:#181526;border:1px solid rgba(244,114,182,.25);border-radius:16px;padding:10px 6px 11px;text-align:center;cursor:pointer;">
+          <div style="display:inline-block;background:rgba(56,189,248,.16);color:#7dd3fc;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:99px;margin-bottom:5px;">+${p.bonus.toLocaleString("id-ID")} 💎</div>
           <div style="font-size:20px;margin-bottom:3px;">💎</div>
-          <div style="font-weight:900;font-size:13px;color:#7dd3fc;margin-bottom:6px;">${n.toLocaleString("id-ID")}</div>
-          <div style="background:linear-gradient(135deg,#ec4899,#f59e0b);color:#fff;font-size:10.5px;font-weight:900;padding:4px 0;border-radius:99px;">Klaim Beta</div>
+          <div style="font-weight:900;font-size:13px;color:#7dd3fc;margin-bottom:6px;">${p.dm.toLocaleString("id-ID")}</div>
+          <div style="background:linear-gradient(135deg,#ec4899,#f59e0b);color:#fff;font-size:10px;font-weight:900;padding:4px 0;border-radius:99px;">${lbl}</div>
         </div>`;
       }).join("");
       ov.innerHTML = `<div class="card" style="width:100%;max-width:365px;border-color:rgba(56,189,248,.42);">
@@ -373,9 +378,39 @@
           <button id="tp-close-btn" style="background:rgba(255,255,255,.08);border:none;color:#cbd5e1;width:28px;height:28px;border-radius:50%;cursor:pointer;">✕</button>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">${pkgs}</div>
-        <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(167,139,250,.15);font-size:10.5px;line-height:1.45;color:#94a3b8;text-align:center;">Selama tahap uji coba <b style="color:#fde68a;">Nora Beta</b>, seluruh paket Berlian dapat diklaim gratis untuk menguji Border Avatar, Efek Masuk, dan Hadiah Ruang Obrolan.</div>
+        <div style="margin-top:11px;padding-top:9px;border-top:1px solid rgba(167,139,250,.15);font-size:10.5px;line-height:1.45;color:#94a3b8;text-align:center;">${isOwner ? "Mode Pengembang aktif untuk ID <b style='color:#fde68a;'>u_1796200208597</b> (Klaim Berlian gratis aktif)." : "Pilih paket Berlian di atas untuk melanjutkan ke <b style='color:#7dd3fc;'>Ruang Pembayaran Transfer / QRIS</b>."}</div>
       </div>`;
       document.getElementById("tp-close-btn").onclick = () => { if (kembaliKeToko) window.NORA_APP.bukaToko(); else ov.remove(); };
+    },
+    bukaRuangTF: (dm, bonus, rp, kembaliKeToko) => {
+      const ov = buatModalBase();
+      let metode = "QRIS Instan";
+      const invId = "NR-" + String(Date.now()).slice(-6);
+      const renderTF = () => {
+        const mBtns = ["QRIS Instan", "DANA / GoPay", "Transfer Bank VA"].map(m => `<button data-m="${m}" class="tf-m-btn" style="background:${metode===m?"rgba(56,189,248,.24)":"#12101c"};color:${metode===m?"#7dd3fc":"#94a3b8"};border:1px solid ${metode===m?"#38bdf8":"#2d2747"};border-radius:10px;padding:7px 4px;font-size:10.5px;font-weight:800;cursor:pointer;">${m}</button>`).join("");
+        ov.innerHTML = `<div class="card" style="width:100%;max-width:360px;border-color:rgba(56,189,248,.45);">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-weight:900;font-size:14.5px;color:#f4f1fa;">💳 Ruang Pembayaran TF</span>
+            <button id="tf-back" style="background:rgba(255,255,255,.08);border:none;color:#cbd5e1;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;">‹ Kembali</button>
+          </div>
+          <div style="background:#12101c;border:1px solid #2e284a;border-radius:14px;padding:11px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:#a59ec2;"><span>No. Tagihan</span><b style="color:#fff;">${invId}</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:4px;"><span>Paket Berlian</span><b style="color:#7dd3fc;">💎 ${(dm+bonus).toLocaleString("id-ID")} DM</b></div>
+            <div style="display:flex;justify-content:space-between;font-size:13.5px;margin-top:6px;padding-top:6px;border-top:1px dashed #2e284a;"><span>Total Transfer</span><b style="color:#fde68a;">Rp ${rp.toLocaleString("id-ID")}</b></div>
+          </div>
+          <div style="font-size:11px;font-weight:800;color:#cbd5e1;margin-bottom:6px;">Pilih Metode Pembayaran:</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">${mBtns}</div>
+          <div style="background:rgba(56,189,248,.08);border:1px dashed rgba(56,189,248,.4);border-radius:12px;padding:10px;text-align:center;margin-bottom:10px;">
+            <div style="font-size:11px;font-weight:800;color:#7dd3fc;">${metode} • Menunggu Pembayaran</div>
+            <div style="font-size:10.5px;color:#94a3b8;margin-top:3px;">Kode Bayar: <b style="color:#fff;">8801-${invId.replace("NR-","")}</b></div>
+          </div>
+          <button id="tf-cek" class="btn-soft" style="width:100%;">Konfirmasi Status Pembayaran</button>
+        </div>`;
+        ov.querySelectorAll(".tf-m-btn").forEach(b => { b.onclick = () => { metode = b.dataset.m; renderTF(); }; });
+        document.getElementById("tf-back").onclick = () => window.NORA_APP.bukaTopup(kembaliKeToko);
+        document.getElementById("tf-cek").onclick = () => noraAlert("Menunggu Integrasi Bank", "Gerbang pembayaran otomatis (QRIS / Bank VA) sedang disambungkan ke rekening Owner. Isi ulang gratis hanya aktif untuk ID pengembang.", "🏦");
+      };
+      renderTF();
     },
     bukaToko: () => {
       const u = getUser(); if (!u) { bukaFormDaftar(() => window.NORA_APP.bukaToko()); return; }
@@ -414,7 +449,7 @@
       </div>`;
     },
     topupGratis: async (jml, kembaliKeToko) => {
-      const u = getUser(); if (!u) return;
+      const u = getUser(); if (!u || u.id !== "u_1796200208597") return;
       u.dm = (u.dm || 0) + jml; await simpanUser(u);
       if (kembaliKeToko) { window.NORA_APP.bukaTopup(true); return; }
       if (document.getElementById("tp-close-btn")) { window.NORA_APP.bukaTopup(false); return; }
