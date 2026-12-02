@@ -97,11 +97,11 @@ body.in-room-mode{overflow:hidden!important;position:fixed;inset:0;width:100%}
 .nb-body{stroke:#fff5b8;stroke-width:4;filter:drop-shadow(0 0 10px #fff);animation:nbDraw .85s ease-in-out forwards}
 .nb-ant{stroke:#fff4b0;stroke-width:3;animation:nbDraw .85s ease-in-out forwards}
 .nb-spark{fill:#cfffff;opacity:0;filter:drop-shadow(0 0 7px #00eeff);animation:nbAppear .8s ease forwards}
-.nb-flap{transform-origin:360px 460px;animation:nbFlap 2.6s ease-in-out infinite 5.6s}
+.nb-flap{transform-origin:360px 460px;animation:nbFlap 0.85s ease-in-out 5.3s 2}
 .nb-rainbow{animation:nbColors 6s linear infinite}
 .nb-name-glow{background:linear-gradient(90deg,#00ffff,#46dfff,#a56aff,#ff9be8,#fde047,#00ffff);background-size:260% 260%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:nbGradText 3s ease infinite;filter:drop-shadow(0 0 10px rgba(0,238,255,.78))}
 @keyframes nbDraw{to{stroke-dashoffset:0}}
 @keyframes nbAppear{to{opacity:1}}
-@keyframes nbFlap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.95)}}
+@keyframes nbFlap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.72)}}
 @keyframes nbColors{from{filter:hue-rotate(0deg) drop-shadow(0 0 8px #00eeff)}to{filter:hue-rotate(360deg) drop-shadow(0 0 8px #00eeff)}}
 @keyframes nbGradText{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
