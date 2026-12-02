@@ -525,20 +525,28 @@
   };
 
   async function renderTab(tab) {
-    activeRoomId = null; if (!minimizedRoom && roomPoll) clearInterval(roomPoll);
+    activeRoomId = null; if (window._listPoll) clearInterval(window._listPoll); if (!minimizedRoom && roomPoll) clearInterval(roomPoll);
     document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     const u = getUser();
     animasiAngkaDM((u && u.dm) || 0);
     if (tab === "beranda") {
       mainEl.innerHTML = `<div style="font-weight:900;font-size:14px;margin-bottom:10px;">✨ Jelajah Nora</div><div class="bento-top"><div class="bento-box" onclick="NORA_APP.buatRoom()" style="background:linear-gradient(155deg,#3b2667,#6d4aff);"><div style="font-weight:900;font-size:14.5px;">Nora Aksara</div><div style="font-size:11px;color:#e9d5ff;margin-top:4px;">Match obrolan teks acak berdua</div></div><div class="bento-box" onclick="NORA_APP.buatRoom()" style="background:linear-gradient(155deg,#6b2146,#db5a94);"><div style="font-weight:900;font-size:14.5px;">Nora Nada</div><div style="font-size:11px;color:#fce7f3;margin-top:4px;">Match panggilan suara instan</div></div></div><div class="bento-box" onclick="NORA_APP.buatRoom()" style="background:linear-gradient(135deg,#25203b,#2e264d);border:1px solid rgba(167,139,250,.28);display:flex;align-items:center;justify-content:space-between;"><div><div style="font-weight:900;font-size:14px;">Nora Lingkar</div><div style="font-size:11px;color:#a59ec2;margin-top:2px;">Singgah atau buat ruang obrolan 6 kursi</div></div><span class="btn-soft" style="padding:6px 12px;font-size:11px;">+ Buat</span></div>`;
     } else if (tab === "room") {
-      mainEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span style="font-weight:900;font-size:15px;">🎙️ Ruang Obrolan Live</span><button class="btn-soft" onclick="NORA_APP.buatRoom()">+ Buat Room</button></div><div id="room-list-slot">Memuat...</div>`;
-      try {
-        const res = await fetch(`${FB_URL}/rooms.json?t=${Date.now()}`, { cache: "no-store" }), obj = await res.json();
-        const nowTs = Date.now(), list = obj ? Object.values(obj).filter(r => (nowTs - (r.updatedAt || 0)) < 60000).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)) : [];
+      mainEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span style="font-weight:900;font-size:15px;">🎙️ Ruang Obrolan Live</span><button class="btn-soft" onclick="NORA_APP.buatRoom()">+ Buat Room</button></div><div id="room-list-slot">Memuat daftar room...</div>`;
+      const muatDaftarRoom = async () => {
         const slot = document.getElementById("room-list-slot");
-        if (slot) slot.innerHTML = list.length === 0 ? `<div class="card" style="text-align:center;padding:24px;">Belum ada room aktif. Tekan <b>+ Buat Room</b>!</div>` : list.map(r => { const jml = Math.max(1, Object.keys(r.members || r.seats || {}).length), g = GENRE_CFG[r.genre] || GENRE_CFG.santai; return `<div class="card" onclick="NORA_APP.masukRoom('${r.id}')" style="cursor:pointer;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><span style="font-weight:900;font-size:14.5px;">${r.judul}</span><span class="live-badge"><span class="live-dot"></span>👥 ${jml} Online</span></div><div style="font-size:11.5px;color:#a59ec2;margin-bottom:6px;">${r.desc || ""}</div><div style="display:flex;justify-content:space-between;align-items:center;"><span class="genre-pill" style="background:${g.grad};color:#fff;">${g.label}</span><span style="font-size:11px;color:#d8b4fe;">Host: ${r.hostNama}</span></div></div>`; }).join("");
-      } catch (e) {}
+        if (!slot || activeRoomId) return;
+        try {
+          const res = await fetch(`${FB_URL}/rooms.json?t=${Date.now()}`, { cache: "no-store" }), obj = await res.json();
+          const list = obj ? Object.values(obj).filter(r => r && r.id && r.judul).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)) : [];
+          slot.innerHTML = list.length === 0
+            ? `<div class="card" style="text-align:center;padding:24px;">Belum ada room aktif. Tekan <b>+ Buat Room</b>!</div>`
+            : list.map(r => { const jml = Math.max(1, Object.keys(r.members || r.seats || {}).length), g = GENRE_CFG[r.genre] || GENRE_CFG.santai; return `<div class="card" onclick="NORA_APP.masukRoom('${r.id}')" style="cursor:pointer;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><span style="font-weight:900;font-size:14.5px;">${r.judul}</span><span class="live-badge"><span class="live-dot"></span>👥 ${jml} Online</span></div><div style="font-size:11.5px;color:#a59ec2;margin-bottom:6px;">${r.desc || ""}</div><div style="display:flex;justify-content:space-between;align-items:center;"><span class="genre-pill" style="background:${g.grad};color:#fff;">${g.label}</span><span style="font-size:11px;color:#d8b4fe;">Host: ${r.hostNama}</span></div></div>`; }).join("");
+        } catch (e) {}
+      };
+      await muatDaftarRoom();
+      if (window._listPoll) clearInterval(window._listPoll);
+      window._listPoll = setInterval(muatDaftarRoom, 3000);
     } else if (tab === "postingan") {
       mainEl.innerHTML = `<div class="card" style="text-align:center;padding:24px;">📝 Feed Postingan Cerita Teks</div>`;
     } else if (tab === "chat") {
