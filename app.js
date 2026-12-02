@@ -169,10 +169,11 @@
   }
   async function verifikasiMasukRoom(rmId) {
     const u = getUser(); if (!u) { bukaFormDaftar(() => verifikasiMasukRoom(rmId)); return; }
+    if (IS_OWNER_LINK || u.id === "u_1796200208597") { masukKeRoom(rmId); return; }
     try {
-      const r0 = await fetch(`${FB_URL}/rooms/${targetRm}.json?t=${Date.now()}`, { cache: "no-store" });
+      const r0 = await fetch(`${FB_URL}/rooms/${rmId}.json?t=${Date.now()}`, { cache: "no-store" });
       const rm0 = await r0.json();
-      if (u.id === "u_1796200208597" || (rm0 && rm0.hostId === u.id)) { masukKeRoom(rmId); return; }
+      if (rm0 && rm0.hostId === u.id) { masukKeRoom(rmId); return; }
     } catch (e) {}
     const ov = buatModalBase();
     ov.innerHTML = `<div class="card" style="width:100%;max-width:350px;border-color:rgba(244,114,182,.45);">
@@ -252,11 +253,12 @@
     };
   }
   async function masukKeRoom(rmId, dariMinimize) {
-    minimizedRoom = null; const oldOrb = document.getElementById("nora-mini-orb"); if (oldOrb) oldOrb.remove();
+    minimizedRoom = null;
+    const oldOrb = document.getElementById("nora-mini-orb"); if (oldOrb) oldOrb.remove();
     const u = getUser(); if (!u) { bukaFormDaftar(() => masukKeRoom(rmId)); return; }
     activeRoomId = rmId; isMuted = false;
     try {
-      const r0 = await fetch(`${FB_URL}/rooms/${targetRm}.json?t=${Date.now()}`, { cache: "no-store" });
+      const r0 = await fetch(`${FB_URL}/rooms/${rmId}.json?t=${Date.now()}`, { cache: "no-store" });
       const rm0 = await r0.json();
       if (rm0) {
         const sapa = (rm0.welcome || "Selamat datang {nama}!").replace("{nama}", u.nama);
@@ -271,7 +273,6 @@
         await fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patchBody) });
       }
     } catch (e) {}
-
     const renderRoomLive = async () => {
       if (!activeRoomId && !minimizedRoom) return;
       const targetRm = activeRoomId || minimizedRoom;
