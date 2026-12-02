@@ -41,6 +41,7 @@ window.NORA_CATALOG = {
     { id: "e7", nama: "Sayap Malaikat", dm: 6000, ic: "🪽" },
     { id: "e8", nama: "Badai Petir Biru", dm: 25000, ic: "⚡" },
     { id: "e9", nama: "Naga Kosmik", dm: 40000, ic: "🐉" },
-    { id: "e10", nama: "Harimau Langit Sultan", dm: 100000, ic: "🐯" }
+    { id: "e10", nama: "Harimau Langit Sultan", dm: 100000, ic: "🐯" },
+    { id: "e11", nama: "Kupu-Kupu Neon Kosmik", dm: 150000, ic: "🦋" }
   ]
 };
