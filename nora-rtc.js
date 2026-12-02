@@ -10,7 +10,7 @@ window.NORA_RTC = (function () {
       { urls: "turn:" + tHost + ":443", username: "openrelayproject", credential: "openrelayproject" }
     ]
   };
-  let pcs = {}, audioEls = {}, actx = null, curRoom = null, curUid = null, fbBase = "", hadMic = false;
+  let pcs = {}, audioEls = {}, actx = null, curRoom = null, curUid = null, fbBase = "", lastEpoch = 0;
 
   function cleanup() {
     Object.values(pcs).forEach(pc => { try { pc.close(); } catch (e) {} }); pcs = {};
@@ -75,8 +75,12 @@ window.NORA_RTC = (function () {
     return pc;
   }
 
-  async function syncMesh(fbUrl, rmId, myId, seatsObj, localStream) {
+  async function syncMesh(fbUrl, rmId, myId, seatsObj, localStream, epoch) {
     fbBase = fbUrl; curRoom = rmId; curUid = myId;
+    if (epoch && epoch !== lastEpoch) {
+      lastEpoch = epoch;
+      Object.values(pcs).forEach(pc => { try { pc.close(); } catch (e) {} }); pcs = {};
+    }
     const speakers = Object.values(seatsObj || {}).filter(p => p && p.id && p.id !== myId);
     const activeIds = new Set(speakers.map(p => p.id));
     Object.keys(pcs).forEach(pid => { if (!activeIds.has(pid)) { try { pcs[pid].close(); } catch (e) {} delete pcs[pid]; } });
