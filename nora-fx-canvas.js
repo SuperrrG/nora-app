@@ -11,9 +11,17 @@ window.NORA_CANVAS_FX = {
 
     const topUser = document.createElement("div");
     topUser.style.cssText = "position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;margin-bottom:-104px;transform:translateY(-10px) scale(.9);transition:all .75s cubic-bezier(.22,1,.36,1);";
-    topUser.innerHTML = `<div style="position:relative;width:88px;height:88px;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">
-        <div style="position:absolute;inset:0;border-radius:50%;border:2px dashed #fde047;box-shadow:0 0 24px #00eeff,inset 0 0 16px #a56aff;animation:ringSpin 5s linear infinite;"></div>
-        <div class="${bObj?.cls||""}" style="width:68px;height:68px;border-radius:50%;background:${grad};${bObj?.css||"border:2.5px solid #00ffff;"}display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:900;color:#fff;position:relative;z-index:2;">${nama[0]}</div>
+    topUser.innerHTML = `<div style="position:relative;width:118px;height:106px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;">
+        <svg viewBox="0 0 140 124" class="nb-rainbow" style="position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible;">
+          <path d="M36 68 C10 52 6 24 28 20 C44 18 52 38 48 56" fill="rgba(0,238,255,.16)" stroke="#40f5ff" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M34 72 C14 82 16 104 34 102 C46 100 50 86 46 74" fill="rgba(165,106,255,.16)" stroke="#a56aff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M104 68 C130 52 134 24 112 20 C96 18 88 38 92 56" fill="rgba(0,238,255,.16)" stroke="#40f5ff" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M106 72 C126 82 124 104 106 102 C94 100 90 86 94 74" fill="rgba(165,106,255,.16)" stroke="#a56aff" stroke-width="2" stroke-linecap="round"/>
+          <path d="M70 22 C56 6 42 8 46 22 C50 30 62 28 70 24 C78 28 90 30 94 22 C98 8 84 6 70 22 Z" fill="rgba(253,224,71,.28)" stroke="#fde047" stroke-width="2"/>
+          <path d="M67 16 Q62 7 57 4 M73 16 Q78 7 83 4" stroke="#fff5b8" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="70" cy="66" r="41" fill="none" stroke="#40f5ff" stroke-width="2.2" stroke-dasharray="10 5"/>
+        </svg>
+        <div class="${bObj?.cls||""}" style="width:70px;height:70px;border-radius:50%;background:${grad};${bObj?.css||"border:2.5px solid #00ffff;"}display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff;position:relative;z-index:2;box-shadow:0 0 22px rgba(0,238,255,.55);">${nama[0]}</div>
       </div>
       <div style="background:rgba(6,12,30,.85);backdrop-filter:blur(8px);border:2px solid #fde047;border-radius:14px;padding:4px 20px;box-shadow:0 0 24px rgba(0,234,255,.55),inset 0 0 12px rgba(56,189,248,.35);">
         <span class="nb-name-glow" style="font-weight:900;font-size:21px;letter-spacing:.6px;">${nama}</span>
