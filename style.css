@@ -78,3 +78,4 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 .seat-speaking{animation:micWaveRing 1.35s infinite}
 .seat-mic-on{position:absolute;bottom:-3px;left:-3px;background:linear-gradient(135deg,#10b981,#34d399);color:#06281e;font-size:9px;padding:1px 5px;border-radius:99px;font-weight:900;box-shadow:0 0 8px rgba(52,211,153,.7)}
 .mic-status-bar{display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800;margin-bottom:6px}
+.room-mini-orb{position:fixed;right:14px;bottom:76px;z-index:990;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#4c1d95,#db2777);border:2px solid #fde68a;box-shadow:0 8px 26px rgba(244,114,182,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;animation:micWaveRing 1.6s infinite}
