@@ -74,3 +74,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
 @keyframes noraRipple{0%{transform:translate(-50%,-50%) scale(0);opacity:.75}100%{transform:translate(-50%,-50%) scale(2.8);opacity:0}}
 .nora-ripple-dot{position:fixed;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle,rgba(253,230,138,.85) 0%,rgba(244,114,182,.45) 55%,transparent 75%);pointer-events:none;z-index:99999;animation:noraRipple .48s cubic-bezier(.22,1,.36,1) forwards}
 .nora-pressed{transform:scale(.92)!important;filter:brightness(1.18)!important;transition:transform .08s ease!important}
+@keyframes micWaveRing{0%{box-shadow:0 0 0 0 rgba(52,211,153,.72)}70%{box-shadow:0 0 0 13px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.seat-speaking{animation:micWaveRing 1.35s infinite}
+.seat-mic-on{position:absolute;bottom:-3px;left:-3px;background:linear-gradient(135deg,#10b981,#34d399);color:#06281e;font-size:9px;padding:1px 5px;border-radius:99px;font-weight:900;box-shadow:0 0 8px rgba(52,211,153,.7)}
+.mic-status-bar{display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 10px;border-radius:99px;font-size:11px;font-weight:800;margin-bottom:6px}
