@@ -1,19 +1,20 @@
 window.NORA_RTC = (function () {
-  const gHost = ["stun", "l", "google", "com"].join(".");
-  const gHost2 = ["stun1", "l", "google", "com"].join(".");
-  const tHost = ["openrelay", "metered", "ca"].join(".");
+  const g1 = ["stun", "l", "google", "com"].join(".");
+  const g2 = ["stun1", "l", "google", "com"].join(".");
+  const tr = ["openrelay", "metered", "ca"].join(".");
   const ICE = {
     iceServers: [
-      { urls: "stun:" + gHost + ":19302" },
-      { urls: "stun:" + gHost2 + ":19302" },
-      { urls: "turn:" + tHost + ":80", username: "openrelayproject", credential: "openrelayproject" },
-      { urls: "turn:" + tHost + ":443", username: "openrelayproject", credential: "openrelayproject" }
+      { urls: "stun:" + g1 + ":19302" },
+      { urls: "stun:" + g2 + ":19302" },
+      { urls: "turn:" + tr + ":80", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:" + tr + ":443", username: "openrelayproject", credential: "openrelayproject" }
     ]
   };
-  let pcs = {}, audioEls = {}, actx = null, curRoom = null, curUid = null, fbBase = "", lastEpoch = 0;
+  let outPcs = {}, inPcs = {}, audioEls = {}, actx = null, curRoom = null, curUid = null, fbBase = "";
 
   function cleanup() {
-    Object.values(pcs).forEach(pc => { try { pc.close(); } catch (e) {} }); pcs = {};
+    Object.values(outPcs).forEach(pc => { try { pc.close(); } catch (e) {} }); outPcs = {};
+    Object.values(inPcs).forEach(pc => { try { pc.close(); } catch (e) {} }); inPcs = {};
     Object.values(audioEls).forEach(a => a.remove()); audioEls = {};
     curRoom = null;
   }
@@ -42,81 +43,110 @@ window.NORA_RTC = (function () {
     }
   }
 
-  async function ensurePC(peerId, isCaller, localStream) {
-    const hasMicNow = !!(localStream && localStream.getAudioTracks().length > 0);
-    if (pcs[peerId]) {
-      const st = pcs[peerId].iceConnectionState;
-      if (st === "failed" || st === "closed" || (hasMicNow && !pcs[peerId]._withMic)) {
-        try { pcs[peerId].close(); } catch (e) {} delete pcs[peerId];
-      } else return pcs[peerId];
-    }
-    const pc = new RTCPeerConnection(ICE); pc._withMic = hasMicNow; pcs[peerId] = pc;
-    if (hasMicNow) localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-    else pc.addTransceiver("audio", { direction: "recvonly" });
-    pc.ontrack = (ev) => {
-      const st = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
-      attachRemote(peerId, st);
-    };
-    const pairKey = [curUid, peerId].sort().join("__");
-    pc.onicecandidate = (ev) => {
-      if (ev.candidate && curRoom) {
-        fetch(`${fbBase}/rooms/${curRoom}/rtc/${pairKey}/ice_${curUid}.json`, {
-          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ev.candidate.toJSON())
-        }).catch(() => {});
-      }
-    };
-    if (isCaller) {
-      const offer = await pc.createOffer({ offerToReceiveAudio: true });
-      await pc.setLocalDescription(offer);
-      await fetch(`${fbBase}/rooms/${curRoom}/rtc/${pairKey}/offer.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ from: curUid, sdp: offer })
-      });
-    }
-    return pc;
-  }
-
-  async function syncMesh(fbUrl, rmId, myId, seatsObj, localStream, epoch) {
+  async function syncMesh(fbUrl, rmId, myId, seatsObj, localStream, _ep, membersObj) {
     fbBase = fbUrl; curRoom = rmId; curUid = myId;
-    if (epoch && epoch !== lastEpoch) {
-      lastEpoch = epoch;
-      Object.values(pcs).forEach(pc => { try { pc.close(); } catch (e) {} }); pcs = {};
-    }
-    const speakers = Object.values(seatsObj || {}).filter(p => p && p.id && p.id !== myId);
-    const activeIds = new Set(speakers.map(p => p.id));
-    Object.keys(pcs).forEach(pid => { if (!activeIds.has(pid)) { try { pcs[pid].close(); } catch (e) {} delete pcs[pid]; } });
-    for (const sp of speakers) {
-      const pairKey = [myId, sp.id].sort().join("__");
-      const iAmCaller = myId < sp.id;
-      const pc = await ensurePC(sp.id, iAmCaller, localStream);
-      try {
-        const res = await fetch(`${fbBase}/rooms/${rmId}/rtc/${pairKey}.json?t=${Date.now()}`, { cache: "no-store" });
-        const sig = await res.json();
-        if (!sig) continue;
-        if (!iAmCaller && sig.offer && sig.offer.from === sp.id && !pc.currentRemoteDescription) {
-          await pc.setRemoteDescription(new RTCSessionDescription(sig.offer.sdp));
-          const ans = await pc.createAnswer();
-          await pc.setLocalDescription(ans);
-          await fetch(`${fbBase}/rooms/${rmId}/rtc/${pairKey}/answer.json`, {
-            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ from: myId, sdp: ans })
+    const speakers = Object.values(seatsObj || {}).filter(p => p && p.id);
+    const speakerIds = new Set(speakers.map(p => p.id));
+    const iAmOnSeat = speakerIds.has(myId) && localStream && localStream.getAudioTracks().length > 0;
+
+    // 1. Jika saya duduk di kursi, kirim suara saya ke setiap peserta lain di room
+    const allIds = new Set([...Object.keys(membersObj || {}), ...speakerIds]);
+    allIds.delete(myId);
+    if (!iAmOnSeat) {
+      Object.keys(outPcs).forEach(tid => { try { outPcs[tid].close(); } catch (e) {} delete outPcs[tid]; });
+    } else {
+      Object.keys(outPcs).forEach(tid => { if (!allIds.has(tid)) { try { outPcs[tid].close(); } catch (e) {} delete outPcs[tid]; } });
+      for (const tid of allIds) {
+        const box = `${myId}__to__${tid}`;
+        let pc = outPcs[tid];
+        if (pc && (pc.iceConnectionState === "failed" || pc.iceConnectionState === "closed")) {
+          try { pc.close(); } catch (e) {} delete outPcs[tid]; pc = null;
+        }
+        if (!pc) {
+          pc = new RTCPeerConnection(ICE); outPcs[tid] = pc;
+          localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+          pc.onicecandidate = (ev) => {
+            if (ev.candidate && curRoom) {
+              fetch(`${fbBase}/rooms/${curRoom}/rtc/${box}/ice_spk.json`, {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ev.candidate.toJSON())
+              }).catch(() => {});
+            }
+          };
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          await fetch(`${fbBase}/rooms/${curRoom}/rtc/${box}.json`, {
+            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer })
           });
         }
-        if (iAmCaller && sig.answer && sig.answer.from === sp.id && !pc.currentRemoteDescription) {
-          await pc.setRemoteDescription(new RTCSessionDescription(sig.answer.sdp));
+        try {
+          const r = await fetch(`${fbBase}/rooms/${rmId}/rtc/${box}.json?t=${Date.now()}`, { cache: "no-store" });
+          const d = await r.json();
+          if (d && d.answer && !pc.currentRemoteDescription) {
+            await pc.setRemoteDescription(new RTCSessionDescription(d.answer));
+          }
+          if (d && d.ice_lis && pc.remoteDescription) {
+            pc._seen = pc._seen || {};
+            for (const [k, c] of Object.entries(d.ice_lis)) {
+              if (!pc._seen[k]) { pc._seen[k] = true; await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {}); }
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    // 2. Terima suara dari setiap pembicara lain yang duduk di kursi
+    const otherSpeakers = speakers.filter(p => p.id !== myId);
+    const otherSpkIds = new Set(otherSpeakers.map(p => p.id));
+    Object.keys(inPcs).forEach(sid => {
+      if (!otherSpkIds.has(sid)) {
+        try { inPcs[sid].close(); } catch (e) {} delete inPcs[sid];
+        if (audioEls[sid]) { audioEls[sid].remove(); delete audioEls[sid]; }
+      }
+    });
+    for (const sp of otherSpeakers) {
+      const box = `${sp.id}__to__${myId}`;
+      try {
+        const r = await fetch(`${fbBase}/rooms/${rmId}/rtc/${box}.json?t=${Date.now()}`, { cache: "no-store" });
+        const d = await r.json();
+        if (!d || !d.offer) continue;
+        let pc = inPcs[sp.id];
+        if (pc && (pc._offerSdp !== d.offer.sdp || pc.iceConnectionState === "failed")) {
+          try { pc.close(); } catch (e) {} delete inPcs[sp.id]; pc = null;
         }
-        const remIce = sig["ice_" + sp.id];
-        if (remIce && pc.remoteDescription) {
-          pc._seenIce = pc._seenIce || {};
-          for (const [k, cand] of Object.entries(remIce)) {
-            if (!pc._seenIce[k]) { pc._seenIce[k] = true; await pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {}); }
+        if (!pc) {
+          pc = new RTCPeerConnection(ICE); pc._offerSdp = d.offer.sdp; inPcs[sp.id] = pc;
+          pc.ontrack = (ev) => {
+            const st = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
+            attachRemote(sp.id, st);
+          };
+          pc.onicecandidate = (ev) => {
+            if (ev.candidate && curRoom) {
+              fetch(`${fbBase}/rooms/${curRoom}/rtc/${box}/ice_lis.json`, {
+                method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ev.candidate.toJSON())
+              }).catch(() => {});
+            }
+          };
+          await pc.setRemoteDescription(new RTCSessionDescription(d.offer));
+          const ans = await pc.createAnswer();
+          await pc.setLocalDescription(ans);
+          await fetch(`${fbBase}/rooms/${rmId}/rtc/${box}/answer.json`, {
+            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ans)
+          });
+        }
+        if (d.ice_spk && pc.remoteDescription) {
+          pc._seen = pc._seen || {};
+          for (const [k, c] of Object.entries(d.ice_spk)) {
+            if (!pc._seen[k]) { pc._seen[k] = true; await pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {}); }
           }
         }
       } catch (e) {}
     }
   }
+
   function getDiag() {
-    const list = Object.values(pcs);
-    const ok = list.filter(p => p.iceConnectionState === "connected" || p.iceConnectionState === "completed").length;
-    return { total: list.length, connected: ok };
+    const all = [...Object.values(outPcs), ...Object.values(inPcs)];
+    const ok = all.filter(p => p.iceConnectionState === "connected" || p.iceConnectionState === "completed").length;
+    return { total: all.length, connected: ok };
   }
   return { syncMesh, cleanup, unlockAudio, getDiag };
 })();

@@ -372,7 +372,6 @@
         nextSeats[key] = { ...u, muted: isMuted };
         await fetch(`${FB_URL}/rooms/${rmId}/seats.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nextSeats) });
         await fetch(`${FB_URL}/rooms/${rmId}/members/${u.id}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: u.id, nama: u.nama, ts: Date.now() }) });
-        await fetch(`${FB_URL}/rooms/${rmId}/rtc.json`, { method: "DELETE" }).catch(()=>{});
         await fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ rtcEpoch: Date.now(), updatedAt: Date.now() }) });
         const rc = await fetch(`${FB_URL}/rooms/${rmId}/chats.json?t=${Date.now()}`, { cache: "no-store" }); const oc = await rc.json(), ac = Array.isArray(oc) ? oc : Object.values(oc || {}); ac.push({ sender: "sys", text: `🎙️ ${u.nama} naik ke Kursi #${idx} (Mic Aktif)` }); await fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chats: ac.slice(-35), updatedAt: Date.now() }) });
         if (typeof window._forceRoomSync === "function") window._forceRoomSync();
