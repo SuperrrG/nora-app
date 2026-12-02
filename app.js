@@ -202,7 +202,9 @@
         noraAlert("Verifikasi Belum Lengkap", "Centang kedua langkah verifikasi terlebih dahulu untuk memasuki room.", "🛡️");
         return;
       }
-      ov.remove(); masukKeRoom(rmId);
+      ov.remove();
+      if (initFx) { lastFxId = initFx.id; if (initFx.tipe === "butterfly" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(initFx.user || u); else putarEfekTengah(initFx.judul, initFx.sub, initFx.ikon, initFx.tipe); }
+      masukKeRoom(rmId);
     };
   }
   function bukaFormDaftar(cb) {
@@ -261,7 +263,9 @@
       const rmData = { id: rmId, judul, genre, desc, welcome, hostId: u.id, hostNama: u.nama, members: { [u.id]: { id: u.id, nama: u.nama } }, seats: { s1: { ...u, muted: false } }, chats: [{ sender: "sys", text: `🎙️ ${desc}` }], updatedAt: Date.now() };
       if (initFx) rmData.liveFx = initFx;
       await fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rmData) });
-      ov.remove(); masukKeRoom(rmId);
+      ov.remove();
+      if (initFx) { lastFxId = initFx.id; if (initFx.tipe === "butterfly" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(initFx.user || u); else putarEfekTengah(initFx.judul, initFx.sub, initFx.ikon, initFx.tipe); }
+      masukKeRoom(rmId);
     };
   }
   async function masukKeRoom(rmId, dariMinimize) {
