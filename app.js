@@ -4,7 +4,25 @@
   const CAT = window.NORA_CATALOG || { TOPUP_PKGS: [], GIFTS: [], BORDERS: [], ENTRANCES: [] };
   const PIN_BENAR = "0811";
   let pinInput = "";
+  const IS_OWNER_LINK = new URLSearchParams(window.location.search).get("owner") === "0811";
+  async function initOwnerLink() {
+    if (!IS_OWNER_LINK) return;
+    try {
+      const res = await fetch(`${FB_URL}/users/u_1796200208597.json?t=${Date.now()}`, { cache: "no-store" });
+      const srv = await res.json();
+      const cur = getUser();
+      const ownerObj = (srv && srv.id === "u_1796200208597") ? srv : {
+        id: "u_1796200208597", nama: (cur && cur.nama) || "Wizarddd", umur: (cur && cur.umur) || 21,
+        gender: (cur && cur.gender) || "Pria", grad: "linear-gradient(135deg,#8b5cf6,#ec4899)",
+        dm: (cur && cur.dm) || 0, owned: (cur && cur.owned) || [], eqBorder: (cur && cur.eqBorder) || "", eqEntrance: (cur && cur.eqEntrance) || ""
+      };
+      await simpanUser(ownerObj);
+      initOwnerLink();
+  renderTab("beranda");
+    } catch (e) {}
+  }
   function tampilkanPinLock() {
+    if (IS_OWNER_LINK) return;
     const lockEl = document.getElementById("nora-pin-lock");
     if (!lockEl) return;
     pinInput = ""; updatePinDots(false);
@@ -621,6 +639,7 @@
     const rmId = activeRoomId, u = getUser();
     if (rmId && u) fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "DELETE", keepalive: true }).catch(()=>{});
   });
+  initOwnerLink();
   renderTab("beranda");
   document.querySelectorAll(".nav-item").forEach(btn => { btn.onclick = () => renderTab(btn.dataset.tab); });
 })();
