@@ -31,3 +31,13 @@ body{background:#0f0d18;color:#f4f1fa;font-family:-apple-system,BlinkMacSystemFo
 .nav-ic-wrap{width:42px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;transition:all .25s cubic-bezier(.22,1,.36,1)}
 .nav-item.active{color:#f9a8d4;font-weight:800}
 .nav-item.active .nav-ic-wrap{background:linear-gradient(135deg,rgba(139,92,246,.32),rgba(244,114,182,.34));color:#f472b6;box-shadow:0 4px 14px rgba(244,114,182,.25);border:1px solid rgba(244,114,182,.4);transform:translateY(-1px)}
+@keyframes entranceZoom{0%{opacity:0;transform:scale(.75) translateY(18px)}20%{opacity:1;transform:scale(1.03) translateY(0)}85%{opacity:1;transform:scale(1) translateY(0)}100%{opacity:0;transform:scale(.95) translateY(-12px)}}
+@keyframes ringSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+.seat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 8px;margin:14px 0}
+.seat-item{display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer}
+.seat-circle{width:62px;height:62px;border-radius:50%;position:relative;display:flex;align-items:center;justify-content:center;background:rgba(20,18,34,.85);border:1.5px dashed rgba(167,139,250,.38);box-shadow:inset 0 0 14px rgba(139,92,246,.18);transition:all .2s}
+.seat-circle.occupied{border:2.5px solid #fbbf24;box-shadow:0 0 18px rgba(251,191,36,.38),inset 0 0 12px rgba(244,114,182,.25)}
+.seat-num{position:absolute;bottom:-3px;right:-3px;width:19px;height:19px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;border:1.5px solid #161422}
+.room-chat-box{background:rgba(15,13,24,.72);border:1px solid rgba(167,139,250,.18);border-radius:18px;padding:10px;height:195px;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+.genre-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:10.5px;font-weight:900;border:1px solid rgba(255,255,255,.16);box-shadow:0 3px 10px rgba(0,0,0,.22)}
+.entrance-banner{position:fixed;top:66px;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:410px;z-index:999;background:linear-gradient(135deg,rgba(88,28,135,.95),rgba(190,24,93,.95),rgba(217,119,6,.92));border:1.5px solid #fde68a;border-radius:20px;padding:12px 16px;box-shadow:0 12px 32px rgba(244,114,182,.45);display:flex;align-items:center;gap:12px;animation:entranceZoom 3.6s cubic-bezier(.22,1,.36,1) forwards;pointer-events:none}
