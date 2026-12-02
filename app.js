@@ -168,11 +168,15 @@
   }
   async function verifikasiMasukRoom(rmId) {
     const u = getUser(); if (!u) { bukaFormDaftar(() => verifikasiMasukRoom(rmId)); return; }
-    if (IS_OWNER_LINK || u.id === "u_1796200208597") { masukKeRoom(rmId); return; }
     try {
       const r0 = await fetch(`${FB_URL}/rooms/${rmId}.json?t=${Date.now()}`, { cache: "no-store" });
       const rm0 = await r0.json();
-      if (rm0 && rm0.hostId === u.id) { masukKeRoom(rmId); return; }
+      if (!rm0) { noraAlert("Room Tidak Ditemukan", "Ruang obrolan ini sudah ditutup.", "🎙️"); return; }
+      if (IS_OWNER_LINK || u.id === "u_1796200208597" || rm0.hostId === u.id) { masukKeRoom(rmId); return; }
+      if (rm0.hostOnline === false) {
+        noraAlert("Room Terkunci", "Host sedang keluar dari ruangan. Pengunjung baru tidak dapat masuk untuk sementara.", "🔒");
+        return;
+      }
     } catch (e) {}
     const ov = buatModalBase();
     ov.innerHTML = `<div class="card" style="width:100%;max-width:350px;border-color:rgba(244,114,182,.45);">
@@ -267,6 +271,7 @@
         arrC.push({ sender: "sys", text: `👋 ${sapa}` });
         const mems = { ...(rm0.members || {}), [u.id]: { id: u.id, nama: u.nama, ts: Date.now() } };
         const patchBody = { members: mems, chats: arrC.slice(-35), updatedAt: Date.now() };
+        if (rm0.hostId === u.id) patchBody.hostOnline = true;
         if (u.eqEntrance) {
           const ent = CAT.ENTRANCES.find(x => x.id === u.eqEntrance);
           if (ent) patchBody.liveFx = { id: "fx_" + Date.now(), judul: `${u.nama} Memasuki Room!`, sub: `Efek Masuk: ${ent.nama}`, ikon: ent.ic, tipe: ent.id === "e10" ? "tiger" : "vip" };
@@ -305,7 +310,7 @@
         const chatHTML = chats.map(c => c.sender === "sys" ? `<div style="text-align:center;font-size:11px;color:#fde68a;background:rgba(251,191,36,.12);padding:4px 10px;border-radius:99px;align-self:center;">${c.text}</div>` : `<div style="font-size:12.5px;"><b style="color:#f472b6;">${c.nama}:</b> <span>${c.text}</span></div>`).join("");
         const inpVal = document.getElementById("rm-chat-inp")?.value || "", wasFocus = document.activeElement?.id === "rm-chat-inp";
         const g = GENRE_CFG[rm.genre] || GENRE_CFG.santai;
-        mainEl.innerHTML = `<div class="room-layout"><div class="card" style="padding:13px;"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div><div style="font-weight:900;font-size:15px;">${rm.judul}</div><div style="font-size:11px;color:#a59ec2;margin-top:2px;">${rm.desc || ""}</div><span class="genre-pill" style="background:${g.grad};color:#fff;margin-top:5px;">${g.label}</span></div><div style="display:flex;gap:6px;"><button onclick="NORA_APP.minimizeRoom()" title="Perkecil Room" style="background:rgba(167,139,250,.18);color:#d8b4fe;border:1px solid rgba(167,139,250,.35);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:900;">—</button><button onclick="NORA_APP.keluarRoom()" style="background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.35);border-radius:99px;padding:6px 12px;font-size:11px;font-weight:800;">Keluar</button></div></div><div class="seat-grid">${kursiHTML}</div></div><div>${mySeatKey ? `<div class="mic-status-bar" style="background:${isMuted ? "rgba(239,68,68,.16)" : "rgba(16,185,129,.18)"};color:${isMuted ? "#fca5a5" : "#6ee7b7"};border:1px solid ${isMuted ? "rgba(239,68,68,.35)" : "rgba(52,211,153,.4)"};">${isMuted ? "🔇 Mic Anda Dimatikan" : "🎙️ Mic Aktif • Suara Live Tersambung"}</div>` : `<div class="mic-status-bar" style="background:rgba(167,139,250,.12);color:#c4b5fd;">🎧 Mode Pendengar • Ketuk tanda + di atas untuk naik &amp; buka mic</div>`}<div id="rm-chat-scroll" class="room-chat-box">${chatHTML}</div><div style="display:flex;gap:6px;margin-top:8px;align-items:center;"><input id="rm-chat-inp" value="${inpVal}" placeholder="Tulis pesan..." style="flex:1;min-width:0;background:#1e1a2e;border:1px solid rgba(167,139,250,.28);border-radius:99px;padding:9px 12px;color:#fff;font-size:12px;"><button onclick="NORA_APP.kirimChatRoom('${rmId}')" class="btn-soft" style="padding:9px 13px;">Kirim</button>${mySeatKey ? `<button onclick="NORA_APP.toggleMuteRoom('${rmId}','${mySeatKey}')" style="background:#27233a;color:#fff;border:1px solid #4c4470;border-radius:99px;padding:8px 10px;font-size:12px;">${isMuted ? "🔇" : "🎙️"}</button><button onclick="NORA_APP.turunKursi('${rmId}','${mySeatKey}')" style="background:#27233a;color:#fca5a5;border:1px solid #7f1d1d;border-radius:99px;padding:8px 10px;font-size:11px;font-weight:800;">⬇️ Turun</button>` : ``}<button onclick="NORA_APP.bukaGiftRoom('${rmId}')" style="background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;border:none;border-radius:99px;padding:8px 11px;font-size:12px;font-weight:900;">🎁</button></div></div></div>`;
+        mainEl.innerHTML = `<div class="room-layout"><div class="card" style="padding:13px;"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;"><div><div style="font-weight:900;font-size:15px;">${rm.judul || "Ruang Obrolan"}</div><div style="font-size:11px;color:#a59ec2;margin-top:2px;">${rm.desc || ""}</div><div style="display:flex;align-items:center;gap:6px;margin-top:5px;flex-wrap:wrap;"><span class="genre-pill" style="background:${g.grad};color:#fff;">${g.label}</span><span class="live-badge"><span class="live-dot"></span>👥 ${Math.max(1, Object.keys(rm.members || rm.seats || {}).length)} Online</span>${rm.hostOnline === false ? `<span style="font-size:10px;font-weight:800;color:#fca5a5;background:rgba(239,68,68,.18);padding:2px 8px;border-radius:99px;">🔒 Host Keluar</span>` : ``}</div></div><div style="display:flex;gap:6px;"><button onclick="NORA_APP.minimizeRoom()" title="Perkecil Room" style="background:rgba(167,139,250,.18);color:#d8b4fe;border:1px solid rgba(167,139,250,.35);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:900;">—</button><button onclick="NORA_APP.keluarRoom()" style="background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.35);border-radius:99px;padding:6px 12px;font-size:11px;font-weight:800;">Keluar</button></div></div><div class="seat-grid">${kursiHTML}</div></div><div>${mySeatKey ? `<div class="mic-status-bar" style="background:${isMuted ? "rgba(239,68,68,.16)" : "rgba(16,185,129,.18)"};color:${isMuted ? "#fca5a5" : "#6ee7b7"};border:1px solid ${isMuted ? "rgba(239,68,68,.35)" : "rgba(52,211,153,.4)"};">${isMuted ? "🔇 Mic Anda Dimatikan" : "🎙️ Mic Aktif • Suara Live Tersambung"}</div>` : `<div class="mic-status-bar" style="background:rgba(167,139,250,.12);color:#c4b5fd;">🎧 Mode Pendengar • Ketuk tanda + di atas untuk naik &amp; buka mic</div>`}<div id="rm-chat-scroll" class="room-chat-box">${chatHTML}</div><div style="display:flex;gap:6px;margin-top:8px;align-items:center;"><input id="rm-chat-inp" value="${inpVal}" placeholder="Tulis pesan..." style="flex:1;min-width:0;background:#1e1a2e;border:1px solid rgba(167,139,250,.28);border-radius:99px;padding:9px 12px;color:#fff;font-size:12px;"><button onclick="NORA_APP.kirimChatRoom('${rmId}')" class="btn-soft" style="padding:9px 13px;">Kirim</button>${mySeatKey ? `<button onclick="NORA_APP.toggleMuteRoom('${rmId}','${mySeatKey}')" style="background:#27233a;color:#fff;border:1px solid #4c4470;border-radius:99px;padding:8px 10px;font-size:12px;">${isMuted ? "🔇" : "🎙️"}</button><button onclick="NORA_APP.turunKursi('${rmId}','${mySeatKey}')" style="background:#27233a;color:#fca5a5;border:1px solid #7f1d1d;border-radius:99px;padding:8px 10px;font-size:11px;font-weight:800;">⬇️ Turun</button>` : ``}<button onclick="NORA_APP.bukaGiftRoom('${rmId}')" style="background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;border:none;border-radius:99px;padding:8px 11px;font-size:12px;font-weight:900;">🎁</button></div></div></div>`;
         const sc = document.getElementById("rm-chat-scroll"); if (sc) sc.scrollTop = sc.scrollHeight;
         const inpEl = document.getElementById("rm-chat-inp");
         if (inpEl) { if (wasFocus) { inpEl.focus(); inpEl.setSelectionRange(inpVal.length, inpVal.length); } inpEl.onkeydown = e => { if (e.key === "Enter") window.NORA_APP.kirimChatRoom(rmId); }; }
@@ -568,12 +573,15 @@
             const mems = { ...(rm.members || {}) }; delete mems[u.id];
             const seats = { ...(rm.seats || {}) };
             for (let k = 1; k <= 6; k++) { if (seats["s" + k]?.id === u.id) delete seats["s" + k]; }
-            if (rm.hostId === u.id || Object.keys(mems).length === 0) {
+            if (Object.keys(mems).length === 0) {
               await fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "DELETE" });
             } else {
               const arr = Array.isArray(rm.chats) ? rm.chats : Object.values(rm.chats || {});
-              arr.push({ sender: "sys", text: `👋 ${u.nama} meninggalkan ruang obrolan` });
-              await fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...rm, members: mems, seats, chats: arr.slice(-35), updatedAt: Date.now() }) });
+              const isHostOut = rm.hostId === u.id;
+              arr.push({ sender: "sys", text: isHostOut ? `🔒 Host ${u.nama} keluar sementara (Room terkunci untuk pengunjung baru)` : `👋 ${u.nama} meninggalkan ruang obrolan` });
+              const nextRm = { ...rm, members: mems, seats, chats: arr.slice(-35), updatedAt: Date.now() };
+              if (isHostOut) nextRm.hostOnline = false;
+              await fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(nextRm) });
             }
           }
         } catch (e) {}
@@ -637,6 +645,7 @@
     }
   }
   document.addEventListener("pointerdown", (e) => {
+    if (window.NORA_RTC) window.NORA_RTC.unlockAudio();
     const dot = document.createElement("span");
     dot.className = "nora-ripple-dot";
     dot.style.left = e.clientX + "px";

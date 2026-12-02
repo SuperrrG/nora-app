@@ -1,26 +1,42 @@
 window.NORA_RTC = (function () {
   const ICE = { iceServers: [{ urls: "stun:://google.com" }, { urls: "stun:://google.com" }] };
-  let pcs = {}, audioEls = {}, sigTimer = null, curRoom = null, curUid = null, fbBase = "";
+  let pcs = {}, audioEls = {}, curRoom = null, curUid = null, fbBase = "";
 
   function cleanup() {
-    if (sigTimer) clearInterval(sigTimer); sigTimer = null;
     Object.values(pcs).forEach(pc => { try { pc.close(); } catch (e) {} }); pcs = {};
     Object.values(audioEls).forEach(a => a.remove()); audioEls = {};
     curRoom = null;
   }
 
+  function unlockAudio() {
+    Object.values(audioEls).forEach(a => { a.muted = false; a.volume = 1.0; a.play().catch(() => {}); });
+  }
+
   function attachRemote(peerId, stream) {
     let el = audioEls[peerId];
-    if (!el) { el = document.createElement("audio"); el.autoplay = true; el.playsInline = true; document.body.appendChild(el); audioEls[peerId] = el; }
+    if (!el) {
+      el = document.createElement("audio");
+      el.autoplay = true; el.playsInline = true;
+      document.body.appendChild(el); audioEls[peerId] = el;
+    }
     if (el.srcObject !== stream) el.srcObject = stream;
+    el.muted = false; el.volume = 1.0;
     el.play().catch(() => {});
   }
 
   async function ensurePC(peerId, isCaller, localStream) {
-    if (pcs[peerId]) return pcs[peerId];
+    if (pcs[peerId]) {
+      const st = pcs[peerId].iceConnectionState;
+      if (st === "failed" || st === "closed") { try { pcs[peerId].close(); } catch (e) {} delete pcs[peerId]; }
+      else return pcs[peerId];
+    }
     const pc = new RTCPeerConnection(ICE); pcs[peerId] = pc;
     if (localStream) localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-    pc.ontrack = (ev) => { if (ev.streams && ev.streams[0]) attachRemote(peerId, ev.streams[0]); };
+    else pc.addTransceiver("audio", { direction: "recvonly" });
+    pc.ontrack = (ev) => {
+      const st = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
+      attachRemote(peerId, st);
+    };
     const pairKey = [curUid, peerId].sort().join("__");
     pc.onicecandidate = (ev) => {
       if (ev.candidate && curRoom) {
@@ -48,7 +64,6 @@ window.NORA_RTC = (function () {
       const pairKey = [myId, sp.id].sort().join("__");
       const iAmCaller = myId < sp.id;
       const pc = await ensurePC(sp.id, iAmCaller, localStream);
-      if (localStream && pc.getSenders().length === 0) localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
       try {
         const res = await fetch(`${fbBase}/rooms/${rmId}/rtc/${pairKey}.json?t=${Date.now()}`, { cache: "no-store" });
         const sig = await res.json();
@@ -74,5 +89,5 @@ window.NORA_RTC = (function () {
       } catch (e) {}
     }
   }
-  return { syncMesh, cleanup };
+  return { syncMesh, cleanup, unlockAudio };
 })();
