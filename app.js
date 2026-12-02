@@ -324,19 +324,20 @@
       const ov = buatModalBase();
       const pkgs = CAT.TOPUP_PKGS.map((n, idx) => {
         const bonus = [10, 45, 250, 1200, 6500, 30000][idx] || 50;
-        return `<div onclick="NORA_APP.topupGratis(${n + bonus},${kembaliKeToko ? "true" : "false"})" style="background:#181526;border:1px solid #2e284a;border-radius:16px;padding:10px 6px 11px;text-align:center;cursor:pointer;">
+        return `<div onclick="NORA_APP.topupGratis(${n + bonus},${kembaliKeToko ? "true" : "false"})" style="background:#181526;border:1px solid rgba(244,114,182,.25);border-radius:16px;padding:10px 6px 11px;text-align:center;cursor:pointer;">
           <div style="display:inline-block;background:rgba(56,189,248,.16);color:#7dd3fc;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:99px;margin-bottom:5px;">+${bonus.toLocaleString("id-ID")} 💎</div>
           <div style="font-size:20px;margin-bottom:3px;">💎</div>
-          <div style="font-weight:900;font-size:13px;color:#fff;margin-bottom:6px;">${n.toLocaleString("id-ID")}</div>
-          <div style="background:linear-gradient(135deg,#8b5cf6,#a855f7);color:#fff;font-size:10.5px;font-weight:800;padding:4px 0;border-radius:99px;">Gratis Beta</div>
+          <div style="font-weight:900;font-size:13px;color:#7dd3fc;margin-bottom:6px;">${n.toLocaleString("id-ID")}</div>
+          <div style="background:linear-gradient(135deg,#ec4899,#f59e0b);color:#fff;font-size:10.5px;font-weight:900;padding:4px 0;border-radius:99px;">Klaim Beta</div>
         </div>`;
       }).join("");
-      ov.innerHTML = `<div class="card" style="width:100%;max-width:360px;border-color:rgba(56,189,248,.42);">
+      ov.innerHTML = `<div class="card" style="width:100%;max-width:365px;border-color:rgba(56,189,248,.42);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <div style="display:flex;align-items:center;gap:6px;font-weight:900;font-size:14.5px;"><span>💎</span><span class="dm-digit">${(u.dm || 0).toLocaleString("id-ID")}</span></div>
           <button id="tp-close-btn" style="background:rgba(255,255,255,.08);border:none;color:#cbd5e1;width:28px;height:28px;border-radius:50%;cursor:pointer;">✕</button>
         </div>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">${pkgs}</div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px solid rgba(167,139,250,.15);font-size:10.5px;line-height:1.45;color:#94a3b8;text-align:center;">Selama tahap uji coba <b style="color:#fde68a;">Nora Beta</b>, seluruh paket Berlian dapat diklaim gratis untuk menguji Border Avatar, Efek Masuk, dan Hadiah Ruang Obrolan.</div>
       </div>`;
       document.getElementById("tp-close-btn").onclick = () => { if (kembaliKeToko) window.NORA_APP.bukaToko(); else ov.remove(); };
     },
@@ -404,35 +405,15 @@
     } else if (tab === "profil") {
       if (!u) { mainEl.innerHTML = `<div class="card" style="text-align:center;padding:26px 16px;"><div style="font-weight:900;font-size:15px;margin-bottom:10px;">Belum Memiliki Akun Nora</div><button class="btn-soft" onclick="NORA_APP.daftarAkun()">✨ Daftar Akun Sekarang</button></div>`; return; }
       const bObj = CAT.BORDERS.find(b => b.id === u.eqBorder);
-      const subTab = window._noraProfTab || "berlian";
-      const topupHTML = CAT.TOPUP_PKGS.map((n, idx) => {
-        const bonus = [10, 45, 250, 1200, 6500, 30000][idx] || 50;
-        return `<div onclick="NORA_APP.topupGratis(${n + bonus})" style="background:#181526;border:1px solid #2e284a;border-radius:16px;padding:10px 6px 12px;text-align:center;cursor:pointer;position:relative;">
-          <div style="display:inline-block;background:rgba(56,189,248,.16);color:#7dd3fc;font-size:9.5px;font-weight:900;padding:2px 7px;border-radius:99px;margin-bottom:6px;">+${bonus.toLocaleString("id-ID")} 💎</div>
-          <div style="font-size:22px;margin-bottom:4px;">💎</div>
-          <div style="font-weight:900;font-size:13.5px;color:#fff;margin-bottom:7px;">${n.toLocaleString("id-ID")}</div>
-          <div style="background:linear-gradient(135deg,#8b5cf6,#a855f7);color:#fff;font-size:11px;font-weight:800;padding:4px 0;border-radius:99px;">Gratis Beta</div>
-        </div>`;
-      }).join("");
-      const bdrHTML = CAT.BORDERS.map(b => { const punya = u.owned.includes(b.id), pakai = u.eqBorder === b.id; return `<div onclick="NORA_APP.beliItem('border','${b.id}',${b.dm})" style="background:#181526;border:1.5px solid ${pakai ? "#fde047" : "#2d2747"};border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;"><div class="${b.cls||""}" style="width:36px;height:36px;border-radius:50%;margin:0 auto 6px;background:${u.grad};${b.css}"></div><div style="font-size:11px;font-weight:800;">${b.nama}</div><div style="font-size:10px;color:${pakai ? "#fde047" : "#7dd3fc"};font-weight:900;margin-top:3px;">${pakai ? "✓ Dipakai" : (punya ? "Pakai" : "💎 " + b.dm.toLocaleString("id-ID"))}</div></div>`; }).join("");
-      const entHTML = CAT.ENTRANCES.map(e => { const punya = u.owned.includes(e.id), pakai = u.eqEntrance === e.id; return `<div onclick="NORA_APP.beliItem('entrance','${e.id}',${e.dm})" style="background:#181526;border:1.5px solid ${pakai ? "#fde047" : "#2d2747"};border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;"><div style="font-size:22px;">${e.ic}</div><div style="font-size:11px;font-weight:800;margin-top:3px;">${e.nama}</div><div style="font-size:10px;color:${pakai ? "#fde047" : "#7dd3fc"};font-weight:900;margin-top:3px;">${pakai ? "✓ Dipakai" : (punya ? "Pakai" : "💎 " + e.dm.toLocaleString("id-ID"))}</div></div>`; }).join("");
-      mainEl.innerHTML = `<div class="card" style="padding:16px;position:relative;">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
-            <div class="${bObj?.cls||""}" style="width:66px;height:66px;border-radius:50%;background:${u.grad};${bObj?.css||"border:2px solid #a78bfa;"}display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;">${u.nama[0]}</div>
-            <div onclick="window._noraProfTab='berlian';NORA_APP.refreshProfil()" style="display:inline-flex;align-items:center;gap:6px;background:#12101c;border:1px solid rgba(56,189,248,.4);padding:6px 11px;border-radius:99px;font-size:12px;font-weight:900;color:#7dd3fc;cursor:pointer;"><span>💎</span><span class="dm-digit">${(u.dm||0).toLocaleString("id-ID")}</span><span style="width:17px;height:17px;border-radius:50%;background:#38bdf8;color:#0f0d18;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;">+</span></div>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div><div style="font-weight:900;font-size:17px;">${u.nama} <span style="font-size:12px;color:#38bdf8;">♂ ${u.umur}</span></div><div style="font-size:11px;color:#a59ec2;margin-top:2px;">ID: ${u.id}</div></div>
-            <button class="btn-soft" style="padding:6px 13px;font-size:11px;" onclick="NORA_APP.daftarAkun()">Edit</button>
-          </div>
+      mainEl.innerHTML = `<div class="card" style="padding:20px 16px;text-align:center;">
+        <div class="${bObj?.cls||""}" style="width:74px;height:74px;border-radius:50%;background:${u.grad};${bObj?.css||"border:2px solid #a78bfa;"}margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;">${u.nama[0]}</div>
+        <div style="font-weight:900;font-size:17px;">${u.nama} <span style="font-size:12px;color:#38bdf8;">${u.gender === "Wanita" ? "♀" : "♂"} ${u.umur}</span></div>
+        <div style="font-size:11px;color:#a59ec2;margin-top:3px;">ID Warga: ${u.id}</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;">
+          <button class="btn-soft" style="padding:8px 16px;font-size:12px;" onclick="NORA_APP.daftarAkun()">Edit Profil</button>
+          <button onclick="NORA_APP.bukaToko()" style="background:rgba(253,230,138,.15);border:1px solid rgba(253,230,138,.45);color:#fde68a;border-radius:99px;padding:8px 16px;font-size:12px;font-weight:900;cursor:pointer;">👑 Buka Toko</button>
         </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-          <button onclick="window._noraProfTab='berlian';NORA_APP.refreshProfil()" style="background:${subTab==="berlian"?"#25203b":"transparent"};color:${subTab==="berlian"?"#fff":"#8e87ad"};border:none;border-bottom:2.5px solid ${subTab==="berlian"?"#a855f7":"transparent"};padding:9px;font-weight:900;font-size:13px;cursor:pointer;">💎 Berlian</button>
-          <button onclick="window._noraProfTab='koleksi';NORA_APP.refreshProfil()" style="background:${subTab==="koleksi"?"#25203b":"transparent"};color:${subTab==="koleksi"?"#fff":"#8e87ad"};border:none;border-bottom:2.5px solid ${subTab==="koleksi"?"#f472b6":"transparent"};padding:9px;font-weight:900;font-size:13px;cursor:pointer;">👑 Border &amp; Efek</button>
-        </div>
-        ${subTab === "berlian"
-          ? `<div class="card"><div style="display:flex;align-items:center;gap:6px;font-weight:900;font-size:14px;margin-bottom:12px;color:#7dd3fc;"><span>💎</span><span class="dm-digit">${(u.dm||0).toLocaleString("id-ID")}</span></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">${topupHTML}</div></div>`
-          : `<div class="card"><div style="font-weight:900;font-size:13px;margin-bottom:8px;">👑 10 Border Avatar</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">${bdrHTML}</div></div><div class="card"><div style="font-weight:900;font-size:13px;margin-bottom:8px;">✨ 10 Efek Masuk Room</div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">${entHTML}</div></div>`}`;
+      </div>`;
     }
   }
   renderTab("beranda");
