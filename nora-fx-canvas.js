@@ -3,14 +3,14 @@ window.NORA_CANVAS_FX = {
     document.querySelectorAll(".nora-canvas-stage").forEach(e => e.remove());
     const wrap = document.createElement("div");
     wrap.className = "nora-canvas-stage";
-    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:82vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:32px;background:radial-gradient(ellipse at 50% 34%,rgba(4,8,20,.9) 0%,rgba(6,10,24,.74) 56%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);opacity:1;transition:opacity .65s ease;";
+    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:78vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:46px;background:radial-gradient(ellipse at 50% 34%,rgba(4,8,20,.9) 0%,rgba(6,10,24,.74) 56%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);opacity:1;transition:opacity .65s ease;";
 
     const bObj = (window.NORA_CATALOG?.BORDERS || []).find(b => b.id === (userObj && userObj.eqBorder));
     const nama = (userObj && userObj.nama) || "Wizarddd";
     const grad = (userObj && userObj.grad) || "linear-gradient(135deg,#8b5cf6,#ec4899)";
 
     const topUser = document.createElement("div");
-    topUser.style.cssText = "position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;margin-bottom:-28px;transform:translateY(-10px) scale(.9);transition:all .75s cubic-bezier(.22,1,.36,1);";
+    topUser.style.cssText = "position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;margin-bottom:-42px;transform:translateY(-10px) scale(.9);transition:all .75s cubic-bezier(.22,1,.36,1);";
     topUser.innerHTML = `<div style="position:relative;width:88px;height:88px;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">
         <div style="position:absolute;inset:0;border-radius:50%;border:2px dashed #fde047;box-shadow:0 0 24px #00eeff,inset 0 0 16px #a56aff;animation:ringSpin 5s linear infinite;"></div>
         <div class="${bObj?.cls||""}" style="width:68px;height:68px;border-radius:50%;background:${grad};${bObj?.css||"border:2.5px solid #00ffff;"}display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:900;color:#fff;position:relative;z-index:2;">${nama[0]}</div>
@@ -27,7 +27,7 @@ window.NORA_CANVAS_FX = {
     scene.appendChild(cvs);
 
     const svgWrap = document.createElement("div");
-    svgWrap.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:scaleX(1.32) scaleY(0.82);transform-origin:center 38%;";
+    svgWrap.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:scaleX(0.88) scaleY(0.78);transform-origin:center 46%;";
     svgWrap.innerHTML = `<svg viewBox="0 0 720 900" style="width:100%;height:100%;overflow:visible;"><g class="nb-rainbow"><g class="nb-flap">
       <path pathLength="1000" class="nb-wing" style="animation-delay:0s" d="M45 190 C30 105 110 90 175 130 C255 175 305 325 360 460 C300 440 230 465 155 455 C80 450 55 400 75 340 C90 280 55 240 45 190 Z"/>
       <path pathLength="1000" class="nb-wing" style="animation-delay:1.0s" d="M675 190 C690 105 610 90 545 130 C465 175 415 325 360 460 C420 440 490 465 565 455 C640 450 665 400 645 340 C630 280 665 240 675 190 Z"/>
