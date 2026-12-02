@@ -252,10 +252,12 @@
     };
   }
   async function masukKeRoom(rmId, dariMinimize) {
+    if (window._listPoll) { clearInterval(window._listPoll); window._listPoll = null; }
     minimizedRoom = null;
     const oldOrb = document.getElementById("nora-mini-orb"); if (oldOrb) oldOrb.remove();
     const u = getUser(); if (!u) { bukaFormDaftar(() => masukKeRoom(rmId)); return; }
     activeRoomId = rmId; isMuted = false;
+    mainEl.innerHTML = `<div class="card" style="text-align:center;padding:32px 16px;"><div style="font-size:28px;margin-bottom:8px;">🎙️</div><div style="font-weight:900;font-size:15px;">Memasuki Ruang Obrolan...</div></div>`;
     try {
       const r0 = await fetch(`${FB_URL}/rooms/${rmId}.json?t=${Date.now()}`, { cache: "no-store" });
       const rm0 = await r0.json();
@@ -279,7 +281,7 @@
       try {
         const res = await fetch(`${FB_URL}/rooms/${targetRm}.json?t=${Date.now()}`, { cache: "no-store" });
         const rm = await res.json();
-        if (!rm) { activeRoomId = null; minimizedRoom = null; updateMiniOrb(null); if (window.NORA_RTC) window.NORA_RTC.cleanup(); renderTab("room"); return; }
+        if (!rm) { activeRoomId = null; minimizedRoom = null; updateMiniOrb(null); if (window.NORA_RTC) window.NORA_RTC.cleanup(); renderTab("room"); noraAlert("Room Ditutup", "Ruang obrolan ini sudah berakhir atau ditutup oleh Host.", "🎙️"); return; }
         if (rm.kicked && rm.kicked[u.id]) { activeRoomId = null; minimizedRoom = null; updateMiniOrb(null); if (window.NORA_RTC) window.NORA_RTC.cleanup(); renderTab("room"); noraAlert("Dikeluarkan Host", "Anda telah dikeluarkan dari ruang obrolan oleh Host.", "🚫"); return; }
         if (window.NORA_RTC) { window.NORA_RTC.syncMesh(FB_URL, targetRm, u.id, rm.seats || {}, localMicStream); window.NORA_RTC.unlockAudio(); }
         if (minimizedRoom) { updateMiniOrb(rm); return; }
