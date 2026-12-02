@@ -559,7 +559,7 @@
       activeRoomId = null; minimizedRoom = null; updateMiniOrb(null); if (roomPoll) clearInterval(roomPoll); if (window.NORA_RTC) window.NORA_RTC.cleanup();
       if (rmId && u) {
         try {
-          const res = await fetch(`${FB_URL}/rooms/${targetRm}.json?t=${Date.now()}`, { cache: "no-store" });
+          const res = await fetch(`${FB_URL}/rooms/${rmId}.json?t=${Date.now()}`, { cache: "no-store" });
           const rm = await res.json();
           if (rm) {
             const mems = { ...(rm.members || {}) }; delete mems[u.id];
