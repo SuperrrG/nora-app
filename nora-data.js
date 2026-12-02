@@ -1,0 +1,39 @@
+window.NORA_CATALOG = {
+  TOPUP_PKGS: [50, 200, 1000, 5000, 25000, 100000],
+  GIFTS: [
+    { id: "g1", nama: "Jempol Hangat", dm: 1, tier: "basic", ic: "👍" },
+    { id: "g2", nama: "Mawar Merah", dm: 1, tier: "basic", ic: "🌹" },
+    { id: "g3", nama: "Kopi Senja", dm: 15, tier: "basic", ic: "☕" },
+    { id: "g4", nama: "Percikan Bintang", dm: 155, tier: "mid", ic: "✨" },
+    { id: "g5", nama: "Gelombang Cinta", dm: 199, tier: "mid", ic: "💖" },
+    { id: "g6", nama: "Mahkota Kristal", dm: 650, tier: "high", ic: "👑" },
+    { id: "g7", nama: "Kastil Awan", dm: 2500, tier: "high", ic: "🏰" },
+    { id: "g8", nama: "Mobil Sport Neon", dm: 25000, tier: "car", ic: "🏎️" },
+    { id: "g9", nama: "Kapal Pesiar Emas", dm: 40000, tier: "ship", ic: "🛳️" },
+    { id: "g10", nama: "Harimau Langit Sultan", dm: 100000, tier: "tiger", ic: "🐯" }
+  ],
+  BORDERS: [
+    { id: "b1", nama: "Cincin Embun", dm: 50, css: "border:2.5px solid #38bdf8;" },
+    { id: "b2", nama: "Aura Lavender", dm: 99, css: "border:2.5px solid #c084fc;box-shadow:0 0 12px #a855f7;" },
+    { id: "b3", nama: "Sinyal Nora Radar", dm: 155, cls: "bdr-radar", css: "border:2.5px solid #38bdf8;" },
+    { id: "b4", nama: "Cahaya Koral", dm: 199, css: "border:2.5px solid #fb7185;box-shadow:0 0 14px #f43f5e;" },
+    { id: "b5", nama: "Mahkota Perak", dm: 550, css: "border:3px solid #e2e8f0;box-shadow:0 0 16px #94a3b8;" },
+    { id: "b6", nama: "Surya Emas", dm: 1500, css: "border:3px solid #fbbf24;box-shadow:0 0 18px #f59e0b;" },
+    { id: "b7", nama: "Sayap Cahaya", dm: 5000, cls: "bdr-wing", css: "" },
+    { id: "b8", nama: "Petir Kosmik", dm: 15000, cls: "bdr-radar", css: "border:3px solid #818cf8;box-shadow:0 0 22px #6366f1;" },
+    { id: "b9", nama: "Sayap Naga Ungu", dm: 40000, cls: "bdr-wing", css: "border:3px solid #e879f9;" },
+    { id: "b10", nama: "Harimau Langit VIP", dm: 100000, cls: "bdr-wing bdr-radar", css: "border:3px solid #fde047;" }
+  ],
+  ENTRANCES: [
+    { id: "e1", nama: "Kilau Bintang", dm: 60, ic: "✨" },
+    { id: "e2", nama: "Jejak Mawar", dm: 99, ic: "🌸" },
+    { id: "e3", nama: "Sinyal Frekuensi", dm: 155, ic: "📡" },
+    { id: "e4", nama: "Gelombang Koral", dm: 199, ic: "💫" },
+    { id: "e5", nama: "Kereta Perak", dm: 650, ic: "🛡️" },
+    { id: "e6", nama: "Aura Surya Emas", dm: 1800, ic: "☀️" },
+    { id: "e7", nama: "Sayap Malaikat", dm: 6000, ic: "🪽" },
+    { id: "e8", nama: "Badai Petir Biru", dm: 25000, ic: "⚡" },
+    { id: "e9", nama: "Naga Kosmik", dm: 40000, ic: "🐉" },
+    { id: "e10", nama: "Harimau Langit Sultan", dm: 100000, ic: "🐯" }
+  ]
+};
