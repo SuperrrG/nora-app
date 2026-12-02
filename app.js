@@ -284,6 +284,7 @@
         if (!rm) { activeRoomId = null; minimizedRoom = null; updateMiniOrb(null); if (window.NORA_RTC) window.NORA_RTC.cleanup(); renderTab("room"); noraAlert("Room Ditutup", "Ruang obrolan ini sudah berakhir atau ditutup oleh Host.", "🎙️"); return; }
         if (rm.kicked && rm.kicked[u.id]) { activeRoomId = null; minimizedRoom = null; updateMiniOrb(null); if (window.NORA_RTC) window.NORA_RTC.cleanup(); renderTab("room"); noraAlert("Dikeluarkan Host", "Anda telah dikeluarkan dari ruang obrolan oleh Host.", "🚫"); return; }
         setTimeout(() => { if (window.NORA_RTC) { window.NORA_RTC.syncMesh(FB_URL, targetRm, u.id, rm.seats || {}, localMicStream).catch(()=>{}); window.NORA_RTC.unlockAudio(); } }, 50);
+        window._lastRoomObj = rm;
         if (minimizedRoom) { updateMiniOrb(rm); return; }
         if (rm.liveFx && rm.liveFx.id !== lastFxId) { lastFxId = rm.liveFx.id; putarEfekTengah(rm.liveFx.judul, rm.liveFx.sub, rm.liveFx.ikon, rm.liveFx.tipe); }
         const seats = rm.seats || {}; let mySeatKey = null, kursiHTML = "";
@@ -308,7 +309,7 @@
         const sc = document.getElementById("rm-chat-scroll"); if (sc) sc.scrollTop = sc.scrollHeight;
         const inpEl = document.getElementById("rm-chat-inp");
         if (inpEl) { if (wasFocus) { inpEl.focus(); inpEl.setSelectionRange(inpVal.length, inpVal.length); } inpEl.onkeydown = e => { if (e.key === "Enter") window.NORA_APP.kirimChatRoom(rmId); }; }
-      } catch (e) { console.error("Room render err:", e); }
+      } catch (e) { mainEl.innerHTML = `<div class="card" style="text-align:center;padding:24px;"><div style="font-weight:900;color:#fca5a5;margin-bottom:6px;">Gagal memuat ruang obrolan</div><div style="font-size:11.5px;color:#94a3b8;margin-bottom:12px;">${e && e.message ? e.message : "Koneksi terputus"}</div><button onclick="NORA_APP.keluarRoom()" class="btn-soft">Kembali</button></div>`; }
     };
     window._forceRoomSync = renderRoomLive;
     await renderRoomLive();
@@ -555,7 +556,7 @@
       if (jenis === "entrance") u.eqEntrance = (u.eqEntrance === id) ? "" : id;
       await simpanUser(u); if (document.getElementById("nora-modal")) window.NORA_APP.bukaToko(); else renderTab("profil");
     },
-    minimizeRoom: () => { if (!activeRoomId) return; minimizedRoom = activeRoomId; activeRoomId = null; renderTab("beranda"); },
+    minimizeRoom: () => { if (!activeRoomId) return; minimizedRoom = activeRoomId; activeRoomId = null; updateMiniOrb(window._lastRoomObj || { members: { 1: 1 } }); renderTab("beranda"); },
     keluarRoom: async () => {
       const rmId = activeRoomId || minimizedRoom, u = getUser();
       activeRoomId = null; minimizedRoom = null; updateMiniOrb(null); if (roomPoll) clearInterval(roomPoll); if (window.NORA_RTC) window.NORA_RTC.cleanup();
@@ -590,7 +591,7 @@
     if (tab === "beranda") {
       mainEl.innerHTML = `<div style="font-weight:900;font-size:14px;margin-bottom:10px;">✨ Jelajah Nora</div><div class="bento-top"><div class="bento-box" onclick="NORA_APP.buatRoom()" style="background:linear-gradient(155deg,#3b2667,#6d4aff);"><div style="font-weight:900;font-size:14.5px;">Nora Aksara</div><div style="font-size:11px;color:#e9d5ff;margin-top:4px;">Match obrolan teks acak berdua</div></div><div class="bento-box" onclick="NORA_APP.buatRoom()" style="background:linear-gradient(155deg,#6b2146,#db5a94);"><div style="font-weight:900;font-size:14.5px;">Nora Nada</div><div style="font-size:11px;color:#fce7f3;margin-top:4px;">Match panggilan suara instan</div></div></div><div class="bento-box" onclick="NORA_APP.buatRoom()" style="background:linear-gradient(135deg,#25203b,#2e264d);border:1px solid rgba(167,139,250,.28);display:flex;align-items:center;justify-content:space-between;"><div><div style="font-weight:900;font-size:14px;">Nora Lingkar</div><div style="font-size:11px;color:#a59ec2;margin-top:2px;">Singgah atau buat ruang obrolan 6 kursi</div></div><span class="btn-soft" style="padding:6px 12px;font-size:11px;">+ Buat</span></div>`;
     } else if (tab === "room") {
-      mainEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span style="font-weight:900;font-size:15px;">🎙️ Ruang Obrolan Live</span><button class="btn-soft" onclick="NORA_APP.buatRoom()">+ Buat Room</button></div><div id="room-list-slot">Memuat daftar room...</div>`;
+      mainEl.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;"><span style="font-weight:900;font-size:15px;">🎙️ Ruang Obrolan Live</span><button class="btn-soft" onclick="NORA_APP.buatRoom()">+ Buat Room</button></div><div id="room-list-slot">${window._cachedRoomsHTML || "<div class=\"card\" style=\"text-align:center;padding:20px;color:#a59ec2;\">Menyinkronkan ruang...</div>"}</div>`;
       const muatDaftarRoom = async () => {
         const slot = document.getElementById("room-list-slot");
         if (!slot || activeRoomId) return;
@@ -608,9 +609,10 @@
             }
             list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
           }
-          slot.innerHTML = list.length === 0
+          window._cachedRoomsHTML = list.length === 0
             ? `<div class="card" style="text-align:center;padding:24px;">Belum ada room aktif. Tekan <b>+ Buat Room</b>!</div>`
             : list.map(r => { const jml = Math.max(1, Object.keys(r.members || r.seats || {}).length), g = GENRE_CFG[r.genre] || GENRE_CFG.santai; return `<div class="card" onclick="NORA_APP.masukRoom('${r.id}')" style="cursor:pointer;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;"><span style="font-weight:900;font-size:14.5px;">${r.judul}</span><span class="live-badge"><span class="live-dot"></span>👥 ${jml} Online</span></div><div style="font-size:11.5px;color:#a59ec2;margin-bottom:6px;">${r.desc || ""}</div><div style="display:flex;justify-content:space-between;align-items:center;"><span class="genre-pill" style="background:${g.grad};color:#fff;">${g.label}</span><span style="font-size:11px;color:#d8b4fe;">Host: ${r.hostNama}</span></div></div>`; }).join("");
+          slot.innerHTML = window._cachedRoomsHTML;
         } catch (e) {}
       };
       await muatDaftarRoom();
