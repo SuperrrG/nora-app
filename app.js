@@ -249,6 +249,8 @@
     </div>`;
     document.getElementById("rm-batal").onclick = () => ov.remove();
     document.getElementById("rm-buat").onclick = async () => {
+      const micHostOk = await ensureMicOnce();
+      if (!micHostOk) return;
       const judul = document.getElementById("rm-title").value.trim() || `Ruang ${u.nama}`;
       const genre = document.getElementById("rm-genre").value;
       const desc = document.getElementById("rm-desc").value.trim() || "Obrolan suara & teks santai bersama";

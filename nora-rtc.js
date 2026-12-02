@@ -15,7 +15,7 @@ window.NORA_RTC = (function () {
   function cleanup() {
     Object.values(pcs).forEach(pc => { try { pc.close(); } catch (e) {} }); pcs = {};
     Object.values(audioEls).forEach(a => a.remove()); audioEls = {};
-    curRoom = null; hadMic = false;
+    curRoom = null;
   }
 
   function unlockAudio() {
@@ -68,8 +68,8 @@ window.NORA_RTC = (function () {
     if (isCaller) {
       const offer = await pc.createOffer({ offerToReceiveAudio: true });
       await pc.setLocalDescription(offer);
-      await fetch(`${fbBase}/rooms/${curRoom}/rtc/${pairKey}.json`, {
-        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer: { from: curUid, sdp: offer } })
+      await fetch(`${fbBase}/rooms/${curRoom}/rtc/${pairKey}/offer.json`, {
+        method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ from: curUid, sdp: offer })
       });
     }
     return pc;
