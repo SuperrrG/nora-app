@@ -612,12 +612,12 @@
       }).join("");
       const eCards = myEnt.map(e => {
         const pakai = u.eqEntrance === e.id;
-        return `<div style="position:relative;height:102px;background:#181526;border:1.5px solid ${pakai ? "#fde047" : "#2d2747"};border-radius:16px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">
-          <button onclick="event.stopPropagation();NORA_APP.pratinjauEfek('${e.id}')" style="position:absolute;top:5px;right:5px;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;border-radius:99px;padding:4px 8px;font-size:10px;z-index:5;font-weight:900;cursor:pointer;">👁️</button>
-          <div onclick="NORA_APP.beliItem('entrance','${e.id}',0,true)" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;">
-            <div style="height:42px;display:flex;align-items:center;justify-content:center;font-size:26px;">${e.ic}</div>
-            <div style="font-size:11px;font-weight:800;text-align:center;">${e.nama}</div>
-            <div style="font-size:10px;color:${pakai ? "#fde047" : "#6ee7b7"};font-weight:900;">${pakai ? "✓ Dipakai (Lepas)" : "Pakai"}</div>
+        return `<div style="background:#181526;border:1.5px solid ${pakai ? "#fde047" : "#2d2747"};border-radius:16px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;">
+          <div style="height:36px;display:flex;align-items:center;justify-content:center;font-size:25px;">${e.ic}</div>
+          <div style="font-size:11px;font-weight:800;text-align:center;line-height:1.2;">${e.nama}</div>
+          <div style="display:flex;gap:4px;width:100%;margin-top:2px;">
+            <button onclick="NORA_APP.pratinjauEfek('${e.id}')" style="flex:1;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.42);color:#7dd3fc;border-radius:99px;padding:4px 0;font-size:10px;font-weight:900;cursor:pointer;">👁️ Tes</button>
+            <button onclick="NORA_APP.beliItem('entrance','${e.id}',0,true)" style="flex:1;background:${pakai ? "rgba(253,224,71,.2)" : "rgba(52,211,153,.18)"};border:1px solid ${pakai ? "#fde047" : "#34d399"};color:${pakai ? "#fde047" : "#6ee7b7"};border-radius:99px;padding:4px 0;font-size:10px;font-weight:900;cursor:pointer;">${pakai ? "Lepas" : "Pakai"}</button>
           </div>
         </div>`;
       }).join("");

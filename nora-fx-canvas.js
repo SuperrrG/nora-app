@@ -26,10 +26,9 @@ window.NORA_CANVAS_FX = {
     cvs.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;";
     scene.appendChild(cvs);
 
-    const svg = document.createElementNS("http://w3.org", "svg");
-    svg.setAttribute("viewBox", "0 0 720 900");
-    svg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:scaleX(1.36) scaleY(0.84);transform-origin:center 40%;";
-    svg.innerHTML = `<g class="nb-rainbow"><g class="nb-flap">
+    const svgWrap = document.createElement("div");
+    svgWrap.style.cssText = "position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transform:scaleX(1.32) scaleY(0.82);transform-origin:center 38%;";
+    svgWrap.innerHTML = `<svg viewBox="0 0 720 900" style="width:100%;height:100%;overflow:visible;"><g class="nb-rainbow"><g class="nb-flap">
       <path pathLength="1000" class="nb-wing" style="animation-delay:0s" d="M45 190 C30 105 110 90 175 130 C255 175 305 325 360 460 C300 440 230 465 155 455 C80 450 55 400 75 340 C90 280 55 240 45 190 Z"/>
       <path pathLength="1000" class="nb-wing" style="animation-delay:1.0s" d="M675 190 C690 105 610 90 545 130 C465 175 415 325 360 460 C420 440 490 465 565 455 C640 450 665 400 645 340 C630 280 665 240 675 190 Z"/>
       <path pathLength="1000" class="nb-wing" style="animation-delay:2.0s" d="M360 460 C300 475 250 525 190 575 C130 625 105 675 120 740 C130 790 85 820 105 855 C125 880 155 840 185 800 C230 745 260 740 290 680 C325 610 345 530 360 460 Z"/>
@@ -46,8 +45,8 @@ window.NORA_CANVAS_FX = {
       <path pathLength="1000" class="nb-ant" style="animation-delay:5.2s" d="M352 405 Q320 340 285 290 M368 405 Q400 340 435 290"/>
       <circle cx="285" cy="290" r="6" fill="#fff5b5"/><circle cx="435" cy="290" r="6" fill="#fff5b5"/>
       <circle cx="360" cy="450" r="12" fill="#fff" style="filter:drop-shadow(0 0 15px #00eeff)"/>
-    </g></g>`;
-    scene.appendChild(svg);
+    </g></g></svg>`;
+    scene.appendChild(svgWrap);
     wrap.appendChild(scene);
     document.body.appendChild(wrap);
 
