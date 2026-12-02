@@ -321,16 +321,16 @@
           }
         }
         const chats = Array.isArray(rm.chats) ? rm.chats : Object.values(rm.chats || {});
-        const chatHTML = chats.map(c => c.sender === "sys" ? `<div style="text-align:center;font-size:11px;color:#fde68a;background:rgba(251,191,36,.12);padding:4px 10px;border-radius:99px;align-self:center;">${c.text}</div>` : `<div style="font-size:12.5px;"><b style="color:#f472b6;">${c.nama}:</b> <span>${c.text}</span></div>`).join("");
+        const chatHTML = chats.map(c => c.sender === "sys" ? `<div style="font-size:11px;color:#d8b4fe;background:rgba(139,92,246,.14);border-left:2.5px solid #f472b6;padding:5px 9px;border-radius:8px;line-height:1.35;">${c.text}</div>` : `<div style="font-size:12.5px;line-height:1.4;"><b style="color:#f472b6;">${c.nama}:</b> <span style="color:#f4f1fa;">${c.text}</span></div>`).join("");
         const inpVal = document.getElementById("rm-chat-inp")?.value || "", wasFocus = document.activeElement?.id === "rm-chat-inp";
         const g = GENRE_CFG[rm.genre] || GENRE_CFG.santai;
         const onlineJml = Math.max(1, new Set([...Object.keys(rm.members || {}), ...Object.values(rm.seats || {}).map(s => s && s.id).filter(Boolean)]).size);
-        const rulesCard = `<div style="background:rgba(139,92,246,.12);border:1px solid rgba(167,139,250,.24);border-radius:14px;padding:8px 10px;font-size:11px;line-height:1.4;color:#e9d5ff;"><b style="color:#fde68a;">📜 Aturan Room:</b> ${rm.desc || "Jaga kesopanan & saling menghargai dalam obrolan bersama."}</div>`;
         const isHostOrOwn = (rm.hostId === u.id || u.id === "u_1796200208597");
-        const banBtn = isHostOrOwn ? `<button onclick="NORA_APP.bukaDaftarBan('${rmId}')" style="background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(248,113,113,.38);border-radius:99px;padding:6px 9px;font-size:10.5px;font-weight:900;">🚫 ${Object.keys(rm.kicked || {}).length}</button>` : ``;
+        const banBtn = isHostOrOwn ? `<button onclick="NORA_APP.bukaDaftarBan('${rmId}')" style="background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.35);border-radius:99px;padding:6px 9px;font-size:10.5px;font-weight:900;">🚫 ${Object.keys(rm.kicked || {}).length}</button>` : ``;
         const statusBar = mySeatKey
-          ? `<div class="mic-status-bar" style="background:${isMuted ? "rgba(239,68,68,.18)" : "rgba(16,185,129,.18)"};color:${isMuted ? "#fca5a5" : "#6ee7b7"};border:1px solid ${isMuted ? "rgba(239,68,68,.38)" : "rgba(52,211,153,.4)"};margin-bottom:5px;padding:4px 10px;font-size:10.5px;">${isMuted ? "🔇 Mic Dimatikan" : "🎙️ Mic Aktif • Kursi #" + mySeatKey.replace("s","")}</div>`
-          : `<div onclick="window.NORA_RTC && window.NORA_RTC.unlockAudio()" class="mic-status-bar" style="background:rgba(139,92,246,.16);color:#d8b4fe;border:1px solid rgba(167,139,250,.32);margin-bottom:5px;padding:4px 10px;font-size:10.5px;cursor:pointer;">🔊 Mode Pendengar • Ketuk sini jika suara belum terdengar</div>`;
+          ? `<div class="mic-status-bar" style="background:${isMuted ? "rgba(239,68,68,.16)" : "rgba(16,185,129,.16)"};color:${isMuted ? "#fca5a5" : "#6ee7b7"};border:1px solid ${isMuted ? "rgba(239,68,68,.35)" : "rgba(52,211,153,.38)"};margin:8px 0 0;padding:5px 10px;font-size:10.5px;">${isMuted ? "🔇 Mic Anda Dimatikan" : "🎙️ Mic Aktif & Terhubung • Kursi #" + mySeatKey.replace("s","")}</div>`
+          : `<div onclick="window.NORA_RTC && window.NORA_RTC.unlockAudio()" class="mic-status-bar" style="background:rgba(139,92,246,.15);color:#d8b4fe;border:1px solid rgba(167,139,250,.3);margin:8px 0 0;padding:5px 10px;font-size:10.5px;cursor:pointer;">🔊 Mode Pendengar • Ketuk sini jika suara belum terdengar</div>`;
+        const rulesCard = `<div style="background:rgba(32,29,48,.82);border:1px solid rgba(167,139,250,.22);border-radius:14px;padding:9px 11px;margin-bottom:8px;font-size:11px;line-height:1.45;color:#e9d5ff;flex-shrink:0;"><div style="font-weight:900;color:#fde68a;margin-bottom:2px;">📜 Deskripsi &amp; Aturan Room</div><div>${rm.desc || "Jaga kesopanan & saling menghargai dalam obrolan bersama."}</div></div>`;
         mainEl.innerHTML = `<div class="nora-fs-room">
           <div class="fs-room-hdr">
             <div style="min-width:0;flex:1;">
@@ -343,18 +343,18 @@
             </div>
             <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
               ${banBtn}
-              <button onclick="NORA_APP.minimizeRoom()" style="width:32px;height:32px;border-radius:50%;background:rgba(167,139,250,.16);border:1px solid rgba(167,139,250,.32);display:flex;align-items:center;justify-content:center;">${window.NORA_ICONS.mini}</button>
-              <button onclick="NORA_APP.keluarRoom()" style="width:32px;height:32px;border-radius:50%;background:rgba(239,68,68,.24);border:1px solid rgba(248,113,113,.45);display:flex;align-items:center;justify-content:center;">${window.NORA_ICONS.exit}</button>
+              <button onclick="NORA_APP.minimizeRoom()" style="width:34px;height:34px;padding:0;border-radius:50%;background:rgba(167,139,250,.16);border:1px solid rgba(167,139,250,.32);display:inline-flex;align-items:center;justify-content:center;">${window.NORA_ICONS.mini}</button>
+              <button onclick="NORA_APP.keluarRoom()" style="width:34px;height:34px;padding:0;border-radius:50%;background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.4);display:inline-flex;align-items:center;justify-content:center;">${window.NORA_ICONS.exit}</button>
             </div>
           </div>
-          <div class="fs-stage"><div class="seat-grid">${kursiHTML}</div></div>
-          <div class="fs-chat-wrap">${statusBar}<div id="rm-chat-scroll" class="fs-chat-box">${rulesCard}${chatHTML}</div></div>
+          <div class="fs-stage"><div class="seat-grid">${kursiHTML}</div>${statusBar}</div>
+          <div class="fs-chat-wrap" style="padding-top:12px;">${rulesCard}<div id="rm-chat-scroll" class="fs-chat-box">${chatHTML}</div></div>
           <div class="fs-dock">
-            ${mySeatKey ? `<button onclick="NORA_APP.toggleMuteRoom('${rmId}','${mySeatKey}')" class="btn-soft" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;">${isMuted ? window.NORA_ICONS.micOff : window.NORA_ICONS.micOn}</button>` : ``}
-            <input id="rm-chat-inp" value="${inpVal}" placeholder="Tulis pesan..." style="flex:1;min-width:0;background:#1e1a2e;border:1px solid rgba(167,139,250,.28);border-radius:99px;padding:9px 13px;color:#fff;font-size:12px;">
-            <button onclick="NORA_APP.kirimChatRoom('${rmId}')" class="btn-soft" style="padding:9px 14px;border-radius:99px;font-size:11.5px;font-weight:900;flex-shrink:0;">Kirim</button>
-            ${mySeatKey ? `<button onclick="NORA_APP.turunKursi('${rmId}','${mySeatKey}')" style="width:34px;height:34px;border-radius:50%;background:rgba(39,35,58,.9);border:1px solid #4c4470;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${window.NORA_ICONS.down}</button>` : ``}
-            <button onclick="NORA_APP.bukaGiftRoom('${rmId}')" class="btn-soft" style="width:36px;height:36px;border-radius:50%;flex-shrink:0;">${window.NORA_ICONS.gift}</button>
+            ${mySeatKey ? `<button onclick="NORA_APP.toggleMuteRoom('${rmId}','${mySeatKey}')" style="width:38px;height:38px;padding:0;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#ec4899);border:1px solid rgba(253,230,138,.45);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${isMuted ? window.NORA_ICONS.micOff : window.NORA_ICONS.micOn}</button>` : ``}
+            <input id="rm-chat-inp" value="${inpVal}" placeholder="Tulis pesan..." style="flex:1;min-width:0;height:38px;background:#1e1a2e;border:1px solid rgba(167,139,250,.28);border-radius:99px;padding:0 14px;color:#fff;font-size:12px;">
+            <button onclick="NORA_APP.kirimChatRoom('${rmId}')" class="btn-soft" style="height:38px;padding:0 15px;border-radius:99px;font-size:12px;font-weight:900;flex-shrink:0;">Kirim</button>
+            ${mySeatKey ? `<button onclick="NORA_APP.turunKursi('${rmId}','${mySeatKey}')" style="width:38px;height:38px;padding:0;border-radius:50%;background:rgba(39,35,58,.95);border:1px solid rgba(167,139,250,.35);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${window.NORA_ICONS.down}</button>` : ``}
+            <button onclick="NORA_APP.bukaGiftRoom('${rmId}')" style="width:38px;height:38px;padding:0;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ec4899);border:1px solid rgba(253,230,138,.55);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${window.NORA_ICONS.gift}</button>
           </div>
         </div>`;
         const sc = document.getElementById("rm-chat-scroll"); if (sc) sc.scrollTop = sc.scrollHeight;
