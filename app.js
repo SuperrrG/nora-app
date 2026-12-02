@@ -17,8 +17,7 @@
         dm: (cur && cur.dm) || 0, owned: (cur && cur.owned) || [], eqBorder: (cur && cur.eqBorder) || "", eqEntrance: (cur && cur.eqEntrance) || ""
       };
       await simpanUser(ownerObj);
-      initOwnerLink();
-  renderTab("beranda");
+      renderTab("beranda");
     } catch (e) {}
   }
   function tampilkanPinLock() {
@@ -247,7 +246,7 @@
       const desc = document.getElementById("rm-desc").value.trim() || "Obrolan suara & teks santai bersama";
       const welcome = document.getElementById("rm-welcome").value.trim() || "Selamat datang {nama} di ruang obrolan!";
       const rmId = "rm_" + Date.now();
-      const rmData = { id: rmId, judul, genre, desc, welcome, hostId: u.id, hostNama: u.nama, seats: { s1: { ...u, muted: false } }, chats: [{ sender: "sys", text: `🎙️ ${desc}` }], updatedAt: Date.now() };
+      const rmData = { id: rmId, judul, genre, desc, welcome, hostId: u.id, hostNama: u.nama, members: { [u.id]: { id: u.id, nama: u.nama } }, seats: { s1: { ...u, muted: false } }, chats: [{ sender: "sys", text: `🎙️ ${desc}` }], updatedAt: Date.now() };
       await fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rmData) });
       ov.remove(); masukKeRoom(rmId);
     };
@@ -274,8 +273,8 @@
       }
     } catch (e) {}
     const renderRoomLive = async () => {
-      if (!activeRoomId && !minimizedRoom) return;
       const targetRm = activeRoomId || minimizedRoom;
+      if (!targetRm) return;
       const uNow = getUser(); if (uNow && rmId) fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ updatedAt: Date.now() }) }).catch(()=>{});
       try {
         const res = await fetch(`${FB_URL}/rooms/${targetRm}.json?t=${Date.now()}`, { cache: "no-store" });
@@ -640,7 +639,6 @@
     const rmId = activeRoomId, u = getUser();
     if (rmId && u) fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "DELETE", keepalive: true }).catch(()=>{});
   });
-  initOwnerLink();
   renderTab("beranda");
   document.querySelectorAll(".nav-item").forEach(btn => { btn.onclick = () => renderTab(btn.dataset.tab); });
 })();
