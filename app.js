@@ -64,7 +64,7 @@
         <div class="bento-top">
           <div class="bento-box" onclick="NORA_APP.noraAksara()" style="background:linear-gradient(155deg,#3b2667,#6d4aff);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-              <div style="width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;">💬</div>
+              <div style="width:38px;height:38px;border-radius:13px;background:rgba(255,255,255,.16);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/><path d="M9.5 11.5h.01M12.5 11.5h.01M15.5 11.5h.01" stroke="#FDE68A" stroke-width="2.6"/></svg></div>
               <span class="live-badge"><span class="live-dot"></span>128</span>
             </div>
             <div style="font-weight:900;font-size:14.5px;">Nora Aksara</div>
@@ -72,7 +72,7 @@
           </div>
           <div class="bento-box" onclick="NORA_APP.noraNada()" style="background:linear-gradient(155deg,#6b2146,#db5a94);">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
-              <div style="width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;">🎙️</div>
+              <div style="width:38px;height:38px;border-radius:13px;background:rgba(255,255,255,.16);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14" stroke="#FDE68A"/><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="3" x2="12" y2="21" stroke="#FDE68A"/><line x1="16" y1="7" x2="16" y2="17"/><line x1="20" y1="10" x2="20" y2="14"/></svg></div>
               <span class="live-badge"><span class="live-dot"></span>64</span>
             </div>
             <div style="font-weight:900;font-size:14.5px;">Nora Nada</div>
