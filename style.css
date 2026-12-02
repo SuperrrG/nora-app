@@ -90,3 +90,18 @@ body.in-room-mode{overflow:hidden!important;position:fixed;inset:0;width:100%}
 .fs-chat-wrap{flex:1;min-height:0;display:flex;flex-direction:column;padding:4px 12px 6px}
 .fs-chat-box{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;background:rgba(15,13,24,.68);border:1px solid rgba(167,139,250,.18);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:7px}
 .fs-dock{padding:8px 11px 12px;display:flex;align-items:center;gap:6px;background:rgba(20,18,33,.96);border-top:1px solid rgba(167,139,250,.18);flex-shrink:0}
+.nb-wing,.nb-vein,.nb-detail,.nb-body,.nb-ant{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1000;stroke-dashoffset:1000}
+.nb-wing{stroke:#40f5ff;stroke-width:3.2;filter:drop-shadow(0 0 6px #00eaff);animation:nbDraw 1.3s ease-in-out forwards}
+.nb-vein{stroke:#59efff;stroke-width:2;filter:drop-shadow(0 0 4px #00dfff);animation:nbDraw 1.05s ease-in-out forwards}
+.nb-detail{stroke:#b3ffff;stroke-width:1.35;opacity:.92;animation:nbDraw .95s ease-in-out forwards}
+.nb-body{stroke:#fff5b8;stroke-width:4;filter:drop-shadow(0 0 10px #fff);animation:nbDraw .85s ease-in-out forwards}
+.nb-ant{stroke:#fff4b0;stroke-width:3;animation:nbDraw .85s ease-in-out forwards}
+.nb-spark{fill:#cfffff;opacity:0;filter:drop-shadow(0 0 7px #00eeff);animation:nbAppear .8s ease forwards}
+.nb-flap{transform-origin:360px 460px;animation:nbFlap 2.6s ease-in-out infinite 5.6s}
+.nb-rainbow{animation:nbColors 6s linear infinite}
+.nb-name-glow{background:linear-gradient(90deg,#00ffff,#46dfff,#a56aff,#ff9be8,#fde047,#00ffff);background-size:260% 260%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:nbGradText 3s ease infinite;filter:drop-shadow(0 0 10px rgba(0,238,255,.78))}
+@keyframes nbDraw{to{stroke-dashoffset:0}}
+@keyframes nbAppear{to{opacity:1}}
+@keyframes nbFlap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.95)}}
+@keyframes nbColors{from{filter:hue-rotate(0deg) drop-shadow(0 0 8px #00eeff)}to{filter:hue-rotate(360deg) drop-shadow(0 0 8px #00eeff)}}
+@keyframes nbGradText{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}

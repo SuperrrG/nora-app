@@ -3,129 +3,77 @@ window.NORA_CANVAS_FX = {
     document.querySelectorAll(".nora-canvas-stage").forEach(e => e.remove());
     const wrap = document.createElement("div");
     wrap.className = "nora-canvas-stage";
-    wrap.style.cssText = "position:fixed;inset:0;z-index:9995;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(10,8,24,.82) 0%,rgba(2,2,8,.94) 100%);transition:opacity .5s ease;";
-    const cvs = document.createElement("canvas");
-    cvs.width = 450; cvs.height = 780;
-    cvs.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:contain;";
-    wrap.appendChild(cvs);
+    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:82vh;z-index:9995;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:32px;background:radial-gradient(ellipse at 50% 34%,rgba(4,8,20,.9) 0%,rgba(6,10,24,.74) 56%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);mask-image:linear-gradient(to bottom,#000 62%,transparent 100%);opacity:0;transition:opacity .7s ease;";
 
     const bObj = (window.NORA_CATALOG?.BORDERS || []).find(b => b.id === (userObj && userObj.eqBorder));
     const nama = (userObj && userObj.nama) || "Wizarddd";
     const grad = (userObj && userObj.grad) || "linear-gradient(135deg,#8b5cf6,#ec4899)";
-    const badge = document.createElement("div");
-    badge.style.cssText = "position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;margin-top:165px;opacity:0;transform:scale(.65);transition:all .6s cubic-bezier(.22,1,.36,1);";
-    badge.innerHTML = `<div style="position:relative;width:86px;height:86px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;">
-        <div style="position:absolute;inset:0;border-radius:50%;border:2px dashed #fde047;box-shadow:0 0 24px #38bdf8,inset 0 0 14px #f472b6;animation:ringSpin 4s linear infinite;"></div>
-        <div class="${bObj?.cls||""}" style="width:66px;height:66px;border-radius:50%;background:${grad};${bObj?.css||"border:2.5px solid #fde047;"}display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#fff;position:relative;z-index:2;">${nama[0]}</div>
-        <span style="position:absolute;top:-7px;font-size:17px;">👑</span>
+
+    const topUser = document.createElement("div");
+    topUser.style.cssText = "position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;margin-bottom:-28px;transform:translateY(-10px) scale(.9);transition:all .75s cubic-bezier(.22,1,.36,1);";
+    topUser.innerHTML = `<div style="position:relative;width:88px;height:88px;display:flex;align-items:center;justify-content:center;margin-bottom:6px;">
+        <div style="position:absolute;inset:0;border-radius:50%;border:2px dashed #fde047;box-shadow:0 0 24px #00eeff,inset 0 0 16px #a56aff;animation:ringSpin 5s linear infinite;"></div>
+        <div class="${bObj?.cls||""}" style="width:68px;height:68px;border-radius:50%;background:${grad};${bObj?.css||"border:2.5px solid #00ffff;"}display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:900;color:#fff;position:relative;z-index:2;">${nama[0]}</div>
       </div>
-      <div style="background:linear-gradient(90deg,rgba(14,116,144,.94),rgba(124,58,237,.95),rgba(219,39,119,.94));border:1.5px solid #fde68a;border-radius:99px;padding:6px 18px;box-shadow:0 0 24px rgba(56,189,248,.85);font-weight:900;font-size:13px;color:#fff;">🦋 ${nama} memasuki ruang obrolan!</div>`;
-    wrap.appendChild(badge);
+      <div style="background:rgba(4,10,24,.75);backdrop-filter:blur(8px);border:1px solid rgba(64,245,255,.4);border-radius:99px;padding:5px 18px;box-shadow:0 0 22px rgba(0,234,255,.45);">
+        <span class="nb-name-glow" style="font-weight:900;font-size:14.5px;letter-spacing:.3px;">🦋 ${nama} memasuki ruang</span>
+      </div>`;
+    wrap.appendChild(topUser);
+
+    const scene = document.createElement("div");
+    scene.style.cssText = "position:relative;width:100%;flex:1;min-height:0;";
+    const cvs = document.createElement("canvas");
+    cvs.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;";
+    scene.appendChild(cvs);
+
+    const svg = document.createElementNS("http://w3.org", "svg");
+    svg.setAttribute("viewBox", "0 0 720 900");
+    svg.style.cssText = "position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:scaleX(1.36) scaleY(0.84);transform-origin:center 40%;";
+    svg.innerHTML = `<g class="nb-rainbow"><g class="nb-flap">
+      <path pathLength="1000" class="nb-wing" style="animation-delay:0s" d="M45 190 C30 105 110 90 175 130 C255 175 305 325 360 460 C300 440 230 465 155 455 C80 450 55 400 75 340 C90 280 55 240 45 190 Z"/>
+      <path pathLength="1000" class="nb-wing" style="animation-delay:1.0s" d="M675 190 C690 105 610 90 545 130 C465 175 415 325 360 460 C420 440 490 465 565 455 C640 450 665 400 645 340 C630 280 665 240 675 190 Z"/>
+      <path pathLength="1000" class="nb-wing" style="animation-delay:2.0s" d="M360 460 C300 475 250 525 190 575 C130 625 105 675 120 740 C130 790 85 820 105 855 C125 880 155 840 185 800 C230 745 260 740 290 680 C325 610 345 530 360 460 Z"/>
+      <path pathLength="1000" class="nb-wing" style="animation-delay:2.9s" d="M360 460 C420 475 470 525 530 575 C590 625 615 675 600 740 C590 790 635 820 615 855 C595 880 565 840 535 800 C490 745 460 740 430 680 C395 610 375 530 360 460 Z"/>
+      <path pathLength="1000" class="nb-vein" style="animation-delay:3.8s" d="M45 190 Q200 260 360 460 M65 260 Q210 300 360 460 M75 330 Q220 350 360 460 M75 390 Q220 410 360 460"/>
+      <path pathLength="1000" class="nb-vein" style="animation-delay:4.0s" d="M675 190 Q520 260 360 460 M655 260 Q510 300 360 460 M645 330 Q500 350 360 460 M645 390 Q500 410 360 460"/>
+      <path pathLength="1000" class="nb-vein" style="animation-delay:4.2s" d="M360 460 Q250 600 105 855 M360 460 Q300 600 185 800 M360 460 Q320 570 290 680 M360 460 Q250 530 120 740"/>
+      <path pathLength="1000" class="nb-vein" style="animation-delay:4.4s" d="M360 460 Q470 600 615 855 M360 460 Q420 600 535 800 M360 460 Q400 570 430 680 M360 460 Q470 530 600 740"/>
+      <path pathLength="1000" class="nb-detail" style="animation-delay:4.6s" d="M125 145 Q130 230 155 310 M175 155 Q180 240 220 340 M225 220 Q225 300 270 385 M275 310 Q285 370 320 420"/>
+      <path pathLength="1000" class="nb-detail" style="animation-delay:4.7s" d="M595 145 Q590 230 565 310 M545 155 Q540 240 500 340 M495 220 Q495 300 450 385 M445 310 Q435 370 400 420"/>
+      <path pathLength="1000" class="nb-detail" style="animation-delay:4.8s" d="M315 500 Q260 620 210 700 M285 530 Q225 630 150 760 M405 500 Q460 620 510 700 M435 530 Q495 630 570 760"/>
+      <g class="nb-spark" style="animation-delay:4.9s"><circle cx="55" cy="190" r="3.5"/><circle cx="120" cy="120" r="3"/><circle cx="240" cy="220" r="3"/><circle cx="665" cy="190" r="3.5"/><circle cx="600" cy="120" r="3"/><circle cx="480" cy="220" r="3"/><circle cx="105" cy="855" r="3.5"/><circle cx="615" cy="855" r="3.5"/></g>
+      <path pathLength="1000" class="nb-body" style="animation-delay:5.0s" d="M360 405 C335 425 340 455 360 475 C380 455 385 425 360 405 M360 475 Q335 525 360 600 Q385 525 360 475 M350 510 L370 510 M350 545 L370 545 M353 575 L367 575"/>
+      <path pathLength="1000" class="nb-ant" style="animation-delay:5.2s" d="M352 405 Q320 340 285 290 M368 405 Q400 340 435 290"/>
+      <circle cx="285" cy="290" r="6" fill="#fff5b5"/><circle cx="435" cy="290" r="6" fill="#fff5b5"/>
+      <circle cx="360" cy="450" r="12" fill="#fff" style="filter:drop-shadow(0 0 15px #00eeff)"/>
+    </g></g>`;
+    scene.appendChild(svg);
+    wrap.appendChild(scene);
     document.body.appendChild(wrap);
 
+    requestAnimationFrame(() => { wrap.style.opacity = "1"; topUser.style.transform = "translateY(0) scale(1)"; });
+
     const ctx = cvs.getContext("2d");
-    const cx = cvs.width / 2, cy = cvs.height / 2 - 35;
-    const cols = ["#27edff", "#20aaff", "#5865ff", "#a64aff", "#ff4bc8", "#ffad42", "#fff06a", "#65f5a0"];
-    const bez = (p0, p1, p2, p3, t) => {
-      const u = 1 - t;
-      return {
-        x: u*u*u*p0.x + 3*u*u*t*p1.x + 3*u*t*t*p2.x + t*t*t*p3.x,
-        y: u*u*u*p0.y + 3*u*u*t*p1.y + 3*u*t*t*p2.y + t*t*t*p3.y
-      };
-    };
-
-    const wingSide = (s) => [
-      [{x:cx,y:cy-18},{x:cx+s*68,y:cy-195},{x:cx+s*212,y:cy-190},{x:cx+s*195,y:cy-75}],
-      [{x:cx+s*195,y:cy-75},{x:cx+s*182,y:cy-22},{x:cx+s*158,y:cy+12},{x:cx+s*112,y:cy+22}],
-      [{x:cx+s*112,y:cy+22},{x:cx+s*162,y:cy+52},{x:cx+s*148,y:cy+135},{x:cx+s*102,y:cy+165}],
-      [{x:cx+s*102,y:cy+165},{x:cx+s*115,y:cy+215},{x:cx+s*92,y:cy+235},{x:cx+s*80,y:cy+190}],
-      [{x:cx+s*80,y:cy+190},{x:cx+s*48,y:cy+175},{x:cx+s*22,y:cy+118},{x:cx,y:cy+42}]
-    ];
-    const leftWing = wingSide(-1), rightWing = wingSide(1);
-    const ribs = [];
-    [-1, 1].forEach(s => {
-      ribs.push([{x:cx+s*6,y:cy+32},{x:cx+s*45,y:cy+110},{x:cx+s*72,y:cy+155},{x:cx+s*88,y:cy+182}]);
-      ribs.push([{x:cx+s*6,y:cy+18},{x:cx+s*65,y:cy+65},{x:cx+s*110,y:cy+95},{x:cx+s*135,y:cy+112}]);
-      ribs.push([{x:cx+s*6,y:cy+4},{x:cx+s*75,y:cy+18},{x:cx+s*125,y:cy+32},{x:cx+s*152,y:cy+45}]);
-      ribs.push([{x:cx+s*6,y:cy-8},{x:cx+s*85,y:cy-28},{x:cx+s*142,y:cy-42},{x:cx+s*176,y:cy-52}]);
-      ribs.push([{x:cx+s*6,y:cy-16},{x:cx+s*78,y:cy-78},{x:cx+s*138,y:cy-118},{x:cx+s*182,y:cy-135}]);
-      ribs.push([{x:cx+s*6,y:cy-22},{x:cx+s*55,y:cy-110},{x:cx+s*98,y:cy-155},{x:cx+s*132,y:cy-175}]);
-    });
-    const bodyPaths = [
-      [{x:cx,y:cy+48},{x:cx-7,y:cy+10},{x:cx-7,y:cy-28},{x:cx,y:cy-52}],
-      [{x:cx,y:cy+48},{x:cx+7,y:cy+10},{x:cx+7,y:cy-28},{x:cx,y:cy-52}],
-      [{x:cx,y:cy-52},{x:cx-18,y:cy-105},{x:cx-38,y:cy-145},{x:cx-54,y:cy-156}],
-      [{x:cx,y:cy-52},{x:cx+18,y:cy-105},{x:cx+38,y:cy-145},{x:cx+54,y:cy-156}]
-    ];
-
-    const sparks = [];
-    const spawnSpark = (x, y, c) => {
-      if (sparks.length < 220) sparks.push({ x, y, vx: (Math.random()-0.5)*0.9, vy: 0.4 + Math.random()*1.2, r: Math.random()*2+0.7, life: 1, c });
-    };
-
-    const drawSeq = (segs, prog, multiCol, elap) => {
-      const total = segs.length, cur = prog * total;
-      segs.forEach((w, idx) => {
-        const localP = Math.max(0, Math.min(1, cur - idx));
-        if (localP <= 0) return;
-        const c = multiCol ? cols[(idx + Math.floor(elap * 4)) % cols.length] : "#38bdf8";
-        ctx.strokeStyle = c; ctx.shadowColor = c; ctx.shadowBlur = 16; ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        const stp = Math.floor(localP * 40);
-        let lp = w[0];
-        for (let i = 0; i <= stp; i++) {
-          const pt = bez(w[0], w[1], w[2], w[3], i / 40);
-          if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
-          lp = pt;
-        }
-        ctx.stroke();
-        if (localP < 1) {
-          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(lp.x, lp.y, 4.2, 0, Math.PI*2); ctx.fill();
-          if (Math.random() < 0.65) spawnSpark(lp.x, lp.y, c);
-        }
-      });
-    };
-
-    const t0 = performance.now();
-    let rafId = null, badgeShown = false;
-    const draw = (now) => {
-      const elap = (now - t0) / 1000;
+    cvs.width = 880; cvs.height = 1120;
+    const pts = Array.from({length: 240}, () => ({
+      x: Math.random()*cvs.width, y: Math.random()*cvs.height,
+      size: Math.random()*2.5 + 0.5, speed: Math.random()*1.1 + 0.35, phase: Math.random()*6.28
+    }));
+    let rafId = null;
+    const animate = () => {
       ctx.clearRect(0, 0, cvs.width, cvs.height);
-      ctx.globalCompositeOperation = "lighter";
-
-      const pLeft = Math.min(1, elap / 1.5);
-      const pRight = Math.max(0, Math.min(1, (elap - 1.5) / 1.5));
-      const pRibs = Math.max(0, Math.min(1, (elap - 3.0) / 1.8));
-      const pBody = Math.max(0, Math.min(1, (elap - 4.7) / 1.0));
-      const isRainbow = elap > 4.6;
-
-      if (pLeft > 0) drawSeq(leftWing, pLeft, isRainbow, elap);
-      if (pRight > 0) drawSeq(rightWing, pRight, isRainbow, elap);
-      if (pRibs > 0) drawSeq(ribs, pRibs, isRainbow, elap);
-      if (pBody > 0) drawSeq(bodyPaths, pBody, true, elap);
-
-      if (isRainbow && Math.random() < 0.7) {
-        spawnSpark(cx + (Math.random()-0.5)*360, cy + (Math.random()-0.5)*360, cols[Math.floor(Math.random()*cols.length)]);
-      }
-
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const s = sparks[i];
-        s.x += s.vx; s.y += s.vy; s.life -= 0.014;
-        if (s.life <= 0) { sparks.splice(i, 1); continue; }
-        ctx.fillStyle = s.c; ctx.globalAlpha = s.life;
-        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI*2); ctx.fill();
-      }
-      ctx.globalAlpha = 1;
-
-      if (elap >= 5.2 && !badgeShown) {
-        badgeShown = true;
-        badge.style.opacity = "1";
-        badge.style.transform = "scale(1)";
-      }
-      if (elap < 7.0) rafId = requestAnimationFrame(draw);
+      pts.forEach(p => {
+        p.y -= p.speed; p.x += Math.sin(p.phase)*0.45; p.phase += 0.045;
+        if (p.y < 0) { p.y = cvs.height; p.x = Math.random()*cvs.width; }
+        const alpha = 0.2 + Math.abs(Math.sin(p.phase)) * 0.8;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+        ctx.fillStyle = `rgba(80,245,255,${alpha})`;
+        ctx.shadowBlur = 15; ctx.shadowColor = "#00efff"; ctx.fill();
+      });
+      rafId = requestAnimationFrame(animate);
     };
-    rafId = requestAnimationFrame(draw);
-    setTimeout(() => { wrap.style.opacity = "0"; }, 6550);
-    setTimeout(() => { cancelAnimationFrame(rafId); wrap.remove(); }, 7050);
+    animate();
+    setTimeout(() => { wrap.style.opacity = "0"; }, 7100);
+    setTimeout(() => { cancelAnimationFrame(rafId); wrap.remove(); }, 7850);
   }
 };
