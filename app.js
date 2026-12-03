@@ -102,6 +102,16 @@
     };
     requestAnimationFrame(step);
   }
+    function infoKasta(item) {
+    const k = item.kasta || (item.dm >= 300000 ? "Sultan" : item.dm >= 100000 ? "Legenda" : item.dm >= 30000 ? "Epik" : "Spesial");
+    const map = {
+      Sultan: { cls: "nora-kasta-sultan", bg: "linear-gradient(90deg,#f59e0b,#dc2626)", clr: "#fff7ed", ikon: "👑" },
+      Legenda: { cls: "nora-kasta-legenda", bg: "linear-gradient(90deg,#d97706,#eab308)", clr: "#181526", ikon: "✨" },
+      Epik: { cls: "nora-kasta-epik", bg: "linear-gradient(90deg,#7c3aed,#ec4899)", clr: "#fff", ikon: "💎" },
+      Spesial: { cls: "nora-kasta-spesial", bg: "rgba(56,189,248,.25)", clr: "#bae6fd", ikon: "✦" }
+    };
+    return { nama: k, ...(map[k] || map.Spesial) };
+  }
   function getUser() {
     try {
       const u = JSON.parse(localStorage.getItem(LS_USER) || "null");
@@ -636,7 +646,7 @@
       const eCards = myEnt.map(e => {
         const pakai = u.eqEntrance === e.id;
         return `<div style="background:#181526;border:1.5px solid ${pakai ? "#fde047" : "#2d2747"};border-radius:16px;padding:9px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;">
-          <div style="height:36px;display:flex;align-items:center;justify-content:center;font-size:25px;">${e.ic}</div>
+          <div class="nora-ic-float" style="height:44px;font-size:25px;">${e.ic}</div>
           <div style="font-size:11px;font-weight:800;text-align:center;line-height:1.2;">${e.nama}</div>
           <div style="display:flex;gap:4px;width:100%;margin-top:2px;">
             <button onclick="NORA_APP.pratinjauEfek('${e.id}')" style="flex:1;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.42);color:#7dd3fc;border-radius:99px;padding:4px 0;font-size:10px;font-weight:900;cursor:pointer;">${e.id === "e13" && window._tigerRingHtml ? window._tigerRingHtml(window._tigerDlPct || 0) : "👁️ Tes"}</button>
@@ -668,10 +678,10 @@
       }).join("");
       const entHTML = CAT.ENTRANCES.map(e => {
         const punya = u.owned.includes(e.id), pakai = u.eqEntrance === e.id;
-        return `<div style="position:relative;height:104px;background:#181526;border:1.5px solid ${pakai ? "#fde047" : "#2d2747"};border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">
+        const ks = infoKasta(e); return `<div class="nora-rarity-card ${ks.cls}" style="position:relative;height:112px;border-radius:16px;padding:18px 6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;"><span style="position:absolute;top:5px;left:6px;background:${ks.bg};color:${ks.clr};font-size:8.5px;font-weight:900;padding:1.5px 6px;border-radius:6px;letter-spacing:.3px;z-index:4;">${ks.ikon} ${ks.nama}</span>
           <button onclick="event.stopPropagation();NORA_APP.pratinjauEfek('${e.id}')" style="position:absolute;top:5px;right:5px;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;border-radius:99px;padding:4px 8px;font-size:10px;z-index:5;font-weight:900;cursor:pointer;">${e.id === "e13" && window._tigerRingHtml ? window._tigerRingHtml(window._tigerDlPct || 0) : "👁️ Tes"}</button>
           <div onclick="NORA_APP.beliItem('entrance','${e.id}',${e.dm})" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;">
-            <div style="height:44px;display:flex;align-items:center;justify-content:center;font-size:28px;">${e.ic}</div>
+            <div class="nora-ic-float" style="height:46px;font-size:28px;">${e.ic}</div>
             <div style="font-size:11px;font-weight:800;line-height:1.2;text-align:center;">${e.nama}</div>
             <div style="font-size:10px;color:${pakai ? "#fde047" : "#7dd3fc"};font-weight:900;">${pakai ? "✓ Dipakai" : (punya ? "Pakai" : "💎 " + e.dm.toLocaleString("id-ID"))}</div>
           </div>

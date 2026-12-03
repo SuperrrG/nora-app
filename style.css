@@ -121,3 +121,13 @@ body.in-room-mode{overflow:hidden!important;position:fixed;inset:0;width:100%}
 .superg-owner-badge{display:none;align-items:center;gap:4px;padding:2px 8px;border-radius:6px;font-size:9px;font-weight:900;letter-spacing:.9px;text-transform:uppercase;background:linear-gradient(135deg,#0f0c1d,#1c152e);border:1px solid #f59e0b;color:#fde68a;text-shadow:0 0 6px rgba(253,224,71,.6);animation:execGoldGlow 3s ease-in-out infinite;white-space:nowrap}
 @keyframes noraSlideArrival{0%{transform:translateX(115vw);opacity:0}14%{transform:translateX(0);opacity:1}86%{transform:translateX(0);opacity:1}100%{transform:translateX(-120%);opacity:0}}
 .nora-arrival-box{position:absolute;top:375px;left:14px;z-index:6;display:inline-flex;align-items:center;gap:8px;padding:6px 18px 6px 8px;border-radius:99px;pointer-events:none}
+@keyframes noraCardShine{0%{transform:translateX(-140%) skewX(-22deg)}45%,100%{transform:translateX(240%) skewX(-22deg)}}
+@keyframes noraIconFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-3px) scale(1.04)}}
+@keyframes noraSultanPulse{0%,100%{box-shadow:0 0 12px rgba(245,158,11,.35),inset 0 0 10px rgba(239,68,68,.25)}50%{box-shadow:0 0 22px rgba(251,146,60,.75),inset 0 0 16px rgba(253,224,71,.38)}}
+.nora-rarity-card{position:relative;overflow:hidden;transition:transform .2s ease}
+.nora-rarity-card::after{content:"";position:absolute;top:0;left:0;width:45%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.16),transparent);animation:noraCardShine 4.2s ease-in-out infinite;pointer-events:none}
+.nora-kasta-sultan{background:radial-gradient(circle at 50% 35%,rgba(180,83,9,.36),rgba(24,14,22,.96) 72%)!important;border:1.5px solid #f59e0b!important;animation:noraSultanPulse 2.6s ease-in-out infinite}
+.nora-kasta-legenda{background:radial-gradient(circle at 50% 35%,rgba(217,119,6,.26),rgba(24,21,38,.96) 72%)!important;border:1.5px solid #fbbf24!important;box-shadow:0 0 14px rgba(251,191,36,.28)}
+.nora-kasta-epik{background:radial-gradient(circle at 50% 35%,rgba(139,92,246,.28),rgba(24,21,38,.96) 72%)!important;border:1.5px solid #a78bfa!important;box-shadow:0 0 12px rgba(167,139,250,.25)}
+.nora-kasta-spesial{background:radial-gradient(circle at 50% 35%,rgba(56,189,248,.2),rgba(24,21,38,.96) 72%)!important;border:1.5px solid rgba(125,211,252,.55)!important}
+.nora-ic-float{animation:noraIconFloat 3s ease-in-out infinite;display:flex;align-items:center;justify-content:center}
