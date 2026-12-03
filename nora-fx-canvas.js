@@ -168,24 +168,17 @@ window.NORA_CANVAS_FX = {
     setTimeout(() => { wrap.style.opacity = "0"; }, 7100);
     setTimeout(() => { cancelAnimationFrame(rafId); wrap.remove(); }, 7850);
   },
-  putarHarimauSupercar: async function (userObj, btnEl) {
-    const vidUrl = "tiger_car.mp4?v=80";
+  putarHarimauSupercar: async function (userObj) {
     if (!window._tigerBlobUrl) {
-      if (btnEl) { btnEl.style.opacity = "0.6"; }
-      try {
-        if (!window._tigerPreloadPromise) window._tigerPreloadPromise = window._preloadTigerFx();
-        await window._tigerPreloadPromise;
-      } catch (e) {}
-      if (btnEl) { btnEl.style.opacity = "1"; }
+      if (!window._tigerPreloadPromise) window._tigerPreloadPromise = window._preloadTigerFx();
+      await window._tigerPreloadPromise;
     }
-
     document.querySelectorAll(".nora-canvas-stage").forEach(e => e.remove());
     const wrap = document.createElement("div"); wrap.className = "nora-canvas-stage";
     wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:86vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:52px;background:transparent;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 8%,#000 76%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 8%,#000 76%,transparent 100%);opacity:1;transition:opacity .65s ease;";
 
     const bObj = (window.NORA_CATALOG?.BORDERS || []).find(b => b.id === (userObj && userObj.eqBorder));
     const nama = (userObj && userObj.nama) || "Nora", grad = (userObj && userObj.grad) || "linear-gradient(135deg,#8b5cf6,#ec4899)";
-
     const topUser = document.createElement("div");
     topUser.style.cssText = "position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;margin-bottom:2px;mix-blend-mode:normal;";
     topUser.innerHTML = `<div style="position:relative;width:116px;height:110px;display:flex;align-items:center;justify-content:center;margin-bottom:2px;">
@@ -207,7 +200,7 @@ window.NORA_CANVAS_FX = {
     wrap.appendChild(topUser);
 
     const vid = document.createElement("video");
-    vid.src = window._tigerBlobUrl || vidUrl; vid.playsInline = true; vid.setAttribute("playsinline", "");
+    vid.src = window._tigerBlobUrl || "tiger_car.mp4?v=81"; vid.playsInline = true; vid.setAttribute("playsinline", "");
     vid.muted = false; vid.volume = 1.0;
     vid.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;pointer-events:none;";
     wrap.appendChild(vid); document.body.appendChild(wrap);
@@ -216,25 +209,44 @@ window.NORA_CANVAS_FX = {
     vid.onended = tutup; setTimeout(tutup, 10300);
   }
 };
+window._tigerDlPct = 0;
+window._updateTigerBadges = function (pct) {
+  window._tigerDlPct = pct;
+  document.querySelectorAll("[onclick*=\"pratinjauEfek('e13')\"]").forEach(btn => {
+    if (pct >= 100) { btn.innerHTML = "👁️ Tes"; return; }
+    const deg = Math.round((pct / 100) * 360);
+    btn.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:conic-gradient(#fde047 ${deg}deg, rgba(255,255,255,.18) 0deg);font-size:7.5px;font-weight:900;color:#fff;"><span style="width:13px;height:13px;border-radius:50%;background:#181526;display:flex;align-items:center;justify-content:center;">${pct}</span></span><span>${pct}%</span></span>`;
+  });
+};
 window._preloadTigerFx = async function () {
-  const vidUrl = "tiger_car.mp4?v=80";
-  if (window._tigerBlobUrl) return window._tigerBlobUrl;
+  const vidUrl = "tiger_car.mp4?v=81";
+  if (window._tigerBlobUrl) { window._updateTigerBadges(100); return window._tigerBlobUrl; }
   try {
     let blob = null;
     if ("caches" in window) {
-      const cache = await caches.open("nora-fx-cache-v3");
+      const cache = await caches.open("nora-fx-cache-v4");
       const hit = await cache.match(vidUrl);
-      if (hit) blob = await hit.blob();
-      else {
-        const res = await fetch(vidUrl);
-        if (res.ok) { await cache.put(vidUrl, res.clone()); blob = await res.blob(); }
-      }
-    } else {
+      if (hit) { blob = await hit.blob(); window._updateTigerBadges(100); }
+    }
+    if (!blob) {
+      window._updateTigerBadges(1);
       const res = await fetch(vidUrl);
-      if (res.ok) blob = await res.blob();
+      const clone = res.clone();
+      const total = Number(res.headers.get("content-length")) || 1650000;
+      const reader = res.body.getReader();
+      let loaded = 0; const chunks = [];
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value); loaded += value.length;
+        window._updateTigerBadges(Math.min(99, Math.round((loaded / total) * 100)));
+      }
+      blob = new Blob(chunks, { type: "video/mp4" });
+      if ("caches" in window) { const c = await caches.open("nora-fx-cache-v4"); await c.put(vidUrl, clone); }
+      window._updateTigerBadges(100);
     }
     if (blob) window._tigerBlobUrl = URL.createObjectURL(blob);
-  } catch (e) {}
+  } catch (e) { window._updateTigerBadges(100); }
   return window._tigerBlobUrl || vidUrl;
 };
-setTimeout(() => { window._preloadTigerFx(); }, 1500);
+setTimeout(() => { window._tigerPreloadPromise = window._preloadTigerFx(); }, 800);
