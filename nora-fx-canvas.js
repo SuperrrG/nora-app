@@ -5,7 +5,7 @@ window._noraBuatKotakMasuk = function (nama, ikon, bg, bdr, glow, durDetik) {
   el.style.border = "1.5px solid " + bdr;
   el.style.boxShadow = "0 0 18px " + glow;
   el.style.animation = "noraSlideArrival " + (durDetik || 7.8) + "s cubic-bezier(.22,1,.36,1) both";
-  el.innerHTML = `<span style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 0 8px ${bdr};">${ikon}</span><span style="font-size:13.5px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85);letter-spacing:.3px;">${nama} memasuki ruang</span>`;
+  el.innerHTML = `<span style="width:28px;height:28px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.16);border:1.5px solid ${bdr};display:inline-flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 0 10px ${bdr};flex-shrink:0;">${ikon}</span><span style="font-size:13.5px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85);letter-spacing:.3px;">${nama} memasuki ruang</span>`;
   return el;
 };
 window.NORA_CANVAS_FX = {
@@ -209,7 +209,7 @@ window.NORA_CANVAS_FX = {
         <span style="background:linear-gradient(90deg,#fff7ed,#fde047,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:20px;letter-spacing:.7px;">${nama}</span>
       </div>`;
     wrap.appendChild(topUser);
-    wrap.appendChild(window._noraBuatKotakMasuk(nama, "🔥", "linear-gradient(90deg,rgba(180,83,9,.92),rgba(153,27,27,.86) 68%,rgba(24,10,14,.35))", "#fde047", "rgba(251,146,60,.8)", 10.2));
+    wrap.appendChild(window._noraBuatKotakMasuk(nama, "<img src=\x27tiger_thumb.jpg\x27 style=\x27width:100%;height:100%;object-fit:cover;\x27>", "linear-gradient(90deg,rgba(180,83,9,.92),rgba(153,27,27,.86) 68%,rgba(24,10,14,.35))", "#fde047", "rgba(251,146,60,.8)", 10.2));
 
     const vid = document.createElement("video");
     vid.src = window._tigerBlobUrl || "tiger_car.mp4"; vid.playsInline = true; vid.setAttribute("playsinline", "");
