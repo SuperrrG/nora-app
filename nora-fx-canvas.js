@@ -175,7 +175,7 @@ window.NORA_CANVAS_FX = {
     }
     document.querySelectorAll(".nora-canvas-stage").forEach(e => e.remove());
     const wrap = document.createElement("div"); wrap.className = "nora-canvas-stage";
-    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:86vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:52px;background:transparent;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 8%,#000 76%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 8%,#000 76%,transparent 100%);opacity:1;transition:opacity .65s ease;";
+    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:86vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:52px;background:radial-gradient(ellipse at 50% 48%,rgba(12,5,14,.86) 0%,rgba(12,5,14,.68) 62%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 78%,transparent 100%);opacity:1;transition:opacity .65s ease;";
 
     const bObj = (window.NORA_CATALOG?.BORDERS || []).find(b => b.id === (userObj && userObj.eqBorder));
     const nama = (userObj && userObj.nama) || "Nora", grad = (userObj && userObj.grad) || "linear-gradient(135deg,#8b5cf6,#ec4899)";
@@ -200,7 +200,7 @@ window.NORA_CANVAS_FX = {
     wrap.appendChild(topUser);
 
     const vid = document.createElement("video");
-    vid.src = window._tigerBlobUrl || "tiger_car.mp4?v=81"; vid.playsInline = true; vid.setAttribute("playsinline", "");
+    vid.src = window._tigerBlobUrl || "tiger_car.mp4?v=82"; vid.playsInline = true; vid.setAttribute("playsinline", "");
     vid.muted = false; vid.volume = 1.0;
     vid.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;pointer-events:none;";
     wrap.appendChild(vid); document.body.appendChild(wrap);
@@ -219,7 +219,7 @@ window._updateTigerBadges = function (pct) {
   });
 };
 window._preloadTigerFx = async function () {
-  const vidUrl = "tiger_car.mp4?v=81";
+  const vidUrl = "tiger_car.mp4?v=82";
   if (window._tigerBlobUrl) { window._updateTigerBadges(100); return window._tigerBlobUrl; }
   try {
     let blob = null;
