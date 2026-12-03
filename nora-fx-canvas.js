@@ -168,7 +168,7 @@ window.NORA_CANVAS_FX = {
     setTimeout(() => { wrap.style.opacity = "0"; }, 7100);
     setTimeout(() => { cancelAnimationFrame(rafId); wrap.remove(); }, 7850);
   },
-  putarHarimauSupercar: function (userObj) {
+  putarHarimauSupercar: async function (userObj) {
     document.querySelectorAll(".nora-canvas-stage").forEach(e => e.remove());
     const wrap = document.createElement("div"); wrap.className = "nora-canvas-stage";
     wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:84vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:56px;background:#070305;opacity:1;transition:opacity .55s ease;";
@@ -187,13 +187,53 @@ window.NORA_CANVAS_FX = {
       </div>`;
     wrap.appendChild(topUser);
 
+    const dlBox = document.createElement("div");
+    dlBox.style.cssText = "margin:auto;z-index:5;background:rgba(20,14,32,.92);border:1px solid rgba(253,224,71,.45);border-radius:16px;padding:12px 20px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.6);";
+    dlBox.innerHTML = `<div id="nora-dl-txt" style="font-size:12px;font-weight:900;color:#fde68a;margin-bottom:7px;">⬇️ Mengunduh sumber efek... 0%</div><div style="width:180px;height:6px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;"><div id="nora-dl-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#f59e0b,#ec4899);transition:width .15s;"></div></div>`;
+    wrap.appendChild(dlBox);
+    document.body.appendChild(wrap);
+
+    const vidUrl = "tiger_car.mp4?v=78";
+    if (!window._tigerBlobUrl) {
+      try {
+        let resp = null;
+        if ("caches" in window) {
+          const cache = await caches.open("nora-fx-cache-v1");
+          resp = await cache.match(vidUrl);
+          if (!resp) {
+            const netRes = await fetch(vidUrl);
+            const clone = netRes.clone();
+            const total = Number(netRes.headers.get("content-length")) || 1650000;
+            const reader = netRes.body.getReader();
+            let loaded = 0; const chunks = [];
+            while (true) {
+              const { done, value } = await reader.read();
+              if (done) break;
+              chunks.push(value); loaded += value.length;
+              const pct = Math.min(99, Math.round((loaded / total) * 100));
+              const tEl = document.getElementById("nora-dl-txt"), bEl = document.getElementById("nora-dl-bar");
+              if (tEl) tEl.innerText = `⬇️ Mengunduh sumber efek... ${pct}%`;
+              if (bEl) bEl.style.width = pct + "%";
+            }
+            await cache.put(vidUrl, clone);
+            window._tigerBlobUrl = URL.createObjectURL(new Blob(chunks, { type: "video/mp4" }));
+          } else {
+            window._tigerBlobUrl = URL.createObjectURL(await resp.blob());
+          }
+        } else {
+          const b = await (await fetch(vidUrl)).blob();
+          window._tigerBlobUrl = URL.createObjectURL(b);
+        }
+      } catch (e) { window._tigerBlobUrl = vidUrl; }
+    }
+    dlBox.remove();
+
     const vid = document.createElement("video");
-    vid.src = window._tigerBlobUrl || "tiger_car.mp4?v=77";
-    vid.preload = "auto"; vid.playsInline = true; vid.setAttribute("playsinline", "");
+    vid.src = window._tigerBlobUrl;
+    vid.playsInline = true; vid.setAttribute("playsinline", "");
     vid.muted = false; vid.volume = 1.0;
     vid.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;pointer-events:none;";
     wrap.appendChild(vid);
-    document.body.appendChild(wrap);
     vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
 
     const tutup = () => { wrap.style.opacity = "0"; setTimeout(() => { try { vid.pause(); } catch(e){} wrap.remove(); }, 550); };
@@ -201,4 +241,3 @@ window.NORA_CANVAS_FX = {
     setTimeout(tutup, 10300);
   }
 };
-fetch("tiger_car.mp4?v=77").then(r => r.blob()).then(b => { window._tigerBlobUrl = URL.createObjectURL(b); }).catch(() => {});
