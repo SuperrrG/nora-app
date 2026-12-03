@@ -1,9 +1,10 @@
-window._noraBuatKotakMasuk = function (nama, ikon, bg, bdr, glow) {
+window._noraBuatKotakMasuk = function (nama, ikon, bg, bdr, glow, durDetik) {
   const el = document.createElement("div");
   el.className = "nora-arrival-box";
   el.style.background = bg;
   el.style.border = "1.5px solid " + bdr;
   el.style.boxShadow = "0 0 18px " + glow;
+  el.style.animation = "noraSlideArrival " + (durDetik || 7.8) + "s cubic-bezier(.22,1,.36,1) both";
   el.innerHTML = `<span style="width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.18);display:inline-flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 0 8px ${bdr};">${ikon}</span><span style="font-size:13.5px;font-weight:900;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85);letter-spacing:.3px;">${nama} memasuki ruang</span>`;
   return el;
 };
@@ -42,7 +43,7 @@ window.NORA_CANVAS_FX = {
         <span class="nb-name-glow" style="font-weight:900;font-size:21px;letter-spacing:.6px;">${nama}</span>
       </div>`;
     wrap.appendChild(topUser);
-    wrap.appendChild(window._noraBuatKotakMasuk(nama, "🦋", "linear-gradient(90deg,rgba(109,40,217,.92),rgba(190,24,93,.85) 68%,rgba(24,14,38,.35))", "#f472b6", "rgba(244,114,182,.75)"));
+    wrap.appendChild(window._noraBuatKotakMasuk(nama, "🦋", "linear-gradient(90deg,rgba(109,40,217,.92),rgba(190,24,93,.85) 68%,rgba(24,14,38,.35))", "#f472b6", "rgba(244,114,182,.75)", 7.8));
 
     const scene = document.createElement("div");
     scene.style.cssText = "position:relative;width:100%;flex:1;min-height:0;";
@@ -111,7 +112,7 @@ window.NORA_CANVAS_FX = {
     const topUser = document.createElement("div"); topUser.style.cssText = "position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;margin-bottom:-24px;";
     topUser.innerHTML = `<div style="position:relative;width:124px;height:124px;display:flex;align-items:center;justify-content:center;margin-bottom:2px;"><svg viewBox="0 0 140 128" style="position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);z-index:3;pointer-events:none;overflow:visible;filter:drop-shadow(0 0 12px #ff9ec7);"><g class="lotus-crown-anim">${pSvg}</g><circle cx="70" cy="64" r="39" fill="none" stroke="#ffd28a" stroke-width="2.4"/></svg><div class="${bObj?.cls||""}" style="width:70px;height:70px;border-radius:50%;background:${grad};${bObj?.css||"border:2.5px solid #ffd28a;"}display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff;position:relative;z-index:2;box-shadow:0 0 24px rgba(255,175,200,.7);">${nama[0]}</div></div><div style="background:rgba(24,10,22,.88);backdrop-filter:blur(8px);border:2px solid #ffd28a;border-radius:14px;padding:4px 20px;box-shadow:0 0 24px rgba(255,158,199,.65);"><span style="background:linear-gradient(90deg,#fff5e1,#ffd28a,#ff9ec7,#fde047);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:21px;letter-spacing:.6px;">${nama}</span></div>`;
     wrap.appendChild(topUser);
-    wrap.appendChild(window._noraBuatKotakMasuk(nama, "🪷", "linear-gradient(90deg,rgba(190,24,93,.9),rgba(180,83,9,.82) 68%,rgba(28,12,24,.35))", "#fde047", "rgba(255,158,199,.75)"));
+    wrap.appendChild(window._noraBuatKotakMasuk(nama, "🪷", "linear-gradient(90deg,rgba(190,24,93,.9),rgba(180,83,9,.82) 68%,rgba(28,12,24,.35))", "#fde047", "rgba(255,158,199,.75)", 7.8));
 
     const c2d = document.createElement("canvas"); c2d.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"; wrap.appendChild(c2d); document.body.appendChild(wrap);
     const x = c2d.getContext("2d"), W = c2d.width = 440, H = c2d.height = 680, cx = W/2, cy = H*0.56, s = Math.min(W, H)/540;
@@ -208,7 +209,7 @@ window.NORA_CANVAS_FX = {
         <span style="background:linear-gradient(90deg,#fff7ed,#fde047,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:20px;letter-spacing:.7px;">${nama}</span>
       </div>`;
     wrap.appendChild(topUser);
-    wrap.appendChild(window._noraBuatKotakMasuk(nama, "🔥", "linear-gradient(90deg,rgba(180,83,9,.92),rgba(153,27,27,.86) 68%,rgba(24,10,14,.35))", "#fde047", "rgba(251,146,60,.8)"));
+    wrap.appendChild(window._noraBuatKotakMasuk(nama, "🔥", "linear-gradient(90deg,rgba(180,83,9,.92),rgba(153,27,27,.86) 68%,rgba(24,10,14,.35))", "#fde047", "rgba(251,146,60,.8)", 10.2));
 
     const vid = document.createElement("video");
     vid.src = window._tigerBlobUrl || "tiger_car.mp4"; vid.playsInline = true; vid.setAttribute("playsinline", "");
