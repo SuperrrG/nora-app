@@ -188,12 +188,12 @@ window.NORA_CANVAS_FX = {
     wrap.appendChild(topUser);
 
     const vid = document.createElement("video");
-    vid.src = "tiger_car.mp4?v=75";
+    vid.src = "tiger_car.mp4?v=76";
     vid.muted = false; vid.volume = 1.0; vid.playsInline = true; vid.autoplay = true;
-    vid.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;z-index:2;pointer-events:none;";
+    vid.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.95;z-index:2;pointer-events:none;";
     wrap.appendChild(vid);
     document.body.appendChild(wrap);
-    vid.play().catch(() => {});
+    vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
 
     const tutup = () => { wrap.style.opacity = "0"; setTimeout(() => wrap.remove(), 650); };
     vid.onended = tutup;
