@@ -105,6 +105,6 @@ body.in-room-mode{overflow:hidden!important;position:fixed;inset:0;width:100%}
 @keyframes nbFlap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.72)}}
 @keyframes nbColors{from{filter:hue-rotate(0deg) drop-shadow(0 0 8px #00eeff)}to{filter:hue-rotate(360deg) drop-shadow(0 0 8px #00eeff)}}
 @keyframes nbGradText{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-.nb-bdr-wing-l{transform-origin:70px 66px;animation:nbBdrFlap 1.15s ease-in-out infinite}
-.nb-bdr-wing-r{transform-origin:70px 66px;animation:nbBdrFlap 1.15s ease-in-out infinite}
-@keyframes nbBdrFlap{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.52)}}
+.nb-bdr-wing-l{transform-origin:42px 64px;animation:nbSpreadOut 1.35s cubic-bezier(.22,1,.36,1) .25s both}
+.nb-bdr-wing-r{transform-origin:98px 64px;animation:nbSpreadOut 1.35s cubic-bezier(.22,1,.36,1) .25s both}
+@keyframes nbSpreadOut{0%{transform:scaleX(.12) scaleY(.75);opacity:0}100%{transform:scaleX(1) scaleY(1);opacity:1}}

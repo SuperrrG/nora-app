@@ -12,19 +12,19 @@ window.NORA_CANVAS_FX = {
     const topUser = document.createElement("div");
     topUser.style.cssText = "position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;margin-bottom:-104px;transform:translateY(-10px) scale(.9);transition:all .75s cubic-bezier(.22,1,.36,1);";
     topUser.innerHTML = `<div style="position:relative;width:118px;height:106px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;">
-        <svg viewBox="0 0 140 124" class="nb-rainbow" style="position:absolute;inset:-14px -34px;width:calc(100% + 68px);height:calc(100% + 28px);z-index:3;pointer-events:none;overflow:visible;">
+        <svg viewBox="0 0 140 124" class="nb-rainbow" style="position:absolute;inset:-18px -56px;width:calc(100% + 112px);height:calc(100% + 36px);z-index:3;pointer-events:none;overflow:visible;">
           <g class="nb-bdr-wing-l">
-            <path d="M40 62 C6 42 -6 10 18 6 C34 4 46 28 44 54 Z" fill="rgba(0,238,255,.22)" stroke="#40f5ff" stroke-width="2.2" stroke-linejoin="round"/>
-            <path d="M38 66 C10 74 8 106 28 110 C42 112 48 92 44 74 Z" fill="rgba(165,106,255,.22)" stroke="#c084fc" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M16 14 Q30 36 42 56 M12 34 Q28 46 42 60 M24 98 Q34 84 43 72" stroke="#b3ffff" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+            <path d="M40 62 C26 36 8 8 -14 14 C-32 20 -26 46 -18 56 C-24 66 -12 72 6 68 C20 65 32 64 40 62 Z" fill="rgba(0,238,255,.16)" stroke="#40f5ff" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M40 64 C24 72 10 82 -2 94 C-12 104 -18 116 -10 122 C-4 126 4 114 14 104 C26 94 34 80 40 64 Z" fill="rgba(165,106,255,.16)" stroke="#c084fc" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M-12 16 Q14 38 39 62 M-18 36 Q10 48 39 62 M-14 54 Q12 58 39 62 M-8 118 Q16 92 39 65 M2 106 Q20 86 39 65" stroke="#b3ffff" stroke-width="1.2" fill="none" stroke-linecap="round"/>
           </g>
           <g class="nb-bdr-wing-r">
-            <path d="M100 62 C134 42 146 10 122 6 C106 4 94 28 96 54 Z" fill="rgba(0,238,255,.22)" stroke="#40f5ff" stroke-width="2.2" stroke-linejoin="round"/>
-            <path d="M102 66 C130 74 132 106 112 110 C98 112 92 92 96 74 Z" fill="rgba(165,106,255,.22)" stroke="#c084fc" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M124 14 Q110 36 98 56 M128 34 Q112 46 98 60 M116 98 Q106 84 97 72" stroke="#b3ffff" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+            <path d="M100 62 C114 36 132 8 154 14 C172 20 166 46 158 56 C164 66 152 72 134 68 C120 65 108 64 100 62 Z" fill="rgba(0,238,255,.16)" stroke="#40f5ff" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M100 64 C116 72 130 82 142 94 C152 104 158 116 150 122 C144 126 136 114 126 104 C114 94 106 80 100 64 Z" fill="rgba(165,106,255,.16)" stroke="#c084fc" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M152 16 Q126 38 101 62 M158 36 Q130 48 101 62 M154 54 Q128 58 101 62 M148 118 Q124 92 101 65 M138 106 Q120 86 101 65" stroke="#b3ffff" stroke-width="1.2" fill="none" stroke-linecap="round"/>
           </g>
-          <path d="M62 24 Q52 6 42 2 M78 24 Q88 6 98 2" stroke="#fde047" stroke-width="2" fill="none" stroke-linecap="round"/>
-          <circle cx="42" cy="2" r="3" fill="#fff5b8"/><circle cx="98" cy="2" r="3" fill="#fff5b8"/>
+          <path d="M64 25 Q56 12 48 7 M76 25 Q84 12 92 7" stroke="#fde047" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <circle cx="48" cy="7" r="2.5" fill="#fff5b8"/><circle cx="92" cy="7" r="2.5" fill="#fff5b8"/>
           <circle cx="70" cy="64" r="39" fill="none" stroke="#40f5ff" stroke-width="2.2" stroke-dasharray="10 5"/>
         </svg>
         <div class="${bObj?.cls||""}" style="width:70px;height:70px;border-radius:50%;background:${grad};${bObj?.css||"border:2.5px solid #00ffff;"}display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff;position:relative;z-index:2;box-shadow:0 0 22px rgba(0,238,255,.55);">${nama[0]}</div>
