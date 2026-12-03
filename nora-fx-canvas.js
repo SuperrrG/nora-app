@@ -167,5 +167,36 @@ window.NORA_CANVAS_FX = {
     loop();
     setTimeout(() => { wrap.style.opacity = "0"; }, 7100);
     setTimeout(() => { cancelAnimationFrame(rafId); wrap.remove(); }, 7850);
+  },
+  putarHarimauSupercar: function (userObj) {
+    document.querySelectorAll(".nora-canvas-stage").forEach(e => e.remove());
+    const wrap = document.createElement("div"); wrap.className = "nora-canvas-stage";
+    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:86vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:58px;background:radial-gradient(ellipse at 50% 45%,rgba(28,8,8,.88) 0%,rgba(10,4,6,.72) 62%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent 100%);mask-image:linear-gradient(to bottom,#000 72%,transparent 100%);opacity:1;transition:opacity .7s ease;";
+
+    const bObj = (window.NORA_CATALOG?.BORDERS || []).find(b => b.id === (userObj && userObj.eqBorder));
+    const nama = (userObj && userObj.nama) || "Nora", grad = (userObj && userObj.grad) || "linear-gradient(135deg,#8b5cf6,#ec4899)";
+
+    const topUser = document.createElement("div");
+    topUser.style.cssText = "position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;margin-bottom:4px;";
+    topUser.innerHTML = `<div style="position:relative;width:86px;height:86px;display:flex;align-items:center;justify-content:center;margin-bottom:5px;">
+        <div style="position:absolute;inset:-4px;border-radius:50%;background:radial-gradient(circle,rgba(255,140,0,.45),transparent 70%);border:2px solid #f59e0b;box-shadow:0 0 24px #ff6b00,inset 0 0 14px #fde047;animation:ringSpin 6s linear infinite;"></div>
+        <div class="${bObj?.cls||""}" style="width:70px;height:70px;border-radius:50%;background:${grad};${bObj?.css||"border:2.5px solid #fde047;"}display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff;position:relative;z-index:2;box-shadow:0 0 22px rgba(255,120,0,.75);">${nama[0]}</div>
+      </div>
+      <div style="background:linear-gradient(135deg,rgba(32,10,8,.9),rgba(18,6,6,.92));backdrop-filter:blur(8px);border:1.5px solid #f59e0b;border-radius:12px;padding:4px 20px;box-shadow:0 0 22px rgba(255,107,0,.65);">
+        <span style="background:linear-gradient(90deg,#fff7ed,#fde047,#fb923c,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:20px;letter-spacing:.6px;">${nama}</span>
+      </div>`;
+    wrap.appendChild(topUser);
+
+    const vid = document.createElement("video");
+    vid.src = "tiger_car.mp4?v=74";
+    vid.muted = true; vid.playsInline = true; vid.autoplay = true;
+    vid.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;z-index:2;pointer-events:none;";
+    wrap.appendChild(vid);
+    document.body.appendChild(wrap);
+    vid.play().catch(() => {});
+
+    const tutup = () => { wrap.style.opacity = "0"; setTimeout(() => wrap.remove(), 650); };
+    vid.onended = tutup;
+    setTimeout(tutup, 10200);
   }
 };
