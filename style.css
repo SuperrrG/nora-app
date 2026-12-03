@@ -108,3 +108,5 @@ body.in-room-mode{overflow:hidden!important;position:fixed;inset:0;width:100%}
 .nb-bdr-wing-l{transform-origin:42px 64px;animation:nbSpreadOut 1.35s cubic-bezier(.22,1,.36,1) .25s both}
 .nb-bdr-wing-r{transform-origin:98px 64px;animation:nbSpreadOut 1.35s cubic-bezier(.22,1,.36,1) .25s both}
 @keyframes nbSpreadOut{0%{transform:scaleX(.12) scaleY(.75);opacity:0}100%{transform:scaleX(1) scaleY(1);opacity:1}}
+@keyframes lotusCrownSpin{0%{transform:rotate(0deg) scale(.92)}50%{transform:rotate(180deg) scale(1.06)}100%{transform:rotate(360deg) scale(.92)}}
+.lotus-crown-anim{transform-origin:70px 64px;animation:lotusCrownSpin 10s linear infinite}
