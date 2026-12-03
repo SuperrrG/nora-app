@@ -102,43 +102,36 @@ window.NORA_CANVAS_FX = {
     topUser.innerHTML = `<div style="position:relative;width:124px;height:124px;display:flex;align-items:center;justify-content:center;margin-bottom:2px;"><svg viewBox="0 0 140 128" style="position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);z-index:3;pointer-events:none;overflow:visible;filter:drop-shadow(0 0 12px #ff9ec7);"><g class="lotus-crown-anim">${pSvg}</g><circle cx="70" cy="64" r="39" fill="none" stroke="#ffd28a" stroke-width="2.4"/></svg><div class="${bObj?.cls||""}" style="width:70px;height:70px;border-radius:50%;background:${grad};${bObj?.css||"border:2.5px solid #ffd28a;"}display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff;position:relative;z-index:2;box-shadow:0 0 24px rgba(255,175,200,.7);">${nama[0]}</div></div><div style="background:rgba(24,10,22,.88);backdrop-filter:blur(8px);border:2px solid #ffd28a;border-radius:14px;padding:4px 20px;box-shadow:0 0 24px rgba(255,158,199,.65);"><span style="background:linear-gradient(90deg,#fff5e1,#ffd28a,#ff9ec7,#fde047);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:21px;letter-spacing:.6px;">${nama}</span></div>`;
     wrap.appendChild(topUser);
 
-    const stage = document.createElement("div"); stage.style.cssText = "position:relative;width:100%;flex:1;min-height:0;margin-top:-18px;";
-    const c2d = document.createElement("canvas"); c2d.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:1;"; stage.appendChild(c2d);
-    wrap.appendChild(stage); document.body.appendChild(wrap);
+    const c2d = document.createElement("canvas"); c2d.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"; wrap.appendChild(c2d); document.body.appendChild(wrap);
+    const x = c2d.getContext("2d"), W = c2d.width = 440, H = c2d.height = 680, cx = W/2, cy = H*0.56, s = Math.min(W, H)/540;
+    const pts = Array.from({length: 95}, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random()*2.2, sp: 0.001 + Math.random()*0.002 }));
 
-    const x = c2d.getContext("2d"), W = c2d.width = 440, H = c2d.height = 520, cx = W/2, cy = H*0.64, s = Math.min(W, H)/540;
-    const pts = Array.from({length: 85}, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random()*2.1, sp: 0.001 + Math.random()*0.002 }));
-
-    let renderer = null, scene = null, cam = null, grp = null, pet = [];
-    if (window.THREE) {
-      scene = new THREE.Scene();
-      cam = new THREE.PerspectiveCamera(48, W / H, 0.1, 100);
-      cam.position.set(0, 2.3, 8.8); cam.lookAt(0, 1.35, 0);
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setSize(W, H);
-      renderer.domElement.style.cssText = "position:absolute;inset:0;width:100%;height:100%;z-index:2;filter:drop-shadow(0 0 18px rgba(255,150,195,.65));";
-      stage.appendChild(renderer.domElement);
-      scene.add(new THREE.AmbientLight(0xffbfd4, 1.1));
-      const pl = new THREE.PointLight(0xff88bb, 2.8, 22); pl.position.set(0, 2.5, 3); scene.add(pl);
-      const gl = new THREE.PointLight(0xffd28a, 1.8, 18); gl.position.set(0, -1, 2); scene.add(gl);
-      const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.bezierCurveTo(0.88, 0.95, 1.15, 2.35, 0, 3.6); sh.bezierCurveTo(-1.15, 2.35, -0.88, 0.95, 0, 0);
-      const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.04, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02 });
-      const mat = new THREE.MeshPhongMaterial({ color: 0xffbfd6, emissive: 0xb8326a, specular: 0xffe4b5, shininess: 95, transparent: true, opacity: 0.82, side: 2 });
-      grp = new THREE.Group(); scene.add(grp);
-      [[8, 1.05, 0.25, 1.18], [6, 0.85, 0.15, 0.78], [5, 0.68, 0.08, 0.42]].forEach(([cnt, scF, a0, a1], l) => {
-        for (let i = 0; i < cnt; i++) {
-          const pv = new THREE.Group(); pv.rotation.y = (i / cnt) * Math.PI * 2 + l * 0.32;
-          const m = new THREE.Mesh(geo, mat); m.scale.setScalar(scF); m.rotation.x = -a0;
-          pv.add(m); grp.add(pv); pet.push({ m, a0, a1 });
-        }
-      });
-    }
+    const draw3DPetal = (ang, len, wid, tintA, tintB, edgeCol) => {
+      x.save(); x.translate(cx, cy); x.rotate(ang);
+      x.beginPath(); x.moveTo(0, 4*s);
+      x.bezierCurveTo(-wid, -len*0.28, -wid*0.92, -len*0.76, 0, -len);
+      x.bezierCurveTo(wid*0.92, -len*0.76, wid, -len*0.28, 0, 4*s);
+      x.closePath();
+      const g = x.createLinearGradient(-wid*0.5, 0, wid*0.5, -len);
+      g.addColorStop(0, "rgba(255,220,185,0.78)"); g.addColorStop(0.35, tintA); g.addColorStop(0.8, tintB); g.addColorStop(1, "rgba(255,238,246,0.72)");
+      x.fillStyle = g; x.fill();
+      x.save(); x.clip();
+      for (let v = -2; v <= 2; v++) {
+        x.beginPath(); x.moveTo(v*wid*0.08, 0);
+        x.quadraticCurveTo(v*wid*0.28, -len*0.5, v*wid*0.06, -len*0.92);
+        x.strokeStyle = "rgba(255,245,250,0.28)"; x.lineWidth = 0.9*s; x.stroke();
+      }
+      x.restore();
+      x.strokeStyle = edgeCol; x.lineWidth = 1.45*s; x.shadowColor = "#ff85b3"; x.shadowBlur = 10; x.stroke();
+      x.restore();
+    };
 
     let b = 0, t = 0, rafId = null;
     const loop = () => {
-      t += 0.018; b = Math.min(1, b + 0.011);
+      t += 0.018; b = Math.min(1, b + 0.012);
+      const e = 1 - Math.pow(1 - b, 2.5), br = Math.sin(t*2)*0.025*e;
       x.clearRect(0, 0, W, H);
-      x.save(); x.strokeStyle = "rgba(255,195,110,.5)"; x.shadowColor = "#ffaa33"; x.shadowBlur = 14; x.lineWidth = 2*s;
+      x.save(); x.strokeStyle = "rgba(255,195,110,.48)"; x.shadowColor = "#ffaa33"; x.shadowBlur = 14; x.lineWidth = 2*s;
       for (const d of [-1, 1]) for (let v = 0; v < 3; v++) {
         x.beginPath();
         for (let i = 0; i <= 24; i++) {
@@ -149,21 +142,30 @@ window.NORA_CANVAS_FX = {
         x.stroke();
       }
       x.restore();
-      const gl2 = x.createRadialGradient(cx, cy - 20*s, 5, cx, cy - 20*s, 150*s);
-      gl2.addColorStop(0, "rgba(255,235,205,.48)"); gl2.addColorStop(0.5, "rgba(255,140,185,.18)"); gl2.addColorStop(1, "rgba(0,0,0,0)");
-      x.fillStyle = gl2; x.beginPath(); x.arc(cx, cy - 20*s, 150*s, 0, 7); x.fill();
-      x.fillStyle = "rgba(255,215,150,.72)";
-      pts.forEach(p => { p.y -= p.sp; if (p.y < 0) p.y = 1; x.beginPath(); x.arc(p.x*W, p.y*H, p.r*s, 0, 7); x.fill(); });
-      if (renderer && grp) {
-        const e = 1 - Math.pow(1 - b, 3);
-        grp.rotation.y = Math.sin(t * 0.5) * 0.42;
-        pet.forEach(o => { o.m.rotation.x = -(o.a0 + (o.a1 - o.a0)*e + Math.sin(t*2)*0.025*e); });
-        renderer.render(scene, cam);
+      const sg = x.createLinearGradient(cx, cy, cx, cy + 145*s);
+      sg.addColorStop(0, "#ffd28a"); sg.addColorStop(0.5, "#8c6239"); sg.addColorStop(1, "rgba(20,12,8,0)");
+      x.fillStyle = sg; x.fillRect(cx - 3.5*s, cy, 7*s, 145*s);
+
+      for (let i = 0; i < 8; i++) {
+        const dir = i%2===0?1:-1, tr = Math.floor(i/2)+1;
+        draw3DPetal((0.09 + e*0.33 + br)*tr*dir, (128 + e*44 - tr*5)*s, (36 + e*10)*s, "rgba(219,95,155,0.42)", "rgba(244,145,190,0.28)", "rgba(255,225,238,0.88)");
       }
+      for (let i = 0; i < 6; i++) {
+        const dir = i%2===0?1:-1, tr = Math.floor(i/2)+0.6;
+        draw3DPetal((0.06 + e*0.24 + br*0.7)*tr*dir, (136 + e*34 - tr*4)*s, (34 + e*8)*s, "rgba(244,125,175,0.48)", "rgba(255,175,205,0.34)", "rgba(255,235,244,0.92)");
+      }
+      [-1, 0, 1].forEach(off => {
+        draw3DPetal(off*(0.03 + e*0.14), (140 + e*20)*s, 30*s, "rgba(255,165,195,0.55)", "rgba(255,210,225,0.42)", "#ffd28a");
+      });
+      const gl2 = x.createRadialGradient(cx, cy - 22*s, 2, cx, cy - 22*s, 68*s);
+      gl2.addColorStop(0, "rgba(255,250,230,.85)"); gl2.addColorStop(0.45, "rgba(255,175,155,.32)"); gl2.addColorStop(1, "rgba(0,0,0,0)");
+      x.fillStyle = gl2; x.beginPath(); x.arc(cx, cy - 22*s, 68*s, 0, 7); x.fill();
+      x.fillStyle = "rgba(255,215,150,.75)";
+      pts.forEach(p => { p.y -= p.sp; if (p.y < 0) p.y = 1; x.beginPath(); x.arc(p.x*W, p.y*H, p.r*s, 0, 7); x.fill(); });
       rafId = requestAnimationFrame(loop);
     };
     loop();
     setTimeout(() => { wrap.style.opacity = "0"; }, 7100);
-    setTimeout(() => { cancelAnimationFrame(rafId); if (renderer) renderer.dispose(); wrap.remove(); }, 7850);
+    setTimeout(() => { cancelAnimationFrame(rafId); wrap.remove(); }, 7850);
   }
 };
