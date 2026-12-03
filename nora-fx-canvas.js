@@ -104,7 +104,7 @@ window.NORA_CANVAS_FX = {
   putarTerataiEmas: function (userObj) {
     document.querySelectorAll(".nora-canvas-stage").forEach(e => e.remove());
     const wrap = document.createElement("div"); wrap.className = "nora-canvas-stage";
-    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:86vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:68px;background:radial-gradient(ellipse at 50% 42%,rgba(36,14,28,.93) 0%,rgba(12,6,16,.8) 56%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,#000 66%,transparent 100%);opacity:1;transition:opacity .7s ease;";
+    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:100vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:155px;background:radial-gradient(ellipse at 50% 42%,rgba(36,14,28,.93) 0%,rgba(12,6,16,.8) 56%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,#000 66%,transparent 100%);opacity:1;transition:opacity .7s ease;";
     const bObj = (window.NORA_CATALOG?.BORDERS || []).find(b => b.id === (userObj && userObj.eqBorder));
     const nama = (userObj && userObj.nama) || "Wizarddd", grad = (userObj && userObj.grad) || "linear-gradient(135deg,#8b5cf6,#ec4899)";
     let pSvg = "";
@@ -115,7 +115,7 @@ window.NORA_CANVAS_FX = {
     wrap.appendChild(window._noraBuatKotakMasuk(nama, "🪷", "linear-gradient(90deg,rgba(190,24,93,.9),rgba(180,83,9,.82) 68%,rgba(28,12,24,.35))", "#fde047", "rgba(255,158,199,.75)", 7.8));
 
     const c2d = document.createElement("canvas"); c2d.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;"; wrap.appendChild(c2d); document.body.appendChild(wrap);
-    const x = c2d.getContext("2d"), W = c2d.width = 440, H = c2d.height = 680, cx = W/2, cy = H*0.56, s = Math.min(W, H)/540;
+    const x = c2d.getContext("2d"), W = c2d.width = 440, H = c2d.height = 680, cx = W/2, cy = H*0.69, s = Math.min(W, H)/540;
     const pts = Array.from({length: 95}, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random()*2.2, sp: 0.001 + Math.random()*0.002 }));
 
     const draw3DPetal = (ang, len, wid, tintA, tintB, edgeCol) => {
@@ -186,7 +186,7 @@ window.NORA_CANVAS_FX = {
     }
     document.querySelectorAll(".nora-canvas-stage").forEach(e => e.remove());
     const wrap = document.createElement("div"); wrap.className = "nora-canvas-stage";
-    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:86vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:52px;background:radial-gradient(ellipse at 50% 48%,rgba(12,5,14,.86) 0%,rgba(12,5,14,.68) 62%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 78%,transparent 100%);opacity:1;transition:opacity .65s ease;";
+    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:100vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:155px;background:radial-gradient(ellipse at 50% 48%,rgba(12,5,14,.86) 0%,rgba(12,5,14,.68) 62%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 78%,transparent 100%);opacity:1;transition:opacity .65s ease;";
 
     const bObj = (window.NORA_CATALOG?.BORDERS || []).find(b => b.id === (userObj && userObj.eqBorder));
     const nama = (userObj && userObj.nama) || "Nora", grad = (userObj && userObj.grad) || "linear-gradient(135deg,#8b5cf6,#ec4899)";
@@ -214,7 +214,7 @@ window.NORA_CANVAS_FX = {
     const vid = document.createElement("video");
     vid.src = window._tigerBlobUrl || "tiger_car.mp4"; vid.playsInline = true; vid.setAttribute("playsinline", "");
     vid.muted = false; vid.volume = 1.0;
-    vid.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;pointer-events:none;";
+    vid.style.cssText = "position:absolute;top:14%;left:0;width:100%;height:86%;object-fit:cover;object-position:center bottom;z-index:2;pointer-events:none;";
     wrap.appendChild(vid); document.body.appendChild(wrap);
     vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
     const tutup = () => { wrap.style.opacity = "0"; setTimeout(() => { try { vid.pause(); } catch(e){} wrap.remove(); }, 650); };
