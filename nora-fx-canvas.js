@@ -169,68 +169,72 @@ window.NORA_CANVAS_FX = {
     setTimeout(() => { cancelAnimationFrame(rafId); wrap.remove(); }, 7850);
   },
   putarHarimauSupercar: async function (userObj, btnEl) {
-    const vidUrl = "tiger_car.mp4?v=79";
+    const vidUrl = "tiger_car.mp4?v=80";
     if (!window._tigerBlobUrl) {
-      if (window._tigerDownloading) return;
-      window._tigerDownloading = true;
-      const origHtml = btnEl ? btnEl.innerHTML : "";
-      const setRing = (pct) => {
-        if (!btnEl) return;
-        const deg = Math.round((pct / 100) * 360);
-        btnEl.innerHTML = `<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:conic-gradient(#fde047 ${deg}deg, rgba(255,255,255,.15) 0deg);font-size:8px;font-weight:900;color:#fff;box-shadow:0 0 8px rgba(253,224,71,.6);"><span style="width:16px;height:16px;border-radius:50%;background:#181526;display:flex;align-items:center;justify-content:center;">${pct}</span></span>`;
-      };
-      setRing(1);
+      if (btnEl) { btnEl.style.opacity = "0.6"; }
       try {
-        let blob = null;
-        if ("caches" in window) {
-          const cache = await caches.open("nora-fx-cache-v2");
-          const hit = await cache.match(vidUrl);
-          if (hit) blob = await hit.blob();
-        }
-        if (!blob) {
-          const res = await fetch(vidUrl);
-          const clone = res.clone();
-          const total = Number(res.headers.get("content-length")) || 1650000;
-          const reader = res.body.getReader();
-          let loaded = 0; const chunks = [];
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            chunks.push(value); loaded += value.length;
-            setRing(Math.min(99, Math.round((loaded / total) * 100)));
-          }
-          blob = new Blob(chunks, { type: "video/mp4" });
-          if ("caches" in window) { const c = await caches.open("nora-fx-cache-v2"); await c.put(vidUrl, clone); }
-        }
-        window._tigerBlobUrl = URL.createObjectURL(blob);
-      } catch (e) { window._tigerBlobUrl = vidUrl; }
-      window._tigerDownloading = false;
-      if (btnEl) btnEl.innerHTML = origHtml;
+        if (!window._tigerPreloadPromise) window._tigerPreloadPromise = window._preloadTigerFx();
+        await window._tigerPreloadPromise;
+      } catch (e) {}
+      if (btnEl) { btnEl.style.opacity = "1"; }
     }
 
     document.querySelectorAll(".nora-canvas-stage").forEach(e => e.remove());
     const wrap = document.createElement("div"); wrap.className = "nora-canvas-stage";
-    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:84vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:56px;background:#070305;opacity:1;transition:opacity .55s ease;";
+    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:86vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:52px;background:transparent;mix-blend-mode:screen;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 8%,#000 76%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 8%,#000 76%,transparent 100%);opacity:1;transition:opacity .65s ease;";
+
     const bObj = (window.NORA_CATALOG?.BORDERS || []).find(b => b.id === (userObj && userObj.eqBorder));
     const nama = (userObj && userObj.nama) || "Nora", grad = (userObj && userObj.grad) || "linear-gradient(135deg,#8b5cf6,#ec4899)";
+
     const topUser = document.createElement("div");
-    topUser.style.cssText = "position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;margin-bottom:4px;";
-    topUser.innerHTML = `<div style="position:relative;width:82px;height:82px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;">
-        <div style="position:absolute;inset:-3px;border-radius:50%;border:2px solid #f59e0b;box-shadow:0 0 18px #ff6b00;"></div>
-        <div class="${bObj?.cls||""}" style="width:68px;height:68px;border-radius:50%;background:${grad};${bObj?.css||"border:2px solid #fde047;"}display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:900;color:#fff;position:relative;z-index:2;">${nama[0]}</div>
+    topUser.style.cssText = "position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;margin-bottom:2px;mix-blend-mode:normal;";
+    topUser.innerHTML = `<div style="position:relative;width:116px;height:110px;display:flex;align-items:center;justify-content:center;margin-bottom:2px;">
+        <svg viewBox="0 0 140 126" style="position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);z-index:3;pointer-events:none;overflow:visible;filter:drop-shadow(0 0 12px #ff6b00);">
+          <defs><linearGradient id="tgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff7ed"/><stop offset="45%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs>
+          <path d="M44 26 L52 10 L62 22 L70 6 L78 22 L88 10 L96 26 Z" fill="url(#tgGold)" stroke="#fde047" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M36 66 C12 56 8 30 26 24 C38 20 44 38 42 54 Z" fill="rgba(245,158,11,.28)" stroke="url(#tgGold)" stroke-width="2"/>
+          <path d="M36 72 C14 80 16 102 32 102 C42 102 46 88 43 76 Z" fill="rgba(239,68,68,.26)" stroke="#fb923c" stroke-width="1.8"/>
+          <path d="M104 66 C128 56 132 30 114 24 C102 20 96 38 98 54 Z" fill="rgba(245,158,11,.28)" stroke="url(#tgGold)" stroke-width="2"/>
+          <path d="M104 72 C126 80 124 102 108 102 C98 102 94 88 97 76 Z" fill="rgba(239,68,68,.26)" stroke="#fb923c" stroke-width="1.8"/>
+          <circle cx="70" cy="64" r="40" fill="none" stroke="url(#tgGold)" stroke-width="3"/>
+          <circle cx="70" cy="64" r="44" fill="none" stroke="#fde047" stroke-width="1" stroke-dasharray="8 6"/>
+        </svg>
+        <div class="${bObj?.cls||""}" style="width:70px;height:70px;border-radius:50%;background:${grad};${bObj?.css||"border:2.5px solid #fde047;"}display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff;position:relative;z-index:2;box-shadow:0 0 26px rgba(255,107,0,.85);">${nama[0]}</div>
       </div>
-      <div style="background:rgba(24,8,6,.9);border:1.5px solid #f59e0b;border-radius:12px;padding:3px 18px;box-shadow:0 0 16px rgba(255,107,0,.6);">
-        <span style="color:#fde047;font-weight:900;font-size:19px;letter-spacing:.5px;">${nama}</span>
+      <div style="background:linear-gradient(135deg,#1f0907,#3b110b);border:1.8px solid #f59e0b;border-radius:12px;padding:4px 22px;box-shadow:0 0 22px rgba(255,107,0,.75),inset 0 0 8px rgba(253,224,71,.35);">
+        <span style="background:linear-gradient(90deg,#fff7ed,#fde047,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:20px;letter-spacing:.7px;">${nama}</span>
       </div>`;
     wrap.appendChild(topUser);
 
     const vid = document.createElement("video");
-    vid.src = window._tigerBlobUrl; vid.playsInline = true; vid.setAttribute("playsinline", "");
+    vid.src = window._tigerBlobUrl || vidUrl; vid.playsInline = true; vid.setAttribute("playsinline", "");
     vid.muted = false; vid.volume = 1.0;
     vid.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;pointer-events:none;";
     wrap.appendChild(vid); document.body.appendChild(wrap);
     vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
-    const tutup = () => { wrap.style.opacity = "0"; setTimeout(() => { try { vid.pause(); } catch(e){} wrap.remove(); }, 550); };
+    const tutup = () => { wrap.style.opacity = "0"; setTimeout(() => { try { vid.pause(); } catch(e){} wrap.remove(); }, 650); };
     vid.onended = tutup; setTimeout(tutup, 10300);
   }
 };
+window._preloadTigerFx = async function () {
+  const vidUrl = "tiger_car.mp4?v=80";
+  if (window._tigerBlobUrl) return window._tigerBlobUrl;
+  try {
+    let blob = null;
+    if ("caches" in window) {
+      const cache = await caches.open("nora-fx-cache-v3");
+      const hit = await cache.match(vidUrl);
+      if (hit) blob = await hit.blob();
+      else {
+        const res = await fetch(vidUrl);
+        if (res.ok) { await cache.put(vidUrl, res.clone()); blob = await res.blob(); }
+      }
+    } else {
+      const res = await fetch(vidUrl);
+      if (res.ok) blob = await res.blob();
+    }
+    if (blob) window._tigerBlobUrl = URL.createObjectURL(blob);
+  } catch (e) {}
+  return window._tigerBlobUrl || vidUrl;
+};
+setTimeout(() => { window._preloadTigerFx(); }, 1500);
