@@ -4,7 +4,8 @@ window.NORA_RTC = (function () {
   const tr = ["openrelay", "metered", "ca"].join(".");
   const tr2 = ["relay", "metered", "ca"].join(".");
   const ICE = {
-    iceCandidatePoolSize: 4,
+    iceCandidatePoolSize: 6,
+    iceTransportPolicy: "all",
     iceServers: [
       { urls: "stun:" + g1 + ":19302" },
       { urls: "stun:" + g2 + ":19302" },
@@ -87,8 +88,8 @@ window.NORA_RTC = (function () {
         };
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
-        await fetch(`${fbBase}/rooms/${curRoom}/rtc/${box}.json`, {
-          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer })
+        await fetch(`${fbBase}/rooms/${curRoom}/rtc/${box}/offer.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(offer)
         });
       }
       try {
