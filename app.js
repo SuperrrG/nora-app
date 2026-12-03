@@ -335,40 +335,42 @@
           }
         }
         const chats = Array.isArray(rm.chats) ? rm.chats : Object.values(rm.chats || {});
-        const chatHTML = chats.map(c => c.sender === "sys" ? `<div style="font-size:11px;color:#d8b4fe;background:rgba(139,92,246,.14);border-left:2.5px solid #f472b6;padding:5px 9px;border-radius:8px;line-height:1.35;">${c.text}</div>` : `<div style="font-size:12.5px;line-height:1.4;"><b style="color:#f472b6;">${c.nama}:</b> <span style="color:#f4f1fa;">${c.text}</span></div>`).join("");
+        const chatHTML = chats.map(c => c.sender === "sys"
+          ? `<div style="font-size:13.5px;font-weight:800;color:#e2e8f0;background:rgba(255,255,255,.06);padding:6px 12px;border-radius:10px;align-self:flex-start;line-height:1.45;">${c.text}</div>`
+          : `<div style="font-size:14px;line-height:1.5;"><span style="font-weight:900;color:#f472b6;">${c.nama}</span> <span style="color:#f8fafc;background:rgba(255,255,255,.07);padding:4px 11px;border-radius:14px;display:inline-block;margin-top:2px;">${c.text}</span></div>`
+        ).join("");
         const inpVal = document.getElementById("rm-chat-inp")?.value || "", wasFocus = document.activeElement?.id === "rm-chat-inp";
-        const g = GENRE_CFG[rm.genre] || GENRE_CFG.santai;
         const onlineJml = Math.max(1, new Set([...Object.keys(rm.members || {}), ...Object.values(rm.seats || {}).map(s => s && s.id).filter(Boolean)]).size);
-        const isHostOrOwn = (rm.hostId === u.id || u.id === "u_1796200208597");
-        const banBtn = isHostOrOwn ? `<button onclick="NORA_APP.bukaDaftarBan('${rmId}')" style="background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.35);border-radius:99px;padding:6px 9px;font-size:10.5px;font-weight:900;">🚫 ${Object.keys(rm.kicked || {}).length}</button>` : ``;
-        const statusBar = mySeatKey
-          ? `<div class="mic-status-bar" style="background:${isMuted ? "rgba(239,68,68,.16)" : "rgba(16,185,129,.16)"};color:${isMuted ? "#fca5a5" : "#6ee7b7"};border:1px solid ${isMuted ? "rgba(239,68,68,.35)" : "rgba(52,211,153,.38)"};margin:8px 0 0;padding:5px 10px;font-size:10.5px;">${isMuted ? "🔇 Mic Anda Dimatikan" : "🎙️ Mic Aktif & Terhubung • Kursi #" + mySeatKey.replace("s","")}</div>`
-          : `<div onclick="window.NORA_RTC && window.NORA_RTC.unlockAudio()" class="mic-status-bar" style="background:rgba(139,92,246,.15);color:#d8b4fe;border:1px solid rgba(167,139,250,.3);margin:8px 0 0;padding:5px 10px;font-size:10.5px;cursor:pointer;">🔊 Mode Pendengar • Ketuk sini jika suara belum terdengar</div>`;
-        const rulesCard = `<div style="background:rgba(32,29,48,.82);border:1px solid rgba(167,139,250,.22);border-radius:14px;padding:9px 11px;margin-bottom:8px;font-size:11px;line-height:1.45;color:#e9d5ff;flex-shrink:0;"><div style="font-weight:900;color:#fde68a;margin-bottom:2px;">📜 Deskripsi &amp; Aturan Room</div><div>${rm.desc || "Jaga kesopanan & saling menghargai dalam obrolan bersama."}</div></div>`;
+        const welcomeBanner = `<div style="background:rgba(255,255,255,.05);border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.55;color:#cbd5e1;">Selamat datang di ruang obrolan <b style="color:#f472b6;">Nora</b>. Kami mempromosikan obrolan yang ramah, setara, dan tulus. Jaga saling menghargai selama berbincang bersama.</div>
+          <div style="background:rgba(255,255,255,.05);border-radius:14px;padding:10px 13px;font-size:13.5px;line-height:1.5;color:#e2e8f0;"><div style="font-weight:900;color:#fde68a;margin-bottom:2px;">📜 Aturan Grup:</div><div>${rm.desc || "Selamat datang semuanya! Mari mengobrol bersama dan semoga Anda dapat bersenang-senang di sini."}</div></div>`;
         mainEl.innerHTML = `<div class="nora-fs-room">
           <div class="fs-room-hdr">
-            <div style="min-width:0;flex:1;">
-              <div style="font-weight:900;font-size:14.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${rm.judul || "Ruang Obrolan"}</div>
-              <div style="display:flex;align-items:center;gap:5px;margin-top:3px;">
-                <span class="genre-pill" style="background:${g.grad};color:#fff;padding:2px 8px;font-size:9.5px;">${g.label}</span>
-                <span class="live-badge" style="padding:2px 8px;font-size:9.5px;"><span class="live-dot"></span>👥 ${onlineJml}</span>
-                ${rm.hostOnline === false ? `<span style="font-size:9.5px;font-weight:800;color:#fca5a5;background:rgba(239,68,68,.2);padding:2px 7px;border-radius:99px;">🔒 Host Keluar</span>` : ``}
+            <div style="display:flex;align-items:center;gap:8px;min-width:0;flex:1;">
+              <button onclick="NORA_APP.minimizeRoom()" title="Perkecil" style="background:none;border:none;padding:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;">${window.NORA_ICONS.back}</button>
+              <div style="min-width:0;flex:1;">
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="font-weight:900;font-size:16px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${rm.judul || "Ruang Obrolan"}</span>
+                  <span style="background:linear-gradient(135deg,#fb923c,#ec4899);color:#fff;width:19px;height:19px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex-shrink:0;">+</span>
+                </div>
+                <div style="font-size:11px;color:#94a3b8;margin-top:1px;">ID: ${rm.id}</div>
               </div>
             </div>
-            <div style="display:flex;gap:6px;align-items:center;flex-shrink:0;">
-              ${banBtn}
-              <button onclick="NORA_APP.minimizeRoom()" style="width:34px;height:34px;padding:0;border-radius:50%;background:rgba(167,139,250,.16);border:1px solid rgba(167,139,250,.32);display:inline-flex;align-items:center;justify-content:center;">${window.NORA_ICONS.mini}</button>
-              <button onclick="NORA_APP.keluarRoom()" style="width:34px;height:34px;padding:0;border-radius:50%;background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.4);display:inline-flex;align-items:center;justify-content:center;">${window.NORA_ICONS.exit}</button>
+            <div style="display:flex;gap:7px;align-items:center;flex-shrink:0;">
+              <span style="background:rgba(255,255,255,.1);color:#f8fafc;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:800;">${onlineJml}</span>
+              <button onclick="NORA_APP.bukaMenuRoom('${rmId}','${mySeatKey||""}')" style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.1);border:none;color:#f8fafc;font-weight:900;font-size:14px;cursor:pointer;">•••</button>
             </div>
           </div>
-          <div class="fs-stage"><div class="seat-grid">${kursiHTML}</div>${statusBar}</div>
-          <div class="fs-chat-wrap" style="padding-top:12px;">${rulesCard}<div id="rm-chat-scroll" class="fs-chat-box">${chatHTML}</div></div>
+          <div class="fs-stage"><div class="seat-grid">${kursiHTML}</div></div>
+          <div class="fs-chat-wrap"><div id="rm-chat-scroll" class="fs-chat-box">${welcomeBanner}${chatHTML}</div></div>
           <div class="fs-dock">
-            ${mySeatKey ? `<button onclick="NORA_APP.toggleMuteRoom('${rmId}','${mySeatKey}')" style="width:38px;height:38px;padding:0;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#ec4899);border:1px solid rgba(253,230,138,.45);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${isMuted ? window.NORA_ICONS.micOff : window.NORA_ICONS.micOn}</button>` : ``}
-            <input id="rm-chat-inp" value="${inpVal}" placeholder="Tulis pesan..." style="flex:1;min-width:0;height:38px;background:#1e1a2e;border:1px solid rgba(167,139,250,.28);border-radius:99px;padding:0 14px;color:#fff;font-size:12px;">
-            <button onclick="NORA_APP.kirimChatRoom('${rmId}')" class="btn-soft" style="height:38px;padding:0 15px;border-radius:99px;font-size:12px;font-weight:900;flex-shrink:0;">Kirim</button>
-            ${mySeatKey ? `<button onclick="NORA_APP.turunKursi('${rmId}','${mySeatKey}')" style="width:38px;height:38px;padding:0;border-radius:50%;background:rgba(39,35,58,.95);border:1px solid rgba(167,139,250,.35);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${window.NORA_ICONS.down}</button>` : ``}
-            <button onclick="NORA_APP.bukaGiftRoom('${rmId}')" style="width:38px;height:38px;padding:0;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#ec4899);border:1px solid rgba(253,230,138,.55);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${window.NORA_ICONS.gift}</button>
+            <button onclick="window.NORA_RTC && window.NORA_RTC.unlockAudio()" style="background:none;border:none;padding:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">${window.NORA_ICONS.spk}</button>
+            <button onclick="${mySeatKey ? `NORA_APP.toggleMuteRoom('${rmId}','${mySeatKey}')` : `NORA_APP.klikKursi('${rmId}',1)`}" style="background:none;border:none;padding:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">${mySeatKey && !isMuted ? window.NORA_ICONS.micOn : window.NORA_ICONS.micOff}</button>
+            <div style="flex:1;min-width:0;height:38px;background:rgba(255,255,255,.08);border-radius:99px;display:flex;align-items:center;padding:0 6px 0 14px;">
+              <input id="rm-chat-inp" value="${inpVal}" placeholder="masukan" style="flex:1;min-width:0;background:transparent;border:none;outline:none;color:#fff;font-size:13.5px;">
+              <button onclick="NORA_APP.kirimChatRoom('${rmId}')" style="background:rgba(244,114,182,.25);border:none;color:#f9a8d4;border-radius:99px;padding:5px 11px;font-size:11.5px;font-weight:900;cursor:pointer;">Kirim</button>
+            </div>
+            <button onclick="NORA_APP.bukaGiftRoom('${rmId}')" style="background:none;border:none;padding:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">${window.NORA_ICONS.gift}</button>
+            <button onclick="NORA_APP.bukaMenuRoom('${rmId}','${mySeatKey||""}')" style="background:none;border:none;padding:4px;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">${window.NORA_ICONS.menu}</button>
           </div>
         </div>`;
         const sc = document.getElementById("rm-chat-scroll"); if (sc) sc.scrollTop = sc.scrollHeight;
@@ -689,6 +691,24 @@
       if (jenis === "border") u.eqBorder = (u.eqBorder === id) ? "" : id;
       if (jenis === "entrance") u.eqEntrance = (u.eqEntrance === id) ? "" : id;
       await simpanUser(u); if (dariTas) window.NORA_APP.bukaTas(); else if (document.getElementById("nora-modal")) window.NORA_APP.bukaToko(); else renderTab("profil");
+    },
+    bukaMenuRoom: (rmId, mySeat) => {
+      const ov = buatModalBase();
+      const rm = window._lastRoomObj || {};
+      const u = getUser() || {};
+      const isHostOrOwn = (rm.hostId === u.id || u.id === "u_1796200208597");
+      ov.innerHTML = `<div class="card" style="width:100%;max-width:340px;border-color:rgba(167,139,250,.4);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <span style="font-weight:900;font-size:15px;color:#fde68a;">⚙️ Pengaturan Ruang Obrolan</span>
+          <button onclick="document.getElementById('nora-modal').remove()" style="background:rgba(255,255,255,.08);border:none;color:#cbd5e1;width:28px;height:28px;border-radius:50%;cursor:pointer;">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${mySeat ? `<button onclick="document.getElementById('nora-modal').remove();NORA_APP.turunKursi('${rmId}','${mySeat}')" style="width:100%;background:rgba(139,92,246,.22);border:1px solid rgba(167,139,250,.4);color:#e9d5ff;border-radius:12px;padding:11px;font-weight:800;font-size:13px;cursor:pointer;">⬇️ Turun dari Kursi</button>` : ``}
+          ${isHostOrOwn ? `<button onclick="document.getElementById('nora-modal').remove();NORA_APP.bukaDaftarBan('${rmId}')" style="width:100%;background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.4);color:#fde68a;border-radius:12px;padding:11px;font-weight:800;font-size:13px;cursor:pointer;">🚫 Daftar Warga Diblokir (${Object.keys(rm.kicked || {}).length})</button>` : ``}
+          <button onclick="document.getElementById('nora-modal').remove();NORA_APP.minimizeRoom()" style="width:100%;background:rgba(56,189,248,.15);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;border-radius:12px;padding:11px;font-weight:800;font-size:13px;cursor:pointer;">— Perkecil Ruang Obrolan</button>
+          <button onclick="document.getElementById('nora-modal').remove();NORA_APP.keluarRoom()" style="width:100%;background:rgba(239,68,68,.22);border:1px solid rgba(239,68,68,.45);color:#fca5a5;border-radius:12px;padding:11px;font-weight:800;font-size:13px;cursor:pointer;">🚪 Keluar dari Room</button>
+        </div>
+      </div>`;
     },
     minimizeRoom: () => { if (!activeRoomId) return; document.body.classList.remove("in-room-mode"); minimizedRoom = activeRoomId; activeRoomId = null; updateMiniOrb(window._lastRoomObj || { members: { 1: 1 } }); renderTab("beranda"); },
     keluarRoom: async () => {

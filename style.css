@@ -110,3 +110,10 @@ body.in-room-mode{overflow:hidden!important;position:fixed;inset:0;width:100%}
 @keyframes nbSpreadOut{0%{transform:scaleX(.12) scaleY(.75);opacity:0}100%{transform:scaleX(1) scaleY(1);opacity:1}}
 @keyframes lotusCrownSpin{0%{transform:rotate(0deg) scale(.92)}50%{transform:rotate(180deg) scale(1.06)}100%{transform:rotate(360deg) scale(.92)}}
 .lotus-crown-anim{transform-origin:70px 64px;animation:lotusCrownSpin 10s linear infinite}
+.nora-fs-room{background:radial-gradient(circle at 50% 15%,#2b1b44 0%,#181326 46%,#110d1c 100%)!important}
+.fs-room-hdr{background:transparent!important;border-bottom:none!important;padding:12px 14px 6px!important}
+.fs-stage{padding:8px 12px 6px!important}
+.fs-stage .seat-grid{grid-template-columns:repeat(3,1fr)!important;gap:12px 8px!important;margin:0!important}
+.fs-chat-wrap{padding:6px 14px 4px!important}
+.fs-chat-box{background:transparent!important;border:none!important;border-radius:0!important;padding:4px 2px!important;gap:10px!important;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 5%,#000 97%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 5%,#000 97%,transparent 100%)}
+.fs-dock{background:transparent!important;border-top:none!important;padding:6px 12px 14px!important;gap:10px!important}
