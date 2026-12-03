@@ -20,8 +20,12 @@
       if (!activeRoomId && !minimizedRoom) renderTab("beranda");
     } catch (e) {}
   }
+  if (IS_OWNER_LINK) {
+    const lk0 = document.getElementById("nora-pin-lock"); if (lk0) lk0.style.display = "none";
+    document.querySelectorAll(".superg-owner-badge").forEach(el => { el.style.display = "inline-flex"; });
+  }
   function tampilkanPinLock() {
-    if (IS_OWNER_LINK) return;
+    if (IS_OWNER_LINK) { const lk = document.getElementById("nora-pin-lock"); if (lk) lk.style.display = "none"; return; }
     const lockEl = document.getElementById("nora-pin-lock");
     if (!lockEl) return;
     pinInput = ""; updatePinDots(false);
