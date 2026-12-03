@@ -188,8 +188,8 @@ window.NORA_CANVAS_FX = {
     wrap.appendChild(topUser);
 
     const vid = document.createElement("video");
-    vid.src = "tiger_car.mp4?v=74";
-    vid.muted = true; vid.playsInline = true; vid.autoplay = true;
+    vid.src = "tiger_car.mp4?v=75";
+    vid.muted = false; vid.volume = 1.0; vid.playsInline = true; vid.autoplay = true;
     vid.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;z-index:2;pointer-events:none;";
     wrap.appendChild(vid);
     document.body.appendChild(wrap);
