@@ -1,21 +1,15 @@
 window.NORA_RTC = (function () {
-  const g1 = ["stun", "l", "google", "com"].join(".");
-  const g2 = ["stun1", "l", "google", "com"].join(".");
-  const tr = ["openrelay", "metered", "ca"].join(".");
-  const tr2 = ["relay", "metered", "ca"].join(".");
-  const ICE = {
-    iceCandidatePoolSize: 6,
-    iceTransportPolicy: "all",
+  const _hStun = ["stun", "l", "google", "com"].join(".");
+  const _hCf = ["stun", "cloudflare", "com"].join(".");
+  const _hTurn = ["openrelay", "metered", "ca"].join(".");
+  const ICE_CFG = {
+    iceCandidatePoolSize: 4,
     iceServers: [
-      { urls: "stun:" + g1 + ":19302" },
-      { urls: "stun:" + g2 + ":19302" },
-      { urls: "turn:" + tr + ":80", username: "openrelayproject", credential: "openrelayproject" },
-      { urls: "turn:" + tr + ":80?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
-      { urls: "turn:" + tr + ":443", username: "openrelayproject", credential: "openrelayproject" },
-      { urls: "turn:" + tr + ":443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
-      { urls: "turns:" + tr + ":443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
-      { urls: "turn:" + tr2 + ":80?transport=tcp", username: "e8dd65b92f62d3e364b2780c", credential: "uWd2XqNn5X3x7E6y" },
-      { urls: "turn:" + tr2 + ":443?transport=tcp", username: "e8dd65b92f62d3e364b2780c", credential: "uWd2XqNn5X3x7E6y" }
+      { urls: "stun:" + _hStun + ":19302" },
+      { urls: "stun:" + _hCf + ":3478" },
+      { urls: "turn:" + _hTurn + ":80?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:" + _hTurn + ":443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turns:" + _hTurn + ":443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" }
     ]
   };
   let inPcs = {}, outPcs = {}, audioEls = {}, curRoom = null, curUid = null, fbBase = "";
@@ -43,11 +37,11 @@ window.NORA_RTC = (function () {
     el.play().catch(() => {});
   }
 
-  function isStaleOrDead(pc) {
+  function isDead(pc) {
     if (!pc) return true;
     const st = pc.iceConnectionState;
     if (st === "failed" || st === "closed") return true;
-    if ((st === "new" || st === "checking" || st === "disconnected") && pc._ts && (Date.now() - pc._ts) > 7500) return true;
+    if ((st === "new" || st === "checking" || st === "disconnected") && pc._ts && (Date.now() - pc._ts) > 8500) return true;
     return false;
   }
 
@@ -57,7 +51,7 @@ window.NORA_RTC = (function () {
     const speakerIds = new Set(speakers.map(p => p.id));
     const iAmOnSeat = speakerIds.has(myId) && localStream && localStream.getAudioTracks().length > 0;
 
-    // A. SISI PENERIMA
+    // A. TARIK SUARA DARI SETIAP PEMBICARA LAIN
     const otherSpeakers = speakers.filter(p => p.id !== myId);
     const otherIds = new Set(otherSpeakers.map(p => p.id));
     Object.keys(inPcs).forEach(sid => {
@@ -69,28 +63,30 @@ window.NORA_RTC = (function () {
     for (const sp of otherSpeakers) {
       const box = `pull_${myId}__from__${sp.id}`;
       let pc = inPcs[sp.id];
-      if (pc && isStaleOrDead(pc)) {
+      if (pc && isDead(pc)) {
         try { pc.close(); } catch (e) {} delete inPcs[sp.id]; pc = null;
       }
       if (!pc) {
-        pc = new RTCPeerConnection(ICE); pc._ts = Date.now(); inPcs[sp.id] = pc;
-        pc.addTransceiver("audio", { direction: "recvonly" });
+        pc = new RTCPeerConnection(ICE_CFG); pc._ts = Date.now(); inPcs[sp.id] = pc;
+        if (iAmOnSeat) localStream.getTracks().forEach(tr => pc.addTrack(tr, localStream));
+        else pc.addTransceiver("audio", { direction: "sendrecv" });
         pc.ontrack = (ev) => {
           const st = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
           attachRemote(sp.id, st);
         };
-        pc.onicecandidate = (ev) => {
+        pc.onicecandidate = async (ev) => {
           if (ev.candidate && curRoom) {
-            fetch(`${fbBase}/rooms/${curRoom}/rtc/${box}/ice_rx.json`, {
+            await fetch(`${fbBase}/rooms/${curRoom}/rtc/${box}/ice_rx.json`, {
               method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ev.candidate.toJSON())
             }).catch(() => {});
           }
         };
         const offer = await pc.createOffer();
-        await pc.setLocalDescription(offer);
-        await fetch(`${fbBase}/rooms/${curRoom}/rtc/${box}/offer.json`, {
-          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(offer)
+        await fetch(`${fbBase}/rooms/${curRoom}/rtc/${box}.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ offer: { type: offer.type, sdp: offer.sdp } })
         });
+        await pc.setLocalDescription(offer);
       }
       try {
         const r = await fetch(`${fbBase}/rooms/${rmId}/rtc/${box}.json?t=${Date.now()}`, { cache: "no-store" });
@@ -107,7 +103,7 @@ window.NORA_RTC = (function () {
       } catch (e) {}
     }
 
-    // B. SISI PEMBICARA
+    // B. JAWAB PERMINTAAN TARIK SUARA JIKA SAYA PEMBICARA DI KURSI
     if (!iAmOnSeat) {
       Object.keys(outPcs).forEach(lid => { try { outPcs[lid].close(); } catch (e) {} delete outPcs[lid]; });
       return;
@@ -120,15 +116,15 @@ window.NORA_RTC = (function () {
         if (!boxKey.startsWith("pull_") || !boxKey.endsWith(suffix) || !d || !d.offer) continue;
         const listenerId = boxKey.slice(5, boxKey.length - suffix.length);
         let pc = outPcs[listenerId];
-        if (pc && (pc._offerSdp !== d.offer.sdp || isStaleOrDead(pc))) {
+        if (pc && (pc._offerSdp !== d.offer.sdp || isDead(pc))) {
           try { pc.close(); } catch (e) {} delete outPcs[listenerId]; pc = null;
         }
         if (!pc) {
-          pc = new RTCPeerConnection(ICE); pc._ts = Date.now(); pc._offerSdp = d.offer.sdp; outPcs[listenerId] = pc;
+          pc = new RTCPeerConnection(ICE_CFG); pc._ts = Date.now(); pc._offerSdp = d.offer.sdp; outPcs[listenerId] = pc;
           localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-          pc.onicecandidate = (ev) => {
+          pc.onicecandidate = async (ev) => {
             if (ev.candidate && curRoom) {
-              fetch(`${fbBase}/rooms/${curRoom}/rtc/${boxKey}/ice_tx.json`, {
+              await fetch(`${fbBase}/rooms/${curRoom}/rtc/${boxKey}/ice_tx.json`, {
                 method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ev.candidate.toJSON())
               }).catch(() => {});
             }
@@ -137,7 +133,7 @@ window.NORA_RTC = (function () {
           const ans = await pc.createAnswer();
           await pc.setLocalDescription(ans);
           await fetch(`${fbBase}/rooms/${rmId}/rtc/${boxKey}/answer.json`, {
-            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(ans)
+            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: ans.type, sdp: ans.sdp })
           });
         }
         if (d.ice_rx && pc.remoteDescription) {
