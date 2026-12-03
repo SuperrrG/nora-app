@@ -186,7 +186,7 @@ window.NORA_CANVAS_FX = {
     }
     document.querySelectorAll(".nora-canvas-stage").forEach(e => e.remove());
     const wrap = document.createElement("div"); wrap.className = "nora-canvas-stage";
-    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:100vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:155px;background:radial-gradient(ellipse at 50% 48%,rgba(12,5,14,.86) 0%,rgba(12,5,14,.68) 62%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 78%,transparent 100%);opacity:1;transition:opacity .65s ease;";
+    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:100vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:155px;background:linear-gradient(to bottom,rgba(10,5,14,.55) 0%,rgba(12,5,14,.85) 28%,rgba(12,5,14,.92) 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 78%,transparent 100%);opacity:1;transition:opacity .65s ease;";
 
     const bObj = (window.NORA_CATALOG?.BORDERS || []).find(b => b.id === (userObj && userObj.eqBorder));
     const nama = (userObj && userObj.nama) || "Nora", grad = (userObj && userObj.grad) || "linear-gradient(135deg,#8b5cf6,#ec4899)";
@@ -214,7 +214,7 @@ window.NORA_CANVAS_FX = {
     const vid = document.createElement("video");
     vid.src = window._tigerBlobUrl || "tiger_car.mp4"; vid.playsInline = true; vid.setAttribute("playsinline", "");
     vid.muted = false; vid.volume = 1.0;
-    vid.style.cssText = "position:absolute;top:14%;left:0;width:100%;height:86%;object-fit:cover;object-position:center bottom;z-index:2;pointer-events:none;";
+    vid.style.cssText = "position:absolute;top:12%;left:0;width:100%;height:88%;object-fit:cover;object-position:center bottom;z-index:2;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 9%,#000 24%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 9%,#000 24%,#000 100%);";
     wrap.appendChild(vid); document.body.appendChild(wrap);
     vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
     const tutup = () => { wrap.style.opacity = "0"; setTimeout(() => { try { vid.pause(); } catch(e){} wrap.remove(); }, 650); };
