@@ -94,26 +94,28 @@ window.NORA_CANVAS_FX = {
     document.querySelectorAll(".nora-canvas-stage").forEach(e => e.remove());
     const wrap = document.createElement("div");
     wrap.className = "nora-canvas-stage";
-    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:86vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:95px;background:radial-gradient(ellipse at 50% 42%,rgba(22,10,20,.92) 0%,rgba(10,5,14,.76) 58%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 64%,transparent 100%);mask-image:linear-gradient(to bottom,#000 64%,transparent 100%);opacity:1;transition:opacity .7s ease;";
+    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:88vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:92px;background:radial-gradient(ellipse at 50% 44%,rgba(20,9,18,.92) 0%,rgba(8,4,12,.78) 58%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,#000 66%,transparent 100%);opacity:1;transition:opacity .7s ease;";
 
     const bObj = (window.NORA_CATALOG?.BORDERS || []).find(b => b.id === (userObj && userObj.eqBorder));
     const nama = (userObj && userObj.nama) || "Wizarddd";
     const grad = (userObj && userObj.grad) || "linear-gradient(135deg,#8b5cf6,#ec4899)";
 
+    let petalsSvg = "";
+    for (let k = 0; k < 12; k++) {
+      const deg = k * 30;
+      petalsSvg += `<path d="M70 14 C62 28 62 42 70 50 C78 42 78 28 70 14 Z" fill="rgba(255,185,205,.28)" stroke="#ffd4a3" stroke-width="1.5" transform="rotate(${deg} 70 64)"/>`;
+    }
+
     const topUser = document.createElement("div");
-    topUser.style.cssText = "position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;margin-bottom:-48px;";
-    topUser.innerHTML = `<div style="position:relative;width:116px;height:102px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;">
-        <svg viewBox="0 0 140 120" style="position:absolute;inset:-14px -38px;width:calc(100% + 76px);height:calc(100% + 28px);z-index:3;pointer-events:none;overflow:visible;filter:drop-shadow(0 0 10px #ff9ec7);">
-          <path d="M40 64 C16 54 6 32 22 24 C34 18 44 36 44 56 Z" fill="rgba(255,185,195,.26)" stroke="#ffd4a3" stroke-width="2"/>
-          <path d="M38 68 C14 76 12 98 28 100 C40 102 46 86 44 72 Z" fill="rgba(235,140,175,.24)" stroke="#ff9ec7" stroke-width="1.8"/>
-          <path d="M100 64 C124 54 134 32 118 24 C106 18 96 36 96 56 Z" fill="rgba(255,185,195,.26)" stroke="#ffd4a3" stroke-width="2"/>
-          <path d="M102 68 C126 76 128 98 112 100 C100 102 94 86 96 72 Z" fill="rgba(235,140,175,.24)" stroke="#ff9ec7" stroke-width="1.8"/>
-          <path d="M70 22 C60 8 54 10 58 22 C62 28 66 26 70 24 C74 26 78 28 82 22 C86 10 80 8 70 22 Z" fill="rgba(255,245,225,.38)" stroke="#fde047" stroke-width="1.8"/>
-          <circle cx="70" cy="64" r="39" fill="none" stroke="#ffd4a3" stroke-width="2.2" stroke-dasharray="10 5"/>
+    topUser.style.cssText = "position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;margin-bottom:-44px;";
+    topUser.innerHTML = `<div style="position:relative;width:118px;height:118px;display:flex;align-items:center;justify-content:center;margin-bottom:2px;">
+        <svg viewBox="0 0 140 128" style="position:absolute;inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);z-index:3;pointer-events:none;overflow:visible;filter:drop-shadow(0 0 9px #ff9ec7);">
+          ${petalsSvg}
+          <circle cx="70" cy="64" r="39" fill="none" stroke="#ffd4a3" stroke-width="2.2"/>
         </svg>
         <div class="${bObj?.cls||""}" style="width:70px;height:70px;border-radius:50%;background:${grad};${bObj?.css||"border:2.5px solid #ffd4a3;"}display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff;position:relative;z-index:2;box-shadow:0 0 24px rgba(255,185,195,.65);">${nama[0]}</div>
       </div>
-      <div style="background:rgba(24,10,22,.85);backdrop-filter:blur(8px);border:2px solid #ffd4a3;border-radius:14px;padding:4px 20px;box-shadow:0 0 24px rgba(255,158,199,.6);">
+      <div style="background:rgba(24,10,22,.86);backdrop-filter:blur(8px);border:2px solid #ffd4a3;border-radius:14px;padding:4px 20px;box-shadow:0 0 24px rgba(255,158,199,.6);">
         <span style="background:linear-gradient(90deg,#fff5e1,#ffd4a3,#ff9ec7,#fde047);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:21px;letter-spacing:.6px;">${nama}</span>
       </div>`;
     wrap.appendChild(topUser);
@@ -124,73 +126,108 @@ window.NORA_CANVAS_FX = {
     document.body.appendChild(wrap);
 
     const ctx = cvs.getContext("2d");
-    const W = cvs.width = 440, H = cvs.height = 680, cx = W / 2, cy = H * 0.66;
+    const W = cvs.width = 440, H = cvs.height = 700, cx = W / 2, cy = H * 0.68;
     let progress = 0, time = 0, rafId = null;
-    const pts = Array.from({length: 90}, () => ({
+    const pts = Array.from({length: 110}, () => ({
       x: Math.random()*W, y: Math.random()*H, r: Math.random()*2 + 0.5,
-      vx: (Math.random()-0.5)*0.4, vy: -Math.random()*0.6 - 0.1, alpha: Math.random()
+      vx: (Math.random()-0.5)*0.4, vy: -Math.random()*0.65 - 0.15, alpha: Math.random()
     }));
-    const sc = Math.min(W, H) * 0.00235;
-    const drawPetal = (ang, len, wid) => {
+    const sc = Math.min(W, H) * 0.00245;
+
+    const drawCrystalPetal = (ang, len, wid, alphaMul) => {
       ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
       ctx.beginPath(); ctx.moveTo(0, 0);
-      ctx.bezierCurveTo(-wid, -len*0.35, -wid*0.85, -len*0.8, 0, -len);
-      ctx.bezierCurveTo(wid*0.85, -len*0.8, wid, -len*0.35, 0, 0);
+      ctx.bezierCurveTo(-wid, -len*0.32, -wid*0.92, -len*0.76, 0, -len);
+      ctx.bezierCurveTo(wid*0.92, -len*0.76, wid, -len*0.32, 0, 0);
       const g = ctx.createLinearGradient(0, 0, 0, -len);
-      g.addColorStop(0, "rgba(255,245,225,0.95)"); g.addColorStop(0.35, "rgba(255,185,195,0.55)");
-      g.addColorStop(0.75, "rgba(235,140,175,0.25)"); g.addColorStop(1, "rgba(255,220,235,0.65)");
+      g.addColorStop(0, `rgba(255,215,175,${0.55*alphaMul})`);
+      g.addColorStop(0.45, `rgba(255,155,185,${0.26*alphaMul})`);
+      g.addColorStop(0.85, `rgba(240,120,165,${0.14*alphaMul})`);
+      g.addColorStop(1, `rgba(255,225,235,${0.42*alphaMul})`);
       ctx.fillStyle = g; ctx.fill();
-      ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(255,230,240,0.88)";
-      ctx.shadowColor = "#ff9ec7"; ctx.shadowBlur = 15; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, -len*0.1); ctx.lineTo(0, -len*0.88);
-      ctx.lineWidth = 0.8; ctx.strokeStyle = "rgba(255,255,255,0.38)"; ctx.stroke();
+
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = `rgba(255,220,235,${0.85*alphaMul})`;
+      ctx.shadowColor = "#ff85b3"; ctx.shadowBlur = 12; ctx.stroke();
+
+      // Serat urat kristal halus di dalam kelopak
+      ctx.shadowBlur = 0; ctx.lineWidth = 0.75;
+      ctx.strokeStyle = `rgba(255,240,245,${0.32*alphaMul})`;
+      [-0.42, 0, 0.42].forEach(f => {
+        ctx.beginPath(); ctx.moveTo(0, -len*0.08);
+        ctx.quadraticCurveTo(wid*f, -len*0.52, wid*f*0.35, -len*0.9);
+        ctx.stroke();
+      });
+
+      // Titik embun cahaya di ujung kelopak
+      ctx.fillStyle = `rgba(255,245,230,${0.9*alphaMul})`;
+      ctx.beginPath(); ctx.arc(0, -len, 2.2, 0, Math.PI*2); ctx.fill();
       ctx.restore();
     };
+
     const animate = () => {
       time += 0.018;
-      if (progress < 1) progress = Math.min(1, progress + (1 - progress) * 0.016);
+      if (progress < 1) progress = Math.min(1, progress + 0.011);
       ctx.clearRect(0, 0, W, H);
+
+      // Partikel cahaya melayang
       ctx.save(); ctx.globalCompositeOperation = "lighter";
       pts.forEach(p => {
         p.x += p.vx; p.y += p.vy; if (p.y < 0) p.y = H;
-        const tw = 0.4 + Math.sin(time*3 + p.x)*0.4;
+        const tw = 0.35 + Math.sin(time*3 + p.x)*0.45;
         ctx.fillStyle = `rgba(255,220,180,${p.alpha*tw})`;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
       });
-      const vAlpha = Math.max(0.18, 1 - progress * 0.6);
-      for (let st = 0; st < 6; st++) {
-        ctx.beginPath(); const off = (st - 2.5) * 0.08;
-        for (let t = -1; t <= 1; t += 0.03) {
-          const ax = Math.sin(t*Math.PI*0.65)*165*sc, ay = -Math.cos(t*Math.PI*0.65)*185*sc + 30*sc;
-          const wv = Math.sin(t*10 + st*1.3 + time*1.5)*(12*sc);
+
+      // Kubah sulur emas melilit (tampak jelas di awal lalu memudar halus saat mekar)
+      const vineFade = progress < 0.45 ? (progress / 0.45) : Math.max(0.12, 1 - (progress - 0.45) * 1.4);
+      for (let st = 0; st < 8; st++) {
+        ctx.beginPath(); const off = (st - 3.5) * 0.11;
+        for (let t = -1; t <= 1; t += 0.025) {
+          const ax = Math.sin(t*Math.PI*0.72)*180*sc, ay = -Math.cos(t*Math.PI*0.72)*195*sc + 35*sc;
+          const wv = Math.sin(t*12 + st*1.4 + time*1.4)*(13*sc);
           const x = cx + ax + Math.cos(t*3 + off)*wv, y = cy + ay + Math.sin(t*3 + off)*wv;
           if (t === -1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
-        ctx.strokeStyle = `rgba(255,195,110,${0.32*vAlpha})`;
-        ctx.lineWidth = (st % 2 === 0 ? 2.4 : 1.2)*sc; ctx.shadowColor = "#ffaa33"; ctx.shadowBlur = 18; ctx.stroke();
-      }
-      const sg = ctx.createLinearGradient(cx, cy, cx, cy + 150*sc);
-      sg.addColorStop(0, "#ffd4a3"); sg.addColorStop(0.5, "#8c6239"); sg.addColorStop(1, "rgba(20,12,8,0)");
-      ctx.fillStyle = sg; ctx.fillRect(cx - 4*sc, cy, 8*sc, 150*sc);
-      const cr = (45 + progress*55)*sc;
-      const gl = ctx.createRadialGradient(cx, cy - 25*sc, 2, cx, cy - 25*sc, cr);
-      gl.addColorStop(0, "rgba(255,255,255,1)"); gl.addColorStop(0.35, "rgba(255,215,180,0.7)");
-      gl.addColorStop(0.75, "rgba(255,140,175,0.22)"); gl.addColorStop(1, "rgba(255,100,150,0)");
-      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy - 25*sc, cr, 0, Math.PI*2); ctx.fill();
-      const br = Math.sin(time*2)*0.02*progress;
-      for (let i = 0; i < 6; i++) {
-        const s = i % 2 === 0 ? 1 : -1, idx = Math.floor(i/2) + 1;
-        drawPetal((0.12 + progress*0.32 + br)*idx*s, (115 + progress*35 - idx*8)*sc, (34 + progress*10)*sc);
-      }
-      for (let i = 0; i < 5; i++) {
-        const off = i - 2;
-        drawPetal(off*(0.08 + progress*0.24 + br*0.7), (125 + progress*30 - Math.abs(off)*6)*sc, (32 + progress*6)*sc);
-      }
-      for (let i = 0; i < 3; i++) {
-        const off = i - 1;
-        drawPetal(off*(0.04 + progress*0.14), (130 + progress*20)*sc, 28*sc);
+        ctx.strokeStyle = `rgba(255,195,110,${0.42*vineFade})`;
+        ctx.lineWidth = (st % 2 === 0 ? 2.2 : 1.1)*sc; ctx.shadowColor = "#ffaa33"; ctx.shadowBlur = 16; ctx.stroke();
       }
       ctx.restore();
+
+      // Batang bawah teratai
+      const sg = ctx.createLinearGradient(cx, cy, cx, cy + 150*sc);
+      sg.addColorStop(0, "#ffd4a3"); sg.addColorStop(0.5, "#8c6239"); sg.addColorStop(1, "rgba(20,12,8,0)");
+      ctx.fillStyle = sg; ctx.fillRect(cx - 3.5*sc, cy, 7*sc, 150*sc);
+
+      // Mekar bertahap dari kuncup -> kelopak luar terbuka lebar -> kelopak tengah -> kelopak dalam
+      const bloom = 1 - Math.pow(1 - progress, 2.4);
+      const br = Math.sin(time*2)*0.025*bloom;
+
+      // Lapisan 1: 8 kelopak luar membuka lebar hingga mendekati horizontal
+      for (let i = 0; i < 8; i++) {
+        const s = i % 2 === 0 ? 1 : -1, tier = Math.floor(i/2) + 1;
+        const ang = (0.08 + bloom * 0.34 + br) * tier * s;
+        drawCrystalPetal(ang, (118 + bloom*48 - tier*6)*sc, (32 + bloom*11)*sc, 0.85);
+      }
+      // Lapisan 2: 6 kelopak tengah
+      for (let i = 0; i < 6; i++) {
+        const s = i % 2 === 0 ? 1 : -1, tier = Math.floor(i/2) + 0.6;
+        const ang = (0.06 + bloom * 0.25 + br*0.7) * tier * s;
+        drawCrystalPetal(ang, (124 + bloom*36 - tier*5)*sc, (30 + bloom*8)*sc, 0.92);
+      }
+      // Lapisan 3: 3 kelopak kuncup inti di tengah
+      [-1, 0, 1].forEach(off => {
+        drawCrystalPetal(off * (0.03 + bloom * 0.14), (128 + bloom*22)*sc, 27*sc, 1.0);
+      });
+
+      // Cahaya inti lembut di dasar kelopak
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      const cr = (32 + bloom*36)*sc;
+      const gl = ctx.createRadialGradient(cx, cy - 22*sc, 2, cx, cy - 22*sc, cr);
+      gl.addColorStop(0, "rgba(255,250,235,0.85)"); gl.addColorStop(0.45, "rgba(255,190,150,0.35)"); gl.addColorStop(1, "rgba(255,120,160,0)");
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy - 22*sc, cr, 0, Math.PI*2); ctx.fill();
+      ctx.restore();
+
       rafId = requestAnimationFrame(animate);
     };
     animate();
