@@ -608,14 +608,14 @@
       };
       renderTF();
     },
-    pratinjauEfek: async (id) => {
+    pratinjauEfek: async (id, btnEl) => {
       let u = getUser();
-      if (u && id === "e13" && window.NORA_CANVAS_FX) { window.NORA_CANVAS_FX.putarHarimauSupercar(u); return; }
+      if (u && id === "e13" && window.NORA_CANVAS_FX) { window.NORA_CANVAS_FX.putarHarimauSupercar(u, btnEl || (typeof event !== "undefined" ? event.currentTarget : null)); return; }
       if (!u && IS_OWNER_LINK) { try { const r = await fetch(`${FB_URL}/users/u_1796200208597.json`); u = await r.json(); } catch (e) {} }
       u = u || { nama: "Wizarddd", grad: "linear-gradient(135deg,#8b5cf6,#ec4899)", eqBorder: "" };
       const ent = CAT.ENTRANCES.find(x => x.id === id);
       if (!ent) return;
-      if (id === "e13" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarHarimauSupercar(u);
+      if (id === "e13" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarHarimauSupercar(u, btnEl || (typeof event !== "undefined" ? event.currentTarget : null));
       else if (id === "e12" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarTerataiEmas(u);
       else if (id === "e11" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(u);
       else putarEfekTengah(`${u.nama} Memasuki Room!`, `Pratinjau Efek: ${ent.nama}`, ent.ic, id === "e10" ? "tiger" : "vip");

@@ -168,14 +168,51 @@ window.NORA_CANVAS_FX = {
     setTimeout(() => { wrap.style.opacity = "0"; }, 7100);
     setTimeout(() => { cancelAnimationFrame(rafId); wrap.remove(); }, 7850);
   },
-  putarHarimauSupercar: async function (userObj) {
+  putarHarimauSupercar: async function (userObj, btnEl) {
+    const vidUrl = "tiger_car.mp4?v=79";
+    if (!window._tigerBlobUrl) {
+      if (window._tigerDownloading) return;
+      window._tigerDownloading = true;
+      const origHtml = btnEl ? btnEl.innerHTML : "";
+      const setRing = (pct) => {
+        if (!btnEl) return;
+        const deg = Math.round((pct / 100) * 360);
+        btnEl.innerHTML = `<span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:conic-gradient(#fde047 ${deg}deg, rgba(255,255,255,.15) 0deg);font-size:8px;font-weight:900;color:#fff;box-shadow:0 0 8px rgba(253,224,71,.6);"><span style="width:16px;height:16px;border-radius:50%;background:#181526;display:flex;align-items:center;justify-content:center;">${pct}</span></span>`;
+      };
+      setRing(1);
+      try {
+        let blob = null;
+        if ("caches" in window) {
+          const cache = await caches.open("nora-fx-cache-v2");
+          const hit = await cache.match(vidUrl);
+          if (hit) blob = await hit.blob();
+        }
+        if (!blob) {
+          const res = await fetch(vidUrl);
+          const clone = res.clone();
+          const total = Number(res.headers.get("content-length")) || 1650000;
+          const reader = res.body.getReader();
+          let loaded = 0; const chunks = [];
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value); loaded += value.length;
+            setRing(Math.min(99, Math.round((loaded / total) * 100)));
+          }
+          blob = new Blob(chunks, { type: "video/mp4" });
+          if ("caches" in window) { const c = await caches.open("nora-fx-cache-v2"); await c.put(vidUrl, clone); }
+        }
+        window._tigerBlobUrl = URL.createObjectURL(blob);
+      } catch (e) { window._tigerBlobUrl = vidUrl; }
+      window._tigerDownloading = false;
+      if (btnEl) btnEl.innerHTML = origHtml;
+    }
+
     document.querySelectorAll(".nora-canvas-stage").forEach(e => e.remove());
     const wrap = document.createElement("div"); wrap.className = "nora-canvas-stage";
     wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:84vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:56px;background:#070305;opacity:1;transition:opacity .55s ease;";
-
     const bObj = (window.NORA_CATALOG?.BORDERS || []).find(b => b.id === (userObj && userObj.eqBorder));
     const nama = (userObj && userObj.nama) || "Nora", grad = (userObj && userObj.grad) || "linear-gradient(135deg,#8b5cf6,#ec4899)";
-
     const topUser = document.createElement("div");
     topUser.style.cssText = "position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;margin-bottom:4px;";
     topUser.innerHTML = `<div style="position:relative;width:82px;height:82px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;">
@@ -187,57 +224,13 @@ window.NORA_CANVAS_FX = {
       </div>`;
     wrap.appendChild(topUser);
 
-    const dlBox = document.createElement("div");
-    dlBox.style.cssText = "margin:auto;z-index:5;background:rgba(20,14,32,.92);border:1px solid rgba(253,224,71,.45);border-radius:16px;padding:12px 20px;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.6);";
-    dlBox.innerHTML = `<div id="nora-dl-txt" style="font-size:12px;font-weight:900;color:#fde68a;margin-bottom:7px;">⬇️ Mengunduh sumber efek... 0%</div><div style="width:180px;height:6px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;"><div id="nora-dl-bar" style="width:0%;height:100%;background:linear-gradient(90deg,#f59e0b,#ec4899);transition:width .15s;"></div></div>`;
-    wrap.appendChild(dlBox);
-    document.body.appendChild(wrap);
-
-    const vidUrl = "tiger_car.mp4?v=78";
-    if (!window._tigerBlobUrl) {
-      try {
-        let resp = null;
-        if ("caches" in window) {
-          const cache = await caches.open("nora-fx-cache-v1");
-          resp = await cache.match(vidUrl);
-          if (!resp) {
-            const netRes = await fetch(vidUrl);
-            const clone = netRes.clone();
-            const total = Number(netRes.headers.get("content-length")) || 1650000;
-            const reader = netRes.body.getReader();
-            let loaded = 0; const chunks = [];
-            while (true) {
-              const { done, value } = await reader.read();
-              if (done) break;
-              chunks.push(value); loaded += value.length;
-              const pct = Math.min(99, Math.round((loaded / total) * 100));
-              const tEl = document.getElementById("nora-dl-txt"), bEl = document.getElementById("nora-dl-bar");
-              if (tEl) tEl.innerText = `⬇️ Mengunduh sumber efek... ${pct}%`;
-              if (bEl) bEl.style.width = pct + "%";
-            }
-            await cache.put(vidUrl, clone);
-            window._tigerBlobUrl = URL.createObjectURL(new Blob(chunks, { type: "video/mp4" }));
-          } else {
-            window._tigerBlobUrl = URL.createObjectURL(await resp.blob());
-          }
-        } else {
-          const b = await (await fetch(vidUrl)).blob();
-          window._tigerBlobUrl = URL.createObjectURL(b);
-        }
-      } catch (e) { window._tigerBlobUrl = vidUrl; }
-    }
-    dlBox.remove();
-
     const vid = document.createElement("video");
-    vid.src = window._tigerBlobUrl;
-    vid.playsInline = true; vid.setAttribute("playsinline", "");
+    vid.src = window._tigerBlobUrl; vid.playsInline = true; vid.setAttribute("playsinline", "");
     vid.muted = false; vid.volume = 1.0;
     vid.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2;pointer-events:none;";
-    wrap.appendChild(vid);
+    wrap.appendChild(vid); document.body.appendChild(wrap);
     vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
-
     const tutup = () => { wrap.style.opacity = "0"; setTimeout(() => { try { vid.pause(); } catch(e){} wrap.remove(); }, 550); };
-    vid.onended = tutup;
-    setTimeout(tutup, 10300);
+    vid.onended = tutup; setTimeout(tutup, 10300);
   }
 };
