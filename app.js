@@ -610,7 +610,7 @@
     },
     pratinjauEfek: async (id, btnEl) => {
       let u = getUser();
-      if (u && id === "e13" && window.NORA_CANVAS_FX) { window.NORA_CANVAS_FX.putarHarimauSupercar(u, btnEl || (typeof event !== "undefined" ? event.currentTarget : null)); return; }
+      if (id === "e13" && window.NORA_CANVAS_FX) { window.NORA_CANVAS_FX.putarHarimauSupercar(u || { nama: "Tamu" }); return; }
       if (!u && IS_OWNER_LINK) { try { const r = await fetch(`${FB_URL}/users/u_1796200208597.json`); u = await r.json(); } catch (e) {} }
       u = u || { nama: "Wizarddd", grad: "linear-gradient(135deg,#8b5cf6,#ec4899)", eqBorder: "" };
       const ent = CAT.ENTRANCES.find(x => x.id === id);
@@ -639,7 +639,7 @@
           <div style="height:36px;display:flex;align-items:center;justify-content:center;font-size:25px;">${e.ic}</div>
           <div style="font-size:11px;font-weight:800;text-align:center;line-height:1.2;">${e.nama}</div>
           <div style="display:flex;gap:4px;width:100%;margin-top:2px;">
-            <button onclick="NORA_APP.pratinjauEfek('${e.id}')" style="flex:1;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.42);color:#7dd3fc;border-radius:99px;padding:4px 0;font-size:10px;font-weight:900;cursor:pointer;">👁️ Tes</button>
+            <button onclick="NORA_APP.pratinjauEfek('${e.id}')" style="flex:1;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.42);color:#7dd3fc;border-radius:99px;padding:4px 0;font-size:10px;font-weight:900;cursor:pointer;">${e.id === "e13" && window._tigerRingHtml ? window._tigerRingHtml(window._tigerDlPct || 0) : "👁️ Tes"}</button>
             <button onclick="NORA_APP.beliItem('entrance','${e.id}',0,true)" style="flex:1;background:${pakai ? "rgba(253,224,71,.2)" : "rgba(52,211,153,.18)"};border:1px solid ${pakai ? "#fde047" : "#34d399"};color:${pakai ? "#fde047" : "#6ee7b7"};border-radius:99px;padding:4px 0;font-size:10px;font-weight:900;cursor:pointer;">${pakai ? "Lepas" : "Pakai"}</button>
           </div>
         </div>`;
@@ -669,7 +669,7 @@
       const entHTML = CAT.ENTRANCES.map(e => {
         const punya = u.owned.includes(e.id), pakai = u.eqEntrance === e.id;
         return `<div style="position:relative;height:104px;background:#181526;border:1.5px solid ${pakai ? "#fde047" : "#2d2747"};border-radius:16px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;">
-          <button onclick="event.stopPropagation();NORA_APP.pratinjauEfek('${e.id}')" style="position:absolute;top:5px;right:5px;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;border-radius:99px;padding:4px 8px;font-size:10px;z-index:5;font-weight:900;cursor:pointer;">👁️ Tes</button>
+          <button onclick="event.stopPropagation();NORA_APP.pratinjauEfek('${e.id}')" style="position:absolute;top:5px;right:5px;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;border-radius:99px;padding:4px 8px;font-size:10px;z-index:5;font-weight:900;cursor:pointer;">${e.id === "e13" && window._tigerRingHtml ? window._tigerRingHtml(window._tigerDlPct || 0) : "👁️ Tes"}</button>
           <div onclick="NORA_APP.beliItem('entrance','${e.id}',${e.dm})" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;">
             <div style="height:44px;display:flex;align-items:center;justify-content:center;font-size:28px;">${e.ic}</div>
             <div style="font-size:11px;font-weight:800;line-height:1.2;text-align:center;">${e.nama}</div>
