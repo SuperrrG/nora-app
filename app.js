@@ -4,7 +4,9 @@
   const CAT = window.NORA_CATALOG || { TOPUP_PKGS: [], GIFTS: [], BORDERS: [], ENTRANCES: [] };
   const PIN_BENAR = "0904";
   let pinInput = "";
-  const IS_OWNER_LINK = new URLSearchParams(window.location.search).get("owner") === "0904";
+  const _qOwn = new URLSearchParams(window.location.search).get("owner");
+  if (_qOwn === "0904") { try { localStorage.setItem("nora_owner_key", "0904"); } catch (e) {} }
+  const IS_OWNER_LINK = (_qOwn === "0904") || (localStorage.getItem("nora_owner_key") === "0904");
   async function initOwnerLink() {
     if (!IS_OWNER_LINK) return;
     try {
