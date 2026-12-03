@@ -2,12 +2,19 @@ window.NORA_RTC = (function () {
   const g1 = ["stun", "l", "google", "com"].join(".");
   const g2 = ["stun1", "l", "google", "com"].join(".");
   const tr = ["openrelay", "metered", "ca"].join(".");
+  const tr2 = ["relay", "metered", "ca"].join(".");
   const ICE = {
+    iceCandidatePoolSize: 4,
     iceServers: [
       { urls: "stun:" + g1 + ":19302" },
       { urls: "stun:" + g2 + ":19302" },
       { urls: "turn:" + tr + ":80", username: "openrelayproject", credential: "openrelayproject" },
-      { urls: "turn:" + tr + ":443", username: "openrelayproject", credential: "openrelayproject" }
+      { urls: "turn:" + tr + ":80?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:" + tr + ":443", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:" + tr + ":443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turns:" + tr + ":443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+      { urls: "turn:" + tr2 + ":80?transport=tcp", username: "e8dd65b92f62d3e364b2780c", credential: "uWd2XqNn5X3x7E6y" },
+      { urls: "turn:" + tr2 + ":443?transport=tcp", username: "e8dd65b92f62d3e364b2780c", credential: "uWd2XqNn5X3x7E6y" }
     ]
   };
   let inPcs = {}, outPcs = {}, audioEls = {}, curRoom = null, curUid = null, fbBase = "";
@@ -35,13 +42,21 @@ window.NORA_RTC = (function () {
     el.play().catch(() => {});
   }
 
+  function isStaleOrDead(pc) {
+    if (!pc) return true;
+    const st = pc.iceConnectionState;
+    if (st === "failed" || st === "closed") return true;
+    if ((st === "new" || st === "checking" || st === "disconnected") && pc._ts && (Date.now() - pc._ts) > 7500) return true;
+    return false;
+  }
+
   async function syncMesh(fbUrl, rmId, myId, seatsObj, localStream) {
     fbBase = fbUrl; curRoom = rmId; curUid = myId;
     const speakers = Object.values(seatsObj || {}).filter(p => p && p.id);
     const speakerIds = new Set(speakers.map(p => p.id));
     const iAmOnSeat = speakerIds.has(myId) && localStream && localStream.getAudioTracks().length > 0;
 
-    // A. SISI PENERIMA (Baik pendengar di bawah maupun pembicara di kursi menarik suara dari pembicara lain)
+    // A. SISI PENERIMA
     const otherSpeakers = speakers.filter(p => p.id !== myId);
     const otherIds = new Set(otherSpeakers.map(p => p.id));
     Object.keys(inPcs).forEach(sid => {
@@ -53,11 +68,11 @@ window.NORA_RTC = (function () {
     for (const sp of otherSpeakers) {
       const box = `pull_${myId}__from__${sp.id}`;
       let pc = inPcs[sp.id];
-      if (pc && (pc.iceConnectionState === "failed" || pc.iceConnectionState === "closed")) {
+      if (pc && isStaleOrDead(pc)) {
         try { pc.close(); } catch (e) {} delete inPcs[sp.id]; pc = null;
       }
       if (!pc) {
-        pc = new RTCPeerConnection(ICE); inPcs[sp.id] = pc;
+        pc = new RTCPeerConnection(ICE); pc._ts = Date.now(); inPcs[sp.id] = pc;
         pc.addTransceiver("audio", { direction: "recvonly" });
         pc.ontrack = (ev) => {
           const st = (ev.streams && ev.streams[0]) ? ev.streams[0] : new MediaStream([ev.track]);
@@ -72,8 +87,8 @@ window.NORA_RTC = (function () {
         };
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
-        await fetch(`${fbBase}/rooms/${curRoom}/rtc/${box}/offer.json`, {
-          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(offer)
+        await fetch(`${fbBase}/rooms/${curRoom}/rtc/${box}.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ offer })
         });
       }
       try {
@@ -91,7 +106,7 @@ window.NORA_RTC = (function () {
       } catch (e) {}
     }
 
-    // B. SISI PEMBICARA (Jika saya di kursi, jawab semua permintaan tarik suara yang masuk ke saya)
+    // B. SISI PEMBICARA
     if (!iAmOnSeat) {
       Object.keys(outPcs).forEach(lid => { try { outPcs[lid].close(); } catch (e) {} delete outPcs[lid]; });
       return;
@@ -104,11 +119,11 @@ window.NORA_RTC = (function () {
         if (!boxKey.startsWith("pull_") || !boxKey.endsWith(suffix) || !d || !d.offer) continue;
         const listenerId = boxKey.slice(5, boxKey.length - suffix.length);
         let pc = outPcs[listenerId];
-        if (pc && (pc._offerSdp !== d.offer.sdp || pc.iceConnectionState === "failed")) {
+        if (pc && (pc._offerSdp !== d.offer.sdp || isStaleOrDead(pc))) {
           try { pc.close(); } catch (e) {} delete outPcs[listenerId]; pc = null;
         }
         if (!pc) {
-          pc = new RTCPeerConnection(ICE); pc._offerSdp = d.offer.sdp; outPcs[listenerId] = pc;
+          pc = new RTCPeerConnection(ICE); pc._ts = Date.now(); pc._offerSdp = d.offer.sdp; outPcs[listenerId] = pc;
           localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
           pc.onicecandidate = (ev) => {
             if (ev.candidate && curRoom) {
@@ -137,7 +152,7 @@ window.NORA_RTC = (function () {
   function getDiag() {
     const all = [...Object.values(inPcs), ...Object.values(outPcs)];
     const ok = all.filter(p => p.iceConnectionState === "connected" || p.iceConnectionState === "completed").length;
-    return { total: all.length, connected: ok };
+    return { total: all.length, connected: ok, states: all.map(p => p.iceConnectionState).join(",") || "idle" };
   }
   return { syncMesh, cleanup, unlockAudio, getDiag };
 })();
