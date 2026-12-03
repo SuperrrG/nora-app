@@ -203,7 +203,8 @@
         return;
       }
       ov.remove();
-      if (initFx) { lastFxId = initFx.id; if (initFx.tipe === "butterfly" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(initFx.user || u); else putarEfekTengah(initFx.judul, initFx.sub, initFx.ikon, initFx.tipe); }
+      if (initFx) { lastFxId = initFx.id; if (initFx.tipe === "lotus" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarTerataiEmas(initFx.user || u);
+        else if (initFx.tipe === "butterfly" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(initFx.user || u); else putarEfekTengah(initFx.judul, initFx.sub, initFx.ikon, initFx.tipe); }
       masukKeRoom(rmId);
     };
   }
@@ -259,12 +260,13 @@
       const welcome = document.getElementById("rm-welcome").value.trim() || "Selamat datang {nama} di ruang obrolan!";
       const rmId = "rm_" + Date.now();
       const entHost = u.eqEntrance ? CAT.ENTRANCES.find(x => x.id === u.eqEntrance) : null;
-      const initFx = entHost ? { id: "fx_" + Date.now(), ts: Date.now(), judul: `${u.nama} Memasuki Room!`, sub: `Efek Masuk: ${entHost.nama}`, ikon: entHost.ic, tipe: entHost.id === "e11" ? "butterfly" : (entHost.id === "e10" ? "tiger" : "vip"), user: { nama: u.nama, grad: u.grad, eqBorder: u.eqBorder } } : null;
+      const initFx = entHost ? { id: "fx_" + Date.now(), ts: Date.now(), judul: `${u.nama} Memasuki Room!`, sub: `Efek Masuk: ${entHost.nama}`, ikon: entHost.ic, tipe: entHost.id === "e12" ? "lotus" : (entHost.id === "e11" ? "butterfly" : (entHost.id === "e10" ? "tiger" : "vip")), user: { nama: u.nama, grad: u.grad, eqBorder: u.eqBorder } } : null;
       const rmData = { id: rmId, judul, genre, desc, welcome, hostId: u.id, hostNama: u.nama, members: { [u.id]: { id: u.id, nama: u.nama } }, seats: { s1: { ...u, muted: false } }, chats: [{ sender: "sys", text: `🎙️ ${desc}` }], updatedAt: Date.now() };
       if (initFx) rmData.liveFx = initFx;
       await fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rmData) });
       ov.remove();
-      if (initFx) { lastFxId = initFx.id; if (initFx.tipe === "butterfly" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(initFx.user || u); else putarEfekTengah(initFx.judul, initFx.sub, initFx.ikon, initFx.tipe); }
+      if (initFx) { lastFxId = initFx.id; if (initFx.tipe === "lotus" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarTerataiEmas(initFx.user || u);
+        else if (initFx.tipe === "butterfly" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(initFx.user || u); else putarEfekTengah(initFx.judul, initFx.sub, initFx.ikon, initFx.tipe); }
       masukKeRoom(rmId);
     };
   }
@@ -293,7 +295,7 @@
         if (rm0.hostId === u.id) patchBody.hostOnline = true;
         if (u.eqEntrance) {
           const ent = CAT.ENTRANCES.find(x => x.id === u.eqEntrance);
-          if (ent) patchBody.liveFx = { id: "fx_" + Date.now(), ts: Date.now(), judul: `${u.nama} Memasuki Room!`, sub: `Efek Masuk: ${ent.nama}`, ikon: ent.ic, tipe: ent.id === "e11" ? "butterfly" : (ent.id === "e10" ? "tiger" : "vip"), user: { nama: u.nama, grad: u.grad, eqBorder: u.eqBorder } };
+          if (ent) patchBody.liveFx = { id: "fx_" + Date.now(), ts: Date.now(), judul: `${u.nama} Memasuki Room!`, sub: `Efek Masuk: ${ent.nama}`, ikon: ent.ic, tipe: ent.id === "e12" ? "lotus" : (ent.id === "e11" ? "butterfly" : (ent.id === "e10" ? "tiger" : "vip")), user: { nama: u.nama, grad: u.grad, eqBorder: u.eqBorder } };
         }
         await fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patchBody) });
       }
@@ -314,7 +316,8 @@
         if (minimizedRoom) { updateMiniOrb(rm); return; }
         if (rm.liveFx && rm.liveFx.id !== lastFxId && (!rm.liveFx.ts || (Date.now() - rm.liveFx.ts) < 7500)) {
           lastFxId = rm.liveFx.id;
-          if (rm.liveFx.tipe === "butterfly" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(rm.liveFx.user || u);
+          if (rm.liveFx.tipe === "lotus" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarTerataiEmas(rm.liveFx.user || u);
+          else if (rm.liveFx.tipe === "butterfly" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(rm.liveFx.user || u);
           else putarEfekTengah(rm.liveFx.judul, rm.liveFx.sub, rm.liveFx.ikon, rm.liveFx.tipe);
         }
         const seats = rm.seats || {}; let mySeatKey = null, kursiHTML = "";
@@ -594,7 +597,8 @@
       u = u || { nama: "Wizarddd", grad: "linear-gradient(135deg,#8b5cf6,#ec4899)", eqBorder: "" };
       const ent = CAT.ENTRANCES.find(x => x.id === id);
       if (!ent) return;
-      if (id === "e11" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(u);
+      if (id === "e12" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarTerataiEmas(u);
+      else if (id === "e11" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(u);
       else putarEfekTengah(`${u.nama} Memasuki Room!`, `Pratinjau Efek: ${ent.nama}`, ent.ic, id === "e10" ? "tiger" : "vip");
     },
     bukaTas: () => {

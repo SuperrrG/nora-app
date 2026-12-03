@@ -89,4 +89,112 @@ window.NORA_CANVAS_FX = {
     setTimeout(() => { wrap.style.opacity = "0"; }, 7100);
     setTimeout(() => { cancelAnimationFrame(rafId); wrap.remove(); }, 7850);
   }
+  ,
+  putarTerataiEmas: function (userObj) {
+    document.querySelectorAll(".nora-canvas-stage").forEach(e => e.remove());
+    const wrap = document.createElement("div");
+    wrap.className = "nora-canvas-stage";
+    wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:86vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:95px;background:radial-gradient(ellipse at 50% 42%,rgba(22,10,20,.92) 0%,rgba(10,5,14,.76) 58%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 64%,transparent 100%);mask-image:linear-gradient(to bottom,#000 64%,transparent 100%);opacity:1;transition:opacity .7s ease;";
+
+    const bObj = (window.NORA_CATALOG?.BORDERS || []).find(b => b.id === (userObj && userObj.eqBorder));
+    const nama = (userObj && userObj.nama) || "Wizarddd";
+    const grad = (userObj && userObj.grad) || "linear-gradient(135deg,#8b5cf6,#ec4899)";
+
+    const topUser = document.createElement("div");
+    topUser.style.cssText = "position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;margin-bottom:-48px;";
+    topUser.innerHTML = `<div style="position:relative;width:116px;height:102px;display:flex;align-items:center;justify-content:center;margin-bottom:4px;">
+        <svg viewBox="0 0 140 120" style="position:absolute;inset:-14px -38px;width:calc(100% + 76px);height:calc(100% + 28px);z-index:3;pointer-events:none;overflow:visible;filter:drop-shadow(0 0 10px #ff9ec7);">
+          <path d="M40 64 C16 54 6 32 22 24 C34 18 44 36 44 56 Z" fill="rgba(255,185,195,.26)" stroke="#ffd4a3" stroke-width="2"/>
+          <path d="M38 68 C14 76 12 98 28 100 C40 102 46 86 44 72 Z" fill="rgba(235,140,175,.24)" stroke="#ff9ec7" stroke-width="1.8"/>
+          <path d="M100 64 C124 54 134 32 118 24 C106 18 96 36 96 56 Z" fill="rgba(255,185,195,.26)" stroke="#ffd4a3" stroke-width="2"/>
+          <path d="M102 68 C126 76 128 98 112 100 C100 102 94 86 96 72 Z" fill="rgba(235,140,175,.24)" stroke="#ff9ec7" stroke-width="1.8"/>
+          <path d="M70 22 C60 8 54 10 58 22 C62 28 66 26 70 24 C74 26 78 28 82 22 C86 10 80 8 70 22 Z" fill="rgba(255,245,225,.38)" stroke="#fde047" stroke-width="1.8"/>
+          <circle cx="70" cy="64" r="39" fill="none" stroke="#ffd4a3" stroke-width="2.2" stroke-dasharray="10 5"/>
+        </svg>
+        <div class="${bObj?.cls||""}" style="width:70px;height:70px;border-radius:50%;background:${grad};${bObj?.css||"border:2.5px solid #ffd4a3;"}display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff;position:relative;z-index:2;box-shadow:0 0 24px rgba(255,185,195,.65);">${nama[0]}</div>
+      </div>
+      <div style="background:rgba(24,10,22,.85);backdrop-filter:blur(8px);border:2px solid #ffd4a3;border-radius:14px;padding:4px 20px;box-shadow:0 0 24px rgba(255,158,199,.6);">
+        <span style="background:linear-gradient(90deg,#fff5e1,#ffd4a3,#ff9ec7,#fde047);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:21px;letter-spacing:.6px;">${nama}</span>
+      </div>`;
+    wrap.appendChild(topUser);
+
+    const cvs = document.createElement("canvas");
+    cvs.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;";
+    wrap.appendChild(cvs);
+    document.body.appendChild(wrap);
+
+    const ctx = cvs.getContext("2d");
+    const W = cvs.width = 440, H = cvs.height = 680, cx = W / 2, cy = H * 0.66;
+    let progress = 0, time = 0, rafId = null;
+    const pts = Array.from({length: 90}, () => ({
+      x: Math.random()*W, y: Math.random()*H, r: Math.random()*2 + 0.5,
+      vx: (Math.random()-0.5)*0.4, vy: -Math.random()*0.6 - 0.1, alpha: Math.random()
+    }));
+    const sc = Math.min(W, H) * 0.00235;
+    const drawPetal = (ang, len, wid) => {
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+      ctx.beginPath(); ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(-wid, -len*0.35, -wid*0.85, -len*0.8, 0, -len);
+      ctx.bezierCurveTo(wid*0.85, -len*0.8, wid, -len*0.35, 0, 0);
+      const g = ctx.createLinearGradient(0, 0, 0, -len);
+      g.addColorStop(0, "rgba(255,245,225,0.95)"); g.addColorStop(0.35, "rgba(255,185,195,0.55)");
+      g.addColorStop(0.75, "rgba(235,140,175,0.25)"); g.addColorStop(1, "rgba(255,220,235,0.65)");
+      ctx.fillStyle = g; ctx.fill();
+      ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(255,230,240,0.88)";
+      ctx.shadowColor = "#ff9ec7"; ctx.shadowBlur = 15; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, -len*0.1); ctx.lineTo(0, -len*0.88);
+      ctx.lineWidth = 0.8; ctx.strokeStyle = "rgba(255,255,255,0.38)"; ctx.stroke();
+      ctx.restore();
+    };
+    const animate = () => {
+      time += 0.018;
+      if (progress < 1) progress = Math.min(1, progress + (1 - progress) * 0.016);
+      ctx.clearRect(0, 0, W, H);
+      ctx.save(); ctx.globalCompositeOperation = "lighter";
+      pts.forEach(p => {
+        p.x += p.vx; p.y += p.vy; if (p.y < 0) p.y = H;
+        const tw = 0.4 + Math.sin(time*3 + p.x)*0.4;
+        ctx.fillStyle = `rgba(255,220,180,${p.alpha*tw})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2); ctx.fill();
+      });
+      const vAlpha = Math.max(0.18, 1 - progress * 0.6);
+      for (let st = 0; st < 6; st++) {
+        ctx.beginPath(); const off = (st - 2.5) * 0.08;
+        for (let t = -1; t <= 1; t += 0.03) {
+          const ax = Math.sin(t*Math.PI*0.65)*165*sc, ay = -Math.cos(t*Math.PI*0.65)*185*sc + 30*sc;
+          const wv = Math.sin(t*10 + st*1.3 + time*1.5)*(12*sc);
+          const x = cx + ax + Math.cos(t*3 + off)*wv, y = cy + ay + Math.sin(t*3 + off)*wv;
+          if (t === -1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = `rgba(255,195,110,${0.32*vAlpha})`;
+        ctx.lineWidth = (st % 2 === 0 ? 2.4 : 1.2)*sc; ctx.shadowColor = "#ffaa33"; ctx.shadowBlur = 18; ctx.stroke();
+      }
+      const sg = ctx.createLinearGradient(cx, cy, cx, cy + 150*sc);
+      sg.addColorStop(0, "#ffd4a3"); sg.addColorStop(0.5, "#8c6239"); sg.addColorStop(1, "rgba(20,12,8,0)");
+      ctx.fillStyle = sg; ctx.fillRect(cx - 4*sc, cy, 8*sc, 150*sc);
+      const cr = (45 + progress*55)*sc;
+      const gl = ctx.createRadialGradient(cx, cy - 25*sc, 2, cx, cy - 25*sc, cr);
+      gl.addColorStop(0, "rgba(255,255,255,1)"); gl.addColorStop(0.35, "rgba(255,215,180,0.7)");
+      gl.addColorStop(0.75, "rgba(255,140,175,0.22)"); gl.addColorStop(1, "rgba(255,100,150,0)");
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(cx, cy - 25*sc, cr, 0, Math.PI*2); ctx.fill();
+      const br = Math.sin(time*2)*0.02*progress;
+      for (let i = 0; i < 6; i++) {
+        const s = i % 2 === 0 ? 1 : -1, idx = Math.floor(i/2) + 1;
+        drawPetal((0.12 + progress*0.32 + br)*idx*s, (115 + progress*35 - idx*8)*sc, (34 + progress*10)*sc);
+      }
+      for (let i = 0; i < 5; i++) {
+        const off = i - 2;
+        drawPetal(off*(0.08 + progress*0.24 + br*0.7), (125 + progress*30 - Math.abs(off)*6)*sc, (32 + progress*6)*sc);
+      }
+      for (let i = 0; i < 3; i++) {
+        const off = i - 1;
+        drawPetal(off*(0.04 + progress*0.14), (130 + progress*20)*sc, 28*sc);
+      }
+      ctx.restore();
+      rafId = requestAnimationFrame(animate);
+    };
+    animate();
+    setTimeout(() => { wrap.style.opacity = "0"; }, 7100);
+    setTimeout(() => { cancelAnimationFrame(rafId); wrap.remove(); }, 7850);
+  }
 };
