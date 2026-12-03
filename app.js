@@ -4,19 +4,25 @@
   const CAT = window.NORA_CATALOG || { TOPUP_PKGS: [], GIFTS: [], BORDERS: [], ENTRANCES: [] };
   const PIN_BENAR = "0904";
   let pinInput = "";
-  const _qOwn = new URLSearchParams(window.location.search).get("owner");
-  if (_qOwn === "0904") { try { localStorage.setItem("nora_owner_key", "0904"); } catch (e) {} }
-  const IS_OWNER_LINK = (_qOwn === "0904") || (localStorage.getItem("nora_owner_key") === "0904");
+  const IS_OWNER_LINK = new URLSearchParams(window.location.search).get("owner") === "0904";
+  try { localStorage.removeItem("nora_owner_key"); } catch (e) {}
   async function initOwnerLink() {
     if (!IS_OWNER_LINK) return;
     try {
       const res = await fetch(`${FB_URL}/users/u_1796200208597.json?t=${Date.now()}`, { cache: "no-store" });
       const srv = await res.json();
       const cur = getUser();
-      const ownerObj = (srv && srv.id === "u_1796200208597") ? srv : {
-        id: "u_1796200208597", nama: (cur && cur.nama) || "Wizarddd", umur: (cur && cur.umur) || 21,
-        gender: (cur && cur.gender) || "Pria", grad: "linear-gradient(135deg,#8b5cf6,#ec4899)",
-        dm: (cur && cur.dm) || 0, owned: (cur && cur.owned) || [], eqBorder: (cur && cur.eqBorder) || "", eqEntrance: (cur && cur.eqEntrance) || ""
+      const base = (srv && srv.id === "u_1796200208597") ? srv : (cur || {});
+      const ownerObj = {
+        id: "u_1796200208597",
+        nama: "Nora",
+        umur: base.umur || 21,
+        gender: base.gender || "Wanita",
+        grad: base.grad || "linear-gradient(135deg,#8b5cf6,#ec4899)",
+        dm: Number(base.dm) || 0,
+        owned: Array.isArray(base.owned) ? base.owned : [],
+        eqBorder: base.eqBorder || "",
+        eqEntrance: base.eqEntrance || ""
       };
       await simpanUser(ownerObj);
       if (!activeRoomId && !minimizedRoom) renderTab("beranda");
