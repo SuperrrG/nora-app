@@ -846,6 +846,17 @@
     const rmId = activeRoomId, u = getUser();
     if (rmId && u) fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "DELETE", keepalive: true }).catch(()=>{});
   });
+  (function tutupSplash(){
+    const sp = document.getElementById("nora-splash");
+    if (sp) {
+      setTimeout(() => { sp.style.transition = "opacity .45s ease"; sp.style.opacity = "0"; setTimeout(() => { sp.style.display = "none"; }, 460); }, 1400);
+    }
+    const rep = document.getElementById("btn-replay-splash");
+    if (rep && sp) {
+      rep.onclick = () => { sp.style.display = "flex"; sp.style.opacity = "1"; setTimeout(() => { sp.style.opacity = "0"; setTimeout(() => { sp.style.display = "none"; }, 460); }, 1600); };
+    }
+  })();
+  if (typeof initOwnerLink === "function") initOwnerLink();
   renderTab("beranda");
   document.querySelectorAll(".nav-item").forEach(btn => { btn.onclick = () => renderTab(btn.dataset.tab); });
 })();
