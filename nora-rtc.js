@@ -1,3 +1,20 @@
+(function(){
+  if (window.LivekitClient || window._lkLoading) return;
+  window._lkLoading = true;
+  const urls = [
+    "https://unpkg.com",
+    "https://jsdelivr.net"
+  ];
+  let idx = 0;
+  function loadNext(){
+    if (window.LivekitClient || idx >= urls.length) return;
+    const s = document.createElement("script");
+    s.src = urls[idx++]; s.async = true;
+    s.onerror = loadNext;
+    document.head.appendChild(s);
+  }
+  loadNext();
+})();
 window.NORA_RTC = (function () {
   const LK_URL = "wss://nora-5ocnazu5.livekit.cloud";
   const WORKER_URL = "https://workers.dev";
