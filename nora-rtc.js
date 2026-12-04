@@ -2,7 +2,7 @@
   if (window.LivekitClient || window._lkLoading) return;
   window._lkLoading = true;
   const s = document.createElement("script");
-  s.src = "livekit-client.min.js?v=101";
+  s.src = "livekit-client.min.js?v=102";
   s.onload = () => {
     if (window._lastRtcArgs && window.NORA_RTC) {
       const a = window._lastRtcArgs;
