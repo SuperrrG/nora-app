@@ -1,38 +1,19 @@
 (function(){
   if (window.LivekitClient || window._lkLoading) return;
   window._lkLoading = true;
-  const urls = [
-    "https://unpkg.com",
-    "https://jsdelivr.net",
-    "https://cloudflare.com"
-  ];
-  let idx = 0;
-  function loadNext(){
-    if (window.LivekitClient) {
-      if (window._lastRtcArgs && window.NORA_RTC) {
-        const a = window._lastRtcArgs;
-        window.NORA_RTC.syncMesh(a[0], a[1], a[2], a[3], a[4]);
-      }
-      return;
+  const s = document.createElement("script");
+  s.src = "livekit-client.min.js?v=101";
+  s.onload = () => {
+    if (window._lastRtcArgs && window.NORA_RTC) {
+      const a = window._lastRtcArgs;
+      window.NORA_RTC.syncMesh(a[0], a[1], a[2], a[3], a[4]);
     }
-    if (idx >= urls.length) {
-      if (window.NORA_RTC) window.NORA_RTC._setStatus("🔴 Gagal memuat modul suara");
-      return;
-    }
-    const s = document.createElement("script");
-    s.src = urls[idx++]; s.async = true;
-    s.onload = () => {
-      if (window._lastRtcArgs && window.NORA_RTC) {
-        const a = window._lastRtcArgs;
-        window.NORA_RTC.syncMesh(a[0], a[1], a[2], a[3], a[4]);
-      }
-    };
-    s.onerror = loadNext;
-    document.head.appendChild(s);
-  }
-  loadNext();
+  };
+  s.onerror = () => {
+    if (window.NORA_RTC) window.NORA_RTC._setStatus("🔴 Berkas modul suara lokal hilang");
+  };
+  document.head.appendChild(s);
 })();
-
 window.NORA_RTC = (function () {
   const LK_URL = "wss://nora-5ocnazu5.livekit.cloud";
   const WORKER_URL = "https://workers.dev";
