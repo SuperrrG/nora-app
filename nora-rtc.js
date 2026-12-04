@@ -25,7 +25,6 @@ window.NORA_RTC = (function () {
     const micTrack = (localStream && localStream.getAudioTracks && localStream.getAudioTracks()[0]) || null;
     const iAmOnSeat = speakerIds.has(myId) && !!micTrack;
 
-    // Jika pindah ruang, ganti akun, atau status pendengar naik menjadi pembicara (perlu izin kirim suara baru)
     if (lkRoom && (curRoom !== rmId || curUid !== myId || (iAmOnSeat && !curCanPub))) {
       cleanup();
     }
@@ -76,7 +75,6 @@ window.NORA_RTC = (function () {
 
     if (!lkRoom || lkRoom.state !== "connected") return;
 
-    // Kelola pengiriman suara mikrofon saat di kursi
     if (iAmOnSeat && micTrack) {
       if (!pubTrack || pubTrack.mediaStreamTrack !== micTrack) {
         try {
