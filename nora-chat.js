@@ -10,7 +10,7 @@ window.NORA_CHAT_MOD = {
   renderChatHub: async (u) => {
     if (window._noraChatPoll) { clearInterval(window._noraChatPoll); window._noraChatPoll = null; }
     window.NORA_APP._curU = u;
-    const FB = "https://firebasedatabase.app";
+    const FB = "https://" + ["creaz-visitor-default-rtdb","asia-southeast1","firebasedatabase","app"].join(".") + "/nora_app";
     const mainEl = document.getElementById("nora-main");
     if (!mainEl) return;
     mainEl.innerHTML = `
@@ -52,7 +52,7 @@ window.NORA_CHAT_MOD = {
 };
 window.NORA_CHAT_MOD.muatStrip = async () => {
   const strip = document.getElementById("ch-strip"); if (!strip) return;
-  const FB = "https://firebasedatabase.app";
+  const FB = "https://" + ["creaz-visitor-default-rtdb","asia-southeast1","firebasedatabase","app"].join(".") + "/nora_app";
   try {
     const r = await fetch(`${FB}/rooms.json?t=${Date.now()}`, { cache: "no-store" });
     const rms = Object.values((await r.json()) || {}).filter(x => x && x.id);
@@ -64,7 +64,7 @@ window.NORA_CHAT_MOD.muatStrip = async () => {
 };
 window.NORA_CHAT_MOD.muatList = async (u) => {
   const wrap = document.getElementById("ch-list"); if (!wrap) return;
-  const FB = "https://firebasedatabase.app";
+  const FB = "https://" + ["creaz-visitor-default-rtdb","asia-southeast1","firebasedatabase","app"].join(".") + "/nora_app";
   let users = {}, inbox = {};
   try {
     const [ru, ri] = await Promise.all([fetch(`${FB}/users.json?t=${Date.now()}`, { cache: "no-store" }), fetch(`${FB}/dm_inbox/${u.id}.json?t=${Date.now()}`, { cache: "no-store" })]);
@@ -84,7 +84,7 @@ window.NORA_CHAT_MOD.muatList = async (u) => {
 };
 window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => {
   if (window._noraChatPoll) { clearInterval(window._noraChatPoll); window._noraChatPoll = null; }
-  const FB = "https://firebasedatabase.app";
+  const FB = "https://" + ["creaz-visitor-default-rtdb","asia-southeast1","firebasedatabase","app"].join(".") + "/nora_app";
   const isH = peer.id === "nora_herald" || peer.isHerald;
   const isOwn = new URLSearchParams(location.search).get("owner") === "0904" || u.id === "u_1796200208597";
   const pairId = isH ? `herald_${u.id}` : [u.id, peer.id].sort().join("_");
@@ -112,7 +112,7 @@ window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => {
   window._noraChatPoll = setInterval(() => window.NORA_CHAT_MOD.syncPesan(u, peer, pairId), 2200);
 };
 window.NORA_CHAT_MOD.klaimDm = async (u, mid, amt) => {
-  const FB = "https://firebasedatabase.app";
+  const FB = "https://" + ["creaz-visitor-default-rtdb","asia-southeast1","firebasedatabase","app"].join(".") + "/nora_app";
   const ch = `herald_${u.id}`;
   const r = await fetch(`${FB}/dm_chats/${ch}/${mid}.json?t=${Date.now()}`, { cache: "no-store" });
   const m = await r.json();
@@ -128,7 +128,7 @@ window.NORA_CHAT_MOD.klaimDm = async (u, mid, amt) => {
 window.NORA_CHAT_MOD.syncPesan = async (u, peer, pairId) => {
   const box = document.getElementById("dm-box"), tRow = document.getElementById("dm-typ"), sub = document.getElementById("dm-sub");
   if (!box) return;
-  const FB = "https://firebasedatabase.app";
+  const FB = "https://" + ["creaz-visitor-default-rtdb","asia-southeast1","firebasedatabase","app"].join(".") + "/nora_app";
   const isH = peer.id === "nora_herald" || peer.isHerald;
   try {
     const [rm, rt] = await Promise.all([fetch(`${FB}/dm_chats/${pairId}.json?t=${Date.now()}`, { cache: "no-store" }), isH ? Promise.resolve(null) : fetch(`${FB}/dm_typing/${pairId}/${peer.id}.json?t=${Date.now()}`, { cache: "no-store" })]);
@@ -154,7 +154,7 @@ window.NORA_CHAT_MOD.cekTargetHerald = async (val) => {
   if (!info) return;
   if (tid.length < 4) { info.innerHTML = "Ketik ID Warga untuk melihat Nickname penerima..."; return; }
   info.innerHTML = "⏳ Mencari Nickname warga...";
-  const FB = "https://firebasedatabase.app";
+  const FB = "https://" + ["creaz-visitor-default-rtdb","asia-southeast1","firebasedatabase","app"].join(".") + "/nora_app";
   try {
     const r = await fetch(`${FB}/users/${tid}.json?t=${Date.now()}`, { cache: "no-store" });
     const d = await r.json();
@@ -165,7 +165,7 @@ window.NORA_CHAT_MOD.cekTargetHerald = async (val) => {
 window.NORA_CHAT_MOD.kirimHadiahHerald = async () => {
   const tid = (document.getElementById("hr-tid")?.value || "").trim(), amt = Number(document.getElementById("hr-amt")?.value || 0);
   if (!tid || amt <= 0) return NORA_APP.noraAlert("Data Belum Lengkap", "Masukkan ID Warga tujuan dan jumlah diamond yang valid.", "⚠️");
-  const FB = "https://firebasedatabase.app";
+  const FB = "https://" + ["creaz-visitor-default-rtdb","asia-southeast1","firebasedatabase","app"].join(".") + "/nora_app";
   let target = window.NORA_CHAT_MOD._hrTargetUser;
   if (!target || target.id !== tid) { try { const r = await fetch(`${FB}/users/${tid}.json?t=${Date.now()}`, { cache: "no-store" }); target = await r.json(); } catch (e) {} }
   if (!target || !target.nama) return NORA_APP.noraAlert("ID Tidak Ditemukan", `Warga dengan ID <b>${tid}</b> belum terdaftar.`, "❌");
