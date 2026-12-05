@@ -288,19 +288,42 @@ window._preloadTigerFx();
 window.NORA_CANVAS_FX.putarPegasusMawar = async function (userObj) {
   if (!window._pegasusBlobUrl && window._preloadPegasusFx) await window._preloadPegasusFx();
   document.querySelectorAll(".nora-canvas-stage").forEach(e => e.remove());
+  document.body.classList.add("nora-fx-playing");
   const wrap = document.createElement("div"); wrap.className = "nora-canvas-stage";
   wrap.style.cssText = "position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:100vh;z-index:99999;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:155px;background:linear-gradient(to bottom,rgba(14,8,22,.55) 0%,rgba(22,10,28,.84) 28%,rgba(14,8,20,.92) 100%);-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0%,#000 7%,#000 78%,transparent 100%);opacity:1;transition:opacity .65s ease;";
   const bObj = (window.NORA_CATALOG?.BORDERS || []).find(b => b.id === (userObj && userObj.eqBorder));
   const nama = (userObj && userObj.nama) || "Nora", grad = (userObj && userObj.grad) || "linear-gradient(135deg,#8b5cf6,#ec4899)";
   const topUser = document.createElement("div"); topUser.style.cssText = "position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;margin-bottom:2px;";
-  topUser.innerHTML = `<div style="position:relative;width:124px;height:112px;display:flex;align-items:center;justify-content:center;margin-bottom:2px;"><svg viewBox="0 0 140 126" style="position:absolute;inset:-10px -14px;width:calc(100% + 28px);height:calc(100% + 20px);z-index:3;pointer-events:none;overflow:visible;filter:drop-shadow(0 0 12px rgba(253,224,71,.65));"><defs><linearGradient id="pgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="50%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient><linearGradient id="pgWing" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="rgba(255,255,255,.88)"/><stop offset="100%" stop-color="rgba(253,230,138,.35)"/></linearGradient></defs><path d="M46 25 L54 11 L63 21 L70 7 L77 21 L86 11 L94 25 Z" fill="url(#pgGold)" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/><path d="M35 64 C10 52 4 24 22 18 C34 14 42 34 41 52 Z" fill="url(#pgWing)" stroke="url(#pgGold)" stroke-width="1.8"/><path d="M35 70 C14 78 16 98 31 99 C40 100 44 86 42 74 Z" fill="rgba(244,63,94,.28)" stroke="#fda4af" stroke-width="1.6"/><path d="M105 64 C130 52 136 24 118 18 C106 14 98 34 99 52 Z" fill="url(#pgWing)" stroke="url(#pgGold)" stroke-width="1.8"/><path d="M105 70 C126 78 124 98 109 99 C100 100 96 86 98 74 Z" fill="rgba(244,63,94,.28)" stroke="#fda4af" stroke-width="1.6"/><circle cx="70" cy="64" r="40" fill="none" stroke="url(#pgGold)" stroke-width="2.6"/><circle cx="70" cy="64" r="44" fill="none" stroke="#fda4af" stroke-width="1" stroke-dasharray="7 5"/></svg><div class="${bObj?.cls||""}" style="width:70px;height:70px;border-radius:50%;background:${grad};${bObj?.css||"border:2.5px solid #fde68a;"}display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff;position:relative;z-index:2;box-shadow:0 0 24px rgba(244,63,94,.65);">${nama[0]}</div></div><div style="background:linear-gradient(135deg,rgba(30,12,28,.9),rgba(56,16,42,.88));backdrop-filter:blur(8px);border:1.6px solid #fde68a;border-radius:12px;padding:4px 22px;box-shadow:0 0 20px rgba(244,63,94,.55),inset 0 0 8px rgba(253,230,138,.3);"><span style="background:linear-gradient(90deg,#ffffff,#fde68a,#fda4af);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:20px;letter-spacing:.7px;">${nama}</span></div>`;
+  topUser.innerHTML = `<div style="position:relative;width:136px;height:118px;display:flex;align-items:center;justify-content:center;margin-bottom:2px;">
+      <svg viewBox="0 0 140 128" style="position:absolute;inset:-14px -26px;width:calc(100% + 52px);height:calc(100% + 28px);z-index:3;pointer-events:none;overflow:visible;filter:drop-shadow(0 0 10px rgba(253,230,138,.7));">
+        <defs><linearGradient id="pgGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff"/><stop offset="55%" stop-color="#fde68a"/><stop offset="100%" stop-color="#f59e0b"/></linearGradient><linearGradient id="pgFeather" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="rgba(255,255,255,.95)"/><stop offset="65%" stop-color="rgba(254,243,199,.6)"/><stop offset="100%" stop-color="rgba(251,191,36,.25)"/></linearGradient></defs>
+        <g class="pg-wing-l">
+          <path d="M38 58 C16 42 -6 14 -14 20 C-20 26 -4 44 16 54 C-4 50 -14 54 -10 62 C-6 68 14 66 36 64 Z" fill="url(#pgFeather)" stroke="url(#pgGold)" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M36 65 C18 68 2 76 6 84 C10 90 24 82 38 72 Z" fill="rgba(255,255,255,.65)" stroke="#fde68a" stroke-width="1.3"/>
+        </g>
+        <g class="pg-wing-r">
+          <path d="M102 58 C124 42 146 14 154 20 C160 26 144 44 124 54 C144 50 154 54 150 62 C146 68 126 66 104 64 Z" fill="url(#pgFeather)" stroke="url(#pgGold)" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M104 65 C122 68 138 76 134 84 C130 90 116 82 102 72 Z" fill="rgba(255,255,255,.65)" stroke="#fde68a" stroke-width="1.3"/>
+        </g>
+        <path d="M48 27 Q70 16 92 27 L86 32 Q70 24 54 32 Z" fill="url(#pgGold)" stroke="#fff" stroke-width="1"/>
+        <path class="pg-star" d="M70 2 L72.5 9.5 L80 12 L72.5 14.5 L70 22 L67.5 14.5 L60 12 L67.5 9.5 Z" fill="#fff" stroke="#fde047" stroke-width="1"/>
+        <circle cx="70" cy="64" r="39" fill="none" stroke="url(#pgGold)" stroke-width="2.4"/><circle cx="70" cy="64" r="43" fill="none" stroke="#fda4af" stroke-width="1.1" stroke-dasharray="6 5"/>
+        <path d="M52 100 C44 96 42 106 50 109 C56 111 60 104 56 100 Z" fill="#e11d48" stroke="#fda4af" stroke-width="1.2"/>
+        <path d="M88 100 C96 96 98 106 90 109 C84 111 80 104 84 100 Z" fill="#e11d48" stroke="#fda4af" stroke-width="1.2"/>
+        <path d="M70 102 C63 97 61 108 70 113 C79 108 77 97 70 102 Z" fill="#f43f5e" stroke="#fde68a" stroke-width="1.3"/>
+      </svg>
+      <div class="${bObj?.cls||""}" style="width:70px;height:70px;border-radius:50%;background:${grad};${bObj?.css||"border:2.5px solid #fde68a;"}display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#fff;position:relative;z-index:2;box-shadow:0 0 22px rgba(244,63,94,.65);">${nama[0]}</div>
+    </div>
+    <div style="background:linear-gradient(135deg,rgba(32,12,28,.92),rgba(64,16,44,.88));border:1.6px solid #fde68a;border-radius:12px;padding:4px 22px;box-shadow:0 0 18px rgba(244,63,94,.5),inset 0 0 8px rgba(253,230,138,.3);">
+      <span style="background:linear-gradient(90deg,#ffffff,#fde68a,#fda4af);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900;font-size:20px;letter-spacing:.7px;">${nama}</span>
+    </div>`;
   wrap.appendChild(topUser);
   wrap.appendChild(window._noraBuatKotakMasuk(nama, `<img src="pegasus_rose_thumb.jpg" style="width:100%;height:100%;object-fit:cover;">`, "linear-gradient(90deg,rgba(159,18,57,.9),rgba(88,28,135,.84) 68%,rgba(20,12,28,.35))", "#fde68a", "rgba(244,63,94,.75)", 9.2));
   const vid = document.createElement("video"); vid.src = window._pegasusBlobUrl || "pegasus_rose.mp4"; vid.playsInline = true; vid.setAttribute("playsinline", ""); vid.muted = false; vid.volume = 1.0;
   vid.style.cssText = "position:absolute;top:12%;left:0;width:100%;height:88%;object-fit:cover;object-position:center bottom;z-index:2;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 9%,#000 24%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 9%,#000 24%,#000 100%);";
   wrap.appendChild(vid); document.body.appendChild(wrap);
   vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
-  const tutup = () => { wrap.style.opacity = "0"; setTimeout(() => { try { vid.pause(); } catch(e){} wrap.remove(); }, 650); };
+  const tutup = () => { document.body.classList.remove("nora-fx-playing"); wrap.style.opacity = "0"; setTimeout(() => { try { vid.pause(); } catch(e){} wrap.remove(); }, 650); };
   vid.onended = tutup; setTimeout(tutup, 9500);
 };
 window._pegasusDlPct = 0;
