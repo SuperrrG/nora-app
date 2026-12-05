@@ -200,7 +200,7 @@ window._preloadPegasusFx = function () {
   window._pegasusActiveJob = (async () => {
     try {
       let blob = null;
-      if ("caches" in window) { const cache = await caches.open("nora-fx-permanent-v2"); const hit = await cache.match(vidUrl); if (hit) blob = await hit.blob(); }
+      if ("caches" in window) { const cache = await caches.open("nora-fx-permanent-v3"); const hit = await cache.match(vidUrl); if (hit) blob = await hit.blob(); }
       if (!blob) {
         window._updatePegasusBadges(1);
         const res = await fetch(vidUrl); const total = Number(res.headers.get("content-length") || 0);
@@ -209,7 +209,7 @@ window._preloadPegasusFx = function () {
           while (true) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); got += value.length; window._updatePegasusBadges(Math.min(99, Math.max(1, Math.round((got / total) * 100)))); }
           blob = new Blob(chunks, { type: "video/mp4" });
         } else { blob = await res.blob(); }
-        if (blob && blob.size > 100000 && "caches" in window) { const c = await caches.open("nora-fx-permanent-v2"); await c.put(vidUrl, new Response(blob, { headers: { "Content-Type": "video/mp4" } })); }
+        if (blob && blob.size > 100000 && "caches" in window) { const c = await caches.open("nora-fx-permanent-v3"); await c.put(vidUrl, new Response(blob, { headers: { "Content-Type": "video/mp4" } })); }
       }
       if (blob && blob.size > 100000) { window._pegasusBlobUrl = URL.createObjectURL(blob); window._updatePegasusBadges(100); } else { window._updatePegasusBadges(0); }
     } catch (e) { window._updatePegasusBadges(0); } finally { window._pegasusActiveJob = null; }
@@ -248,7 +248,7 @@ window._preloadPegasusFx = function () {
     const vid = document.createElement("video");
     vid.src = window._tigerBlobUrl || "tiger_car.mp4"; vid.playsInline = true; vid.setAttribute("playsinline", "");
     vid.muted = false; vid.volume = 1.0;
-    vid.style.cssText = "position:absolute;top:12%;left:0;width:100%;height:88%;object-fit:cover;object-position:center bottom;z-index:2;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 9%,#000 24%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 9%,#000 24%,#000 100%);";
+    vid.style.cssText = "position:absolute;top:12%;left:0;width:100%;height:88%;object-fit:cover;object-position:center bottom;z-index:2;pointer-events:none;background:#000;transform:translateZ(0);will-change:transform;"; const vFade = document.createElement("div"); vFade.style.cssText = "position:absolute;top:12%;left:0;width:100%;height:88%;z-index:3;pointer-events:none;background:linear-gradient(to bottom,#0c0612 0%,rgba(12,6,18,.55) 10%,transparent 24%,transparent 86%,rgba(12,6,18,.88) 100%);"; wrap.appendChild(vFade);
     wrap.appendChild(vid); document.body.appendChild(wrap);
     vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });
     const tutup = () => { wrap.style.opacity = "0"; setTimeout(() => { try { vid.pause(); } catch(e){} wrap.remove(); }, 650); };
@@ -267,7 +267,7 @@ window.NORA_CANVAS_FX.putarPegasusMawar = async function (userObj) {
   wrap.appendChild(topUser);
   wrap.appendChild(window._noraBuatKotakMasuk(nama, `<img src="pegasus_rose_thumb.jpg" style="width:100%;height:100%;object-fit:cover;">`, "linear-gradient(90deg,rgba(159,18,57,.9),rgba(88,28,135,.84) 68%,rgba(20,12,28,.35))", "#fde68a", "rgba(244,63,94,.75)", 9.2));
   const vid = document.createElement("video"); vid.src = window._pegasusBlobUrl || "pegasus_rose.mp4"; vid.playsInline = true; vid.setAttribute("playsinline", ""); vid.muted = false; vid.volume = 1.0;
-  vid.style.cssText = "position:absolute;top:12%;left:0;width:100%;height:88%;object-fit:cover;object-position:center bottom;z-index:2;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 9%,#000 24%,#000 100%);mask-image:linear-gradient(to bottom,transparent 0%,rgba(0,0,0,.35) 9%,#000 24%,#000 100%);";
+  vid.style.cssText = "position:absolute;top:12%;left:0;width:100%;height:88%;object-fit:cover;object-position:center bottom;z-index:2;pointer-events:none;background:#000;transform:translateZ(0);will-change:transform;"; const vFade = document.createElement("div"); vFade.style.cssText = "position:absolute;top:12%;left:0;width:100%;height:88%;z-index:3;pointer-events:none;background:linear-gradient(to bottom,#0c0612 0%,rgba(12,6,18,.55) 10%,transparent 24%,transparent 86%,rgba(12,6,18,.88) 100%);"; wrap.appendChild(vFade);
   wrap.appendChild(vid); document.body.appendChild(wrap);
   vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); const u = () => { try { vid.muted = false; vid.volume = 1.0; } catch(e){} }; document.addEventListener("pointerdown", u, { once: true }); document.addEventListener("touchstart", u, { once: true }); });
   const tutup = () => { wrap.style.opacity = "0"; setTimeout(() => { try { vid.pause(); } catch(e){} wrap.remove(); }, 650); };
@@ -296,7 +296,7 @@ window._preloadTigerFx = function () {
     try {
       let blob = null;
       if ("caches" in window) {
-        const cache = await caches.open("nora-fx-permanent-v2");
+        const cache = await caches.open("nora-fx-permanent-v3");
         const hit = await cache.match(vidUrl);
         if (hit) blob = await hit.blob();
       }
@@ -319,7 +319,7 @@ window._preloadTigerFx = function () {
           blob = await res.blob();
         }
         if (blob && blob.size > 100000 && "caches" in window) {
-          const c = await caches.open("nora-fx-permanent-v2");
+          const c = await caches.open("nora-fx-permanent-v3");
           await c.put(vidUrl, new Response(blob, { headers: { "Content-Type": "video/mp4" } }));
         }
       }
@@ -358,7 +358,7 @@ window._preloadPegasusFx = function () {
   window._pegasusActiveJob = (async () => {
     try {
       let blob = null;
-      if ("caches" in window) { const cache = await caches.open("nora-fx-permanent-v2"); const hit = await cache.match(vidUrl); if (hit) blob = await hit.blob(); }
+      if ("caches" in window) { const cache = await caches.open("nora-fx-permanent-v3"); const hit = await cache.match(vidUrl); if (hit) blob = await hit.blob(); }
       if (!blob) {
         window._updatePegasusBadges(1);
         const res = await fetch(vidUrl); const total = Number(res.headers.get("content-length")) || 3016468;
@@ -367,7 +367,7 @@ window._preloadPegasusFx = function () {
           while (true) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); got += value.length; window._updatePegasusBadges(Math.min(99, Math.max(1, Math.round((got / total) * 100)))); }
           blob = new Blob(chunks, { type: "video/mp4" });
         } else { blob = await res.blob(); }
-        if (blob && blob.size > 100000 && "caches" in window) { const c = await caches.open("nora-fx-permanent-v2"); await c.put(vidUrl, new Response(blob, { headers: { "Content-Type": "video/mp4" } })); }
+        if (blob && blob.size > 100000 && "caches" in window) { const c = await caches.open("nora-fx-permanent-v3"); await c.put(vidUrl, new Response(blob, { headers: { "Content-Type": "video/mp4" } })); }
       }
       if (blob && blob.size > 100000) { window._pegasusBlobUrl = URL.createObjectURL(blob); window._updatePegasusBadges(100); } else { window._updatePegasusBadges(0); }
     } catch (e) { window._updatePegasusBadges(0); } finally { window._pegasusActiveJob = null; }
