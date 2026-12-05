@@ -360,3 +360,12 @@ window._preloadPegasusFx = function () {
   })();
   return window._pegasusActiveJob;
 };
+
+
+(function(){
+  const syncFxGpu = () => {
+    const ada = !!document.querySelector(".nora-canvas-stage");
+    document.body.classList.toggle("nora-fx-playing", ada);
+  };
+  new MutationObserver(syncFxGpu).observe(document.body, { childList: true });
+})();
