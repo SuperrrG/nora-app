@@ -171,3 +171,9 @@ html{font-size:17.5px!important}
 @keyframes noraWaveHand{0%,100%{transform:rotate(0deg)}25%{transform:rotate(22deg)}50%{transform:rotate(-12deg)}75%{transform:rotate(18deg)}}
 .nora-chat-screen{position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;height:100dvh;background:#13111e;z-index:200;display:flex;flex-direction:column;overflow:hidden;animation:noraSlideChat .22s cubic-bezier(.22,1,.36,1)}
 .nora-wave-anim{display:inline-block;font-size:48px;transform-origin:70% 70%;animation:noraWaveHand 1.1s ease-in-out 2}
+.app-shell,.nora-chat-screen{zoom:1.11}
+.nav-item{position:relative}
+.nora-nav-badge{position:absolute;top:2px;right:14px;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(239,68,68,.75)}
+.nora-row-badge{min-width:21px;height:21px;padding:0 6px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(239,68,68,.6)}
+@keyframes noraToastDrop{0%{transform:translate(-50%,-110%);opacity:0}100%{transform:translate(-50%,0);opacity:1}}
+.nora-wa-toast{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:calc(100% - 20px);max-width:410px;background:rgba(24,21,38,.97);border:1.5px solid rgba(244,114,182,.55);border-radius:18px;padding:11px 12px;z-index:99998;box-shadow:0 14px 36px rgba(0,0,0,.75);animation:noraToastDrop .28s cubic-bezier(.22,1,.36,1)}
