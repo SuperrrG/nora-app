@@ -95,7 +95,7 @@ window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => {
       ${isH ? nora_svg : `<div style="width:40px;height:40px;border-radius:50%;background:${peer.grad || "#8b5cf6"};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:#fff;">${(peer.nama || "W")[0]}</div>`}
       <div style="flex:1;"><div style="font-weight:900;font-size:16px;color:${isH ? "#fde68a" : "#f4f1fa"};">${peer.nama} ${isH ? "✦" : ""}</div><div id="dm-sub" style="font-size:12px;color:#34d399;font-weight:700;">● Aktif di Nora</div></div>
     </div>
-    ${isH && isOwn ? `<div style="background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(245,158,11,.18));border:1px solid rgba(253,230,138,.45);border-radius:14px;padding:10px;margin:8px 0;"><div style="font-size:12.5px;font-weight:900;color:#fde68a;margin-bottom:6px;">👑 Nora Herald — Kirim Hadiah Diamond ke ID</div><div style="display:flex;gap:6px;margin-bottom:6px;"><input id="hr-tid" placeholder="ID Warga Tujuan (u_...)" style="flex:1.3;background:#12101c;border:1px solid #3b335c;border-radius:10px;padding:8px;color:#fff;font-size:13px;outline:none;"><input id="hr-amt" type="number" value="500000" style="flex:1;background:#12101c;border:1px solid #3b335c;border-radius:10px;padding:8px;color:#7dd3fc;font-weight:900;font-size:13px;outline:none;"></div><button id="hr-go" style="width:100%;background:linear-gradient(135deg,#f59e0b,#ec4899);border:none;color:#fff;border-radius:10px;padding:9px;font-weight:900;font-size:13px;cursor:pointer;">🎁 Kirim Pesan Klaim Diamond</button></div>` : ""}
+    ${isH && isOwn ? `<div style="background:linear-gradient(135deg,rgba(139,92,246,.22),rgba(245,158,11,.18));border:1px solid rgba(253,230,138,.45);border-radius:14px;padding:10px;margin:8px 0;"><div style="font-size:12.5px;font-weight:900;color:#fde68a;margin-bottom:6px;">👑 Nora Herald — Kirim Hadiah Diamond ke ID</div><div style="display:flex;gap:6px;margin-bottom:6px;"><input id="hr-tid" oninput="NORA_CHAT_MOD.cekTargetHerald(this.value)" placeholder="Tempel ID Warga (u_...)" style="flex:1.3;background:#12101c;border:1px solid #3b335c;border-radius:10px;padding:8px;color:#fff;font-size:13px;outline:none;"><input id="hr-amt" type="number" value="500000" style="flex:1;background:#12101c;border:1px solid #3b335c;border-radius:10px;padding:8px;color:#7dd3fc;font-weight:900;font-size:13px;outline:none;"></div><div id="hr-info" style="font-size:12px;color:#cbd5e1;margin-bottom:7px;padding:4px 6px;background:rgba(18,16,28,.65);border-radius:8px;">Ketik ID Warga untuk melihat Nickname penerima...</div><button type="button" onclick="NORA_CHAT_MOD.kirimHadiahHerald()" id="hr-go" style="width:100%;background:linear-gradient(135deg,#f59e0b,#ec4899);border:none;color:#fff;border-radius:10px;padding:9px;font-weight:900;font-size:13px;cursor:pointer;">🎁 Kirim Pesan Klaim Diamond</button></div>` : ""}
     <div id="dm-box" style="flex:1;overflow-y:auto;padding:12px 4px;display:flex;flex-direction:column;gap:10px;"></div>
     <div id="dm-typ" style="min-height:26px;padding:2px 6px;"></div>
     ${(!isH || isOwn) ? `<div style="display:flex;gap:8px;padding-top:8px;border-top:1px solid rgba(167,139,250,.14);"><input id="dm-inp" placeholder="${isH ? "Tulis info resmi..." : "Ketik pesan ke " + peer.nama + "..."}" style="flex:1;background:#181526;border:1px solid rgba(167,139,250,.32);border-radius:99px;padding:11px 16px;color:#fff;font-size:15px;outline:none;"><button id="dm-snd" class="btn-soft" style="padding:0 18px;font-size:14.5px;">Kirim</button></div>` : `<div style="text-align:center;font-size:12.5px;color:#a59ec2;padding:8px;">Saluran resmi satu arah dari Nora Herald ✦</div>`}
@@ -145,5 +145,56 @@ window.NORA_CHAT_MOD.syncPesan = async (u, peer, pairId) => {
     }).join("") : `<div style="text-align:center;color:#a59ec2;font-size:14px;margin-top:30px;">Mulai obrolan hangat dengan <b>${peer.nama}</b> 👋</div>`;
     if (msgs.length !== prev) { box.dataset.cnt = msgs.length; box.scrollTop = box.scrollHeight; }
   } catch (e) {}
+};
+Object.assign(window.NORA_APP, window.NORA_CHAT_MOD);
+window.NORA_CHAT_MOD._hrTargetUser = null;
+window.NORA_CHAT_MOD.cekTargetHerald = async (val) => {
+  const info = document.getElementById("hr-info"), tid = (val || "").trim();
+  window.NORA_CHAT_MOD._hrTargetUser = null;
+  if (!info) return;
+  if (tid.length < 4) { info.innerHTML = "Ketik ID Warga untuk melihat Nickname penerima..."; return; }
+  info.innerHTML = "⏳ Mencari Nickname warga...";
+  const FB = "https://firebasedatabase.app";
+  try {
+    const r = await fetch(`${FB}/users/${tid}.json?t=${Date.now()}`, { cache: "no-store" });
+    const d = await r.json();
+    if (d && d.nama) { window.NORA_CHAT_MOD._hrTargetUser = d; info.innerHTML = `<span style="color:#34d399;font-weight:900;">✅ Penerima: ${d.nama}</span> <span style="color:#7dd3fc;">(Saldo: ${Number(d.dm || 0).toLocaleString("id-ID")} 💎)</span>`; }
+    else { info.innerHTML = `<span style="color:#fb7185;font-weight:800;">❌ ID Warga tidak ditemukan</span>`; }
+  } catch (e) { info.innerHTML = "⚠️ Gagal mengecek ID"; }
+};
+window.NORA_CHAT_MOD.kirimHadiahHerald = async () => {
+  const tid = (document.getElementById("hr-tid")?.value || "").trim(), amt = Number(document.getElementById("hr-amt")?.value || 0);
+  if (!tid || amt <= 0) return NORA_APP.noraAlert("Data Belum Lengkap", "Masukkan ID Warga tujuan dan jumlah diamond yang valid.", "⚠️");
+  const FB = "https://firebasedatabase.app";
+  let target = window.NORA_CHAT_MOD._hrTargetUser;
+  if (!target || target.id !== tid) { try { const r = await fetch(`${FB}/users/${tid}.json?t=${Date.now()}`, { cache: "no-store" }); target = await r.json(); } catch (e) {} }
+  if (!target || !target.nama) return NORA_APP.noraAlert("ID Tidak Ditemukan", `Warga dengan ID <b>${tid}</b> belum terdaftar.`, "❌");
+  const ov = NORA_APP.buatModalBase();
+  ov.innerHTML = `<div class="card" style="width:100%;max-width:350px;border-color:rgba(253,230,138,.55);box-shadow:0 14px 36px rgba(245,158,11,.28);text-align:center;">
+    <div style="display:inline-block;background:rgba(245,158,11,.18);border:1px solid #f59e0b;color:#fde68a;font-size:10.5px;font-weight:900;padding:3px 10px;border-radius:99px;letter-spacing:.6px;margin-bottom:8px;">🛡️ VERIFIKASI 2 LANGKAH OWNER</div>
+    <div style="font-weight:900;font-size:16.5px;color:#f4f1fa;">Otorisasi Pengiriman Berlian</div>
+    <div style="background:#12101c;border:1px solid #322b4d;border-radius:14px;padding:11px;margin:10px 0;text-align:left;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px;padding-bottom:8px;border-bottom:1px dashed #2e284a;">
+        <div style="width:38px;height:38px;border-radius:50%;background:${target.grad || "linear-gradient(135deg,#8b5cf6,#ec4899)"};display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;">${target.nama[0]}</div>
+        <div><div style="font-weight:900;font-size:14.5px;color:#fff;">${target.nama}</div><div style="font-size:11px;color:#a59ec2;">${tid}</div></div>
+      </div>
+      <div style="background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);border-radius:10px;padding:8px 10px;text-align:center;">
+        <div style="font-size:11px;color:#a59ec2;font-weight:800;margin-bottom:2px;">TOTAL BINGKISAN DIKIRIM</div>
+        <div style="font-size:20px;font-weight:900;color:#7dd3fc;text-shadow:0 0 10px rgba(56,189,248,.45);">💎 ${amt.toLocaleString("id-ID")} DM</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Saldo penerima: ${Number(target.dm || 0).toLocaleString("id-ID")} → <b style="color:#34d399;">${(Number(target.dm || 0) + amt).toLocaleString("id-ID")} 💎</b></div>
+      </div>
+    </div>
+    <div style="font-size:12px;color:#cbd5e1;margin-bottom:6px;">Masukkan <b>4 Digit PIN Otorisasi Owner</b> untuk menyegel & mengirim:</div>
+    <input id="hr-2fa-pin" type="password" inputmode="numeric" maxlength="4" placeholder="• • • •" style="width:140px;text-align:center;letter-spacing:8px;font-size:20px;font-weight:900;background:#12101c;border:1.5px solid #f59e0b;border-radius:12px;padding:8px;color:#fde68a;outline:none;margin-bottom:12px;">
+    <div style="display:flex;gap:8px;"><button onclick="document.getElementById('nora-modal').remove()" style="flex:1;background:rgba(255,255,255,.08);border:none;color:#cbd5e1;border-radius:12px;padding:10px;font-weight:800;cursor:pointer;">Batal</button><button id="hr-2fa-ok" style="flex:1.4;background:linear-gradient(135deg,#f59e0b,#ec4899);border:none;color:#fff;border-radius:12px;padding:10px;font-weight:900;font-size:13px;cursor:pointer;">🔐 Sahkan & Kirim</button></div>
+  </div>`;
+  document.getElementById("hr-2fa-pin").focus();
+  document.getElementById("hr-2fa-ok").onclick = async () => {
+    if (document.getElementById("hr-2fa-pin").value.trim() !== "0904") { const i = document.getElementById("hr-2fa-pin"); i.style.borderColor = "#ef4444"; i.value = ""; i.style.animation = "pinShake .35s"; setTimeout(() => i.style.animation = "", 360); return; }
+    ov.remove(); const mid = "g_" + Date.now();
+    await fetch(`${FB}/dm_chats/herald_${tid}/${mid}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: mid, from: "nora_herald", text: `Halo ${target.nama}! Kamu menerima bingkisan resmi sebesar ${amt.toLocaleString("id-ID")} Diamond dari Nora Herald.`, giftDm: amt, claimed: false, ts: Date.now() }) });
+    await fetch(`${FB}/dm_inbox/${tid}/nora_herald.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ lastText: `🎁 Bingkisan ${amt.toLocaleString("id-ID")} 💎 menunggumu!`, ts: Date.now() }) });
+    NORA_APP.noraAlert("Segel Disahkan & Terkirim!", `Bingkisan resmi <b>${amt.toLocaleString("id-ID")} 💎</b> telah masuk ke saluran <b>Nora Herald</b> milik <b>${target.nama}</b>.`, "👑");
+  };
 };
 Object.assign(window.NORA_APP, window.NORA_CHAT_MOD);
