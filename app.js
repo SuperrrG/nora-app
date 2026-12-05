@@ -72,11 +72,19 @@
   function jalankanSplash() {
     if (!splash) return;
     if (splashTimer) clearTimeout(splashTimer);
+    splash.style.transition = "none";
+    splash.style.opacity = "0";
     splash.style.display = "flex";
-    splash.style.opacity = "1";
     splash.classList.remove("hide");
     splash.querySelectorAll("rect, line, div, span").forEach(el => {
-      el.style.animation = "none"; el.offsetHeight; el.style.animation = "";
+      el.style.animation = "none";
+    });
+    splash.offsetHeight;
+    splash.querySelectorAll("rect, line, div, span").forEach(el => {
+      el.style.animation = "";
+    });
+    requestAnimationFrame(() => {
+      splash.style.opacity = "1";
     });
     splashTimer = setTimeout(() => {
       splash.style.transition = "opacity .55s ease";
