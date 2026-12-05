@@ -318,3 +318,39 @@ window._preloadTigerFx = function () {
   return window._tigerActiveJob;
 };
 window._preloadTigerFx();
+
+
+window._pegasusDlPct = 0;
+window._pegasusRingHtml = function (pct) {
+  if (pct >= 100 || pct <= 0) return "👁️ Tes";
+  const deg = Math.round((pct / 100) * 360);
+  return `<span style="display:inline-flex;align-items:center;gap:4px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:conic-gradient(#fde047 ${deg}deg, rgba(255,255,255,.18) 0deg);font-size:7.5px;font-weight:900;color:#fff;"><span style="width:13px;height:13px;border-radius:50%;background:#181526;display:flex;align-items:center;justify-content:center;">${pct}</span></span><span>${pct}%</span></span>`;
+};
+window._updatePegasusBadges = function (pct) {
+  window._pegasusDlPct = pct;
+  document.querySelectorAll("button").forEach(btn => { const oc = btn.getAttribute("onclick") || ""; if (oc.includes("pratinjauEfek") && oc.includes("e14")) btn.innerHTML = window._pegasusRingHtml(pct); });
+};
+window._preloadPegasusFx = function () {
+  if (window._pegasusBlobUrl) { window._updatePegasusBadges(100); return Promise.resolve(window._pegasusBlobUrl); }
+  if (window._pegasusActiveJob) return window._pegasusActiveJob;
+  const vidUrl = "pegasus_rose.mp4";
+  window._pegasusActiveJob = (async () => {
+    try {
+      let blob = null;
+      if ("caches" in window) { const cache = await caches.open("nora-fx-permanent-v1"); const hit = await cache.match(vidUrl); if (hit) blob = await hit.blob(); }
+      if (!blob) {
+        window._updatePegasusBadges(1);
+        const res = await fetch(vidUrl); const total = Number(res.headers.get("content-length")) || 3016468;
+        if (res.body && res.body.getReader) {
+          const reader = res.body.getReader(), chunks = []; let got = 0;
+          while (true) { const { done, value } = await reader.read(); if (done) break; chunks.push(value); got += value.length; window._updatePegasusBadges(Math.min(99, Math.max(1, Math.round((got / total) * 100)))); }
+          blob = new Blob(chunks, { type: "video/mp4" });
+        } else { blob = await res.blob(); }
+        if (blob && blob.size > 100000 && "caches" in window) { const c = await caches.open("nora-fx-permanent-v1"); await c.put(vidUrl, new Response(blob, { headers: { "Content-Type": "video/mp4" } })); }
+      }
+      if (blob && blob.size > 100000) { window._pegasusBlobUrl = URL.createObjectURL(blob); window._updatePegasusBadges(100); } else { window._updatePegasusBadges(0); }
+    } catch (e) { window._updatePegasusBadges(0); } finally { window._pegasusActiveJob = null; }
+    return window._pegasusBlobUrl || vidUrl;
+  })();
+  return window._pegasusActiveJob;
+};
