@@ -439,7 +439,7 @@
     if (roomPoll) clearInterval(roomPoll);
     roomPoll = setInterval(renderRoomLive, 2200);
   }
-  window.NORA_APP = { noraAlert, buatModalBase,
+  window.NORA_APP = { noraAlert, buatModalBase, noraAlert, buatModalBase,
     klikKursi: async (rmId, idx) => {
       const u = getUser(); if (!u) return;
       const micOk = await ensureMicOnce();
