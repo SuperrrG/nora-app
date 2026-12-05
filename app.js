@@ -253,7 +253,8 @@
         return;
       }
       ov.remove();
-      if (initFx) { lastFxId = initFx.id; if (initFx.tipe === "tigercar" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarHarimauSupercar(initFx.user || u);
+      if (initFx) { lastFxId = initFx.id; if (initFx.tipe === "pegasusrose" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarPegasusMawar(initFx.user || u);
+        else if (initFx.tipe === "tigercar" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarHarimauSupercar(initFx.user || u);
         else if (initFx.tipe === "lotus" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarTerataiEmas(initFx.user || u);
         else if (initFx.tipe === "butterfly" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(initFx.user || u); else putarEfekTengah(initFx.judul, initFx.sub, initFx.ikon, initFx.tipe); }
       masukKeRoom(rmId);
@@ -311,12 +312,13 @@
       const welcome = document.getElementById("rm-welcome").value.trim() || "Selamat datang {nama} di ruang obrolan!";
       const rmId = "rm_" + Date.now();
       const entHost = u.eqEntrance ? CAT.ENTRANCES.find(x => x.id === u.eqEntrance) : null;
-      const initFx = entHost ? { id: "fx_" + Date.now(), ts: Date.now(), judul: `${u.nama} Memasuki Room!`, sub: `Efek Masuk: ${entHost.nama}`, ikon: entHost.ic, tipe: entHost.id === "e13" ? "tigercar" : entHost.id === "e12" ? "lotus" : (entHost.id === "e11" ? "butterfly" : (entHost.id === "e10" ? "tiger" : "vip")), user: { nama: u.nama, grad: u.grad, eqBorder: u.eqBorder } } : null;
+      const initFx = entHost ? { id: "fx_" + Date.now(), ts: Date.now(), judul: `${u.nama} Memasuki Room!`, sub: `Efek Masuk: ${entHost.nama}`, ikon: entHost.ic, tipe: entHost.id === "e14" ? "pegasusrose" : entHost.id === "e13" ? "tigercar" : entHost.id === "e12" ? "lotus" : (entHost.id === "e11" ? "butterfly" : (entHost.id === "e10" ? "tiger" : "vip")), user: { nama: u.nama, grad: u.grad, eqBorder: u.eqBorder } } : null;
       const rmData = { id: rmId, judul, genre, desc, welcome, hostId: u.id, hostNama: u.nama, members: { [u.id]: { id: u.id, nama: u.nama } }, seats: { s1: { ...u, muted: false } }, chats: [{ sender: "sys", text: `🎙️ ${desc}` }], updatedAt: Date.now() };
       if (initFx) rmData.liveFx = initFx;
       await fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rmData) });
       ov.remove();
-      if (initFx) { lastFxId = initFx.id; if (initFx.tipe === "tigercar" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarHarimauSupercar(initFx.user || u);
+      if (initFx) { lastFxId = initFx.id; if (initFx.tipe === "pegasusrose" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarPegasusMawar(initFx.user || u);
+        else if (initFx.tipe === "tigercar" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarHarimauSupercar(initFx.user || u);
         else if (initFx.tipe === "lotus" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarTerataiEmas(initFx.user || u);
         else if (initFx.tipe === "butterfly" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(initFx.user || u); else putarEfekTengah(initFx.judul, initFx.sub, initFx.ikon, initFx.tipe); }
       masukKeRoom(rmId);
@@ -347,7 +349,7 @@
         if (rm0.hostId === u.id) patchBody.hostOnline = true;
         if (u.eqEntrance) {
           const ent = CAT.ENTRANCES.find(x => x.id === u.eqEntrance);
-          if (ent) patchBody.liveFx = { id: "fx_" + Date.now(), ts: Date.now(), judul: `${u.nama} Memasuki Room!`, sub: `Efek Masuk: ${ent.nama}`, ikon: ent.ic, tipe: ent.id === "e13" ? "tigercar" : ent.id === "e12" ? "lotus" : (ent.id === "e11" ? "butterfly" : (ent.id === "e10" ? "tiger" : "vip")), user: { nama: u.nama, grad: u.grad, eqBorder: u.eqBorder } };
+          if (ent) patchBody.liveFx = { id: "fx_" + Date.now(), ts: Date.now(), judul: `${u.nama} Memasuki Room!`, sub: `Efek Masuk: ${ent.nama}`, ikon: ent.ic, tipe: ent.id === "e14" ? "pegasusrose" : ent.id === "e13" ? "tigercar" : ent.id === "e12" ? "lotus" : (ent.id === "e11" ? "butterfly" : (ent.id === "e10" ? "tiger" : "vip")), user: { nama: u.nama, grad: u.grad, eqBorder: u.eqBorder } };
         }
         await fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patchBody) });
       }
@@ -368,7 +370,8 @@
         if (minimizedRoom) { updateMiniOrb(rm); return; }
         if (rm.liveFx && rm.liveFx.id !== lastFxId && (!rm.liveFx.ts || (Date.now() - rm.liveFx.ts) < 7500)) {
           lastFxId = rm.liveFx.id;
-          if (rm.liveFx.tipe === "tigercar" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarHarimauSupercar(rm.liveFx.user || u);
+          if (rm.liveFx.tipe === "pegasusrose" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarPegasusMawar(rm.liveFx.user || u);
+          else if (rm.liveFx.tipe === "tigercar" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarHarimauSupercar(rm.liveFx.user || u);
           else if (rm.liveFx.tipe === "lotus" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarTerataiEmas(rm.liveFx.user || u);
           else if (rm.liveFx.tipe === "butterfly" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(rm.liveFx.user || u);
           else putarEfekTengah(rm.liveFx.judul, rm.liveFx.sub, rm.liveFx.ikon, rm.liveFx.tipe);
@@ -648,12 +651,14 @@
     },
     pratinjauEfek: async (id, btnEl) => {
       let u = getUser();
+      if (id === "e14" && window.NORA_CANVAS_FX) { window.NORA_CANVAS_FX.putarPegasusMawar(u || { nama: "Tamu" }); return; }
       if (id === "e13" && window.NORA_CANVAS_FX) { window.NORA_CANVAS_FX.putarHarimauSupercar(u || { nama: "Tamu" }); return; }
       if (!u && IS_OWNER_LINK) { try { const r = await fetch(`${FB_URL}/users/u_1796200208597.json`); u = await r.json(); } catch (e) {} }
       u = u || { nama: "Wizarddd", grad: "linear-gradient(135deg,#8b5cf6,#ec4899)", eqBorder: "" };
       const ent = CAT.ENTRANCES.find(x => x.id === id);
       if (!ent) return;
-      if (id === "e13" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarHarimauSupercar(u, btnEl || (typeof event !== "undefined" ? event.currentTarget : null));
+      if (id === "e14" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarPegasusMawar(u);
+      else if (id === "e13" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarHarimauSupercar(u, btnEl || (typeof event !== "undefined" ? event.currentTarget : null));
       else if (id === "e12" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarTerataiEmas(u);
       else if (id === "e11" && window.NORA_CANVAS_FX) window.NORA_CANVAS_FX.putarKupuNeon(u);
       else putarEfekTengah(`${u.nama} Memasuki Room!`, `Pratinjau Efek: ${ent.nama}`, ent.ic, id === "e10" ? "tiger" : "vip");
@@ -677,7 +682,7 @@
           <div class="nora-ic-float" style="height:44px;font-size:25px;">${e.ic}</div>
           <div style="font-size:11px;font-weight:800;text-align:center;line-height:1.2;">${e.nama}</div>
           <div style="display:flex;gap:4px;width:100%;margin-top:2px;">
-            <button onclick="NORA_APP.pratinjauEfek('${e.id}')" style="flex:1;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.42);color:#7dd3fc;border-radius:99px;padding:4px 0;font-size:10px;font-weight:900;cursor:pointer;">${e.id === "e13" && window._tigerRingHtml ? window._tigerRingHtml(window._tigerDlPct || 0) : "👁️ Tes"}</button>
+            <button onclick="NORA_APP.pratinjauEfek('${e.id}')" style="flex:1;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.42);color:#7dd3fc;border-radius:99px;padding:4px 0;font-size:10px;font-weight:900;cursor:pointer;">${e.id === "e14" && window._pegasusRingHtml ? window._pegasusRingHtml(window._pegasusDlPct || 0) : (e.id === "e13" && window._tigerRingHtml ? window._tigerRingHtml(window._tigerDlPct || 0) : "👁️ Tes")}</button>
             <button onclick="NORA_APP.beliItem('entrance','${e.id}',0,true)" style="flex:1;background:${pakai ? "rgba(253,224,71,.2)" : "rgba(52,211,153,.18)"};border:1px solid ${pakai ? "#fde047" : "#34d399"};color:${pakai ? "#fde047" : "#6ee7b7"};border-radius:99px;padding:4px 0;font-size:10px;font-weight:900;cursor:pointer;">${pakai ? "Lepas" : "Pakai"}</button>
           </div>
         </div>`;
@@ -707,7 +712,7 @@
       const entHTML = CAT.ENTRANCES.map(e => {
         const punya = u.owned.includes(e.id), pakai = u.eqEntrance === e.id;
         const ks = infoKasta(e); return `<div class="nora-rarity-card ${ks.cls}" style="position:relative;height:112px;border-radius:16px;padding:18px 6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;"><span style="position:absolute;top:5px;left:6px;background:${ks.bg};color:${ks.clr};font-size:8.5px;font-weight:900;padding:1.5px 6px;border-radius:6px;letter-spacing:.3px;z-index:4;">${ks.ikon} ${ks.nama}</span>
-          <button onclick="event.stopPropagation();NORA_APP.pratinjauEfek('${e.id}')" style="position:absolute;top:5px;right:5px;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;border-radius:99px;padding:4px 8px;font-size:10px;z-index:5;font-weight:900;cursor:pointer;">${e.id === "e13" && window._tigerRingHtml ? window._tigerRingHtml(window._tigerDlPct || 0) : "👁️ Tes"}</button>
+          <button onclick="event.stopPropagation();NORA_APP.pratinjauEfek('${e.id}')" style="position:absolute;top:5px;right:5px;background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.4);color:#7dd3fc;border-radius:99px;padding:4px 8px;font-size:10px;z-index:5;font-weight:900;cursor:pointer;">${e.id === "e14" && window._pegasusRingHtml ? window._pegasusRingHtml(window._pegasusDlPct || 0) : (e.id === "e13" && window._tigerRingHtml ? window._tigerRingHtml(window._tigerDlPct || 0) : "👁️ Tes")}</button>
           <div onclick="NORA_APP.beliItem('entrance','${e.id}',${e.dm})" style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;">
             <div class="nora-ic-float" style="height:46px;font-size:28px;">${e.ic}</div>
             <div style="font-size:11px;font-weight:800;line-height:1.2;text-align:center;">${e.nama}</div>
