@@ -841,14 +841,15 @@
     } else if (tab === "postingan") {
       mainEl.innerHTML = `<div class="card" style="text-align:center;padding:24px;">📝 Feed Postingan Cerita Teks</div>`;
     } else if (tab === "chat") {
-      mainEl.innerHTML = `<div class="card" style="text-align:center;padding:24px;">💬 Obrolan Pribadi 1-on-1</div>`;
+      if (!u) { mainEl.innerHTML = `<div class="card" style="text-align:center;padding:26px 16px;"><div style="font-weight:900;font-size:16px;margin-bottom:10px;">Masuk Dulu untuk Mengobrol</div><button class="btn-soft" onclick="NORA_APP.daftarAkun()">✨ Daftar / Masuk Akun</button></div>`; return; }
+      window.NORA_APP.renderChatHub(u);
     } else if (tab === "profil") {
       if (!u) { mainEl.innerHTML = `<div class="card" style="text-align:center;padding:26px 16px;"><div style="font-weight:900;font-size:15px;margin-bottom:10px;">Belum Memiliki Akun Nora</div><button class="btn-soft" onclick="NORA_APP.daftarAkun()">✨ Daftar Akun Sekarang</button></div>`; return; }
       const bObj = CAT.BORDERS.find(b => b.id === u.eqBorder);
       mainEl.innerHTML = `<div class="card" style="padding:20px 16px;text-align:center;">
         <div class="${bObj?.cls||""}" style="width:74px;height:74px;border-radius:50%;background:${u.grad};${bObj?.css||"border:2px solid #a78bfa;"}margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;">${u.nama[0]}</div>
         <div style="font-weight:900;font-size:17px;">${u.nama} <span style="font-size:12px;color:#38bdf8;">${u.gender === "Wanita" ? "♀" : "♂"} ${u.umur}</span></div>
-        <div style="font-size:11px;color:#a59ec2;margin-top:3px;">ID Warga: ${u.id}</div>
+        <div style="font-size:11px;color:#a59ec2;margin-top:3px;">ID Warga: ${u.id} <button onclick="NORA_APP.salinIdWarga('${u.id}')" style="background:rgba(139,92,246,.25);border:1px solid #a78bfa;color:#e9d5ff;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:800;cursor:pointer;margin-left:4px;">📋 Salin</button></div>
         <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px;">
           <span style="background:rgba(139,92,246,.16);border:1px solid rgba(167,139,250,.32);color:#e9d5ff;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:99px;">✨ Border: ${bObj ? bObj.nama : "Polos"}</span>
           <span style="background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.35);color:#7dd3fc;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:99px;">🦋 Efek Masuk: ${(CAT.ENTRANCES.find(x => x.id === u.eqEntrance)?.nama) || "Tidak Ada"}</span>
