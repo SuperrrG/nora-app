@@ -68,15 +68,35 @@
     };
   });
   const splash = document.getElementById("nora-splash");
+  let splashTimer = null;
   function jalankanSplash() {
     if (!splash) return;
+    if (splashTimer) clearTimeout(splashTimer);
+    splash.style.display = "flex";
+    splash.style.opacity = "1";
     splash.classList.remove("hide");
-    splash.querySelectorAll("rect, line, div").forEach(el => {
+    splash.querySelectorAll("rect, line, div, span").forEach(el => {
       el.style.animation = "none"; el.offsetHeight; el.style.animation = "";
     });
-    setTimeout(() => { splash.classList.add("hide"); tampilkanPinLock(); }, 5000);
+    splashTimer = setTimeout(() => {
+      splash.style.transition = "opacity .55s ease";
+      splash.style.opacity = "0";
+      splash.classList.add("hide");
+      setTimeout(() => { splash.style.display = "none"; }, 560);
+      tampilkanPinLock();
+    }, 6800);
   }
-  window.addEventListener("load", () => setTimeout(() => { if (splash) splash.classList.add("hide"); tampilkanPinLock(); }, 5000));
+  window.addEventListener("load", () => {
+    splashTimer = setTimeout(() => {
+      if (splash) {
+        splash.style.transition = "opacity .55s ease";
+        splash.style.opacity = "0";
+        splash.classList.add("hide");
+        setTimeout(() => { splash.style.display = "none"; }, 560);
+      }
+      tampilkanPinLock();
+    }, 6800);
+  });
   document.getElementById("btn-replay-splash").onclick = jalankanSplash;
 
   const GENRE_CFG = {
@@ -846,16 +866,7 @@
     const rmId = activeRoomId, u = getUser();
     if (rmId && u) fetch(`${FB_URL}/rooms/${rmId}.json`, { method: "DELETE", keepalive: true }).catch(()=>{});
   });
-  (function tutupSplash(){
-    const sp = document.getElementById("nora-splash");
-    if (sp) {
-      setTimeout(() => { sp.style.transition = "opacity .45s ease"; sp.style.opacity = "0"; setTimeout(() => { sp.style.display = "none"; }, 460); }, 1400);
-    }
-    const rep = document.getElementById("btn-replay-splash");
-    if (rep && sp) {
-      rep.onclick = () => { sp.style.display = "flex"; sp.style.opacity = "1"; setTimeout(() => { sp.style.opacity = "0"; setTimeout(() => { sp.style.display = "none"; }, 460); }, 1600); };
-    }
-  })();
+
   if (typeof initOwnerLink === "function") initOwnerLink();
   renderTab("beranda");
   document.querySelectorAll(".nav-item").forEach(btn => { btn.onclick = () => renderTab(btn.dataset.tab); });
