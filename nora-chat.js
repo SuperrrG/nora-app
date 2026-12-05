@@ -1,3 +1,4 @@
+const nora_svg = `<div class="nora-logo-shine" style="position:relative;overflow:hidden;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#f472b6);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(244,114,182,.38);border:1.5px solid rgba(253,230,138,.6);"><svg width="24" height="24" viewBox="0 0 64 64" fill="none"><rect x="12" y="12" width="8" height="40" rx="4" fill="#fff"/><line x1="25" y1="22" x2="25" y2="34" stroke="#FDE68A" stroke-width="5" stroke-linecap="round"/><line x1="32" y1="20" x2="32" y2="44" stroke="#fff" stroke-width="5" stroke-linecap="round"/><line x1="39" y1="30" x2="39" y2="42" stroke="#FDE68A" stroke-width="5" stroke-linecap="round"/><rect x="44" y="12" width="8" height="40" rx="4" fill="#fff"/></svg></div>`;
 window._noraChatPoll = null;
 window._noraPreviewOpen = false;
 window._noraChatQuery = "";
