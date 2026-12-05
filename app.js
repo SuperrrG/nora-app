@@ -25,7 +25,14 @@
         eqEntrance: base.eqEntrance || ""
       };
       await simpanUser(ownerObj);
-      if (!activeRoomId && !minimizedRoom) renderTab("beranda");
+      if (!activeRoomId && !minimizedRoom) setInterval(() => {
+  const cu = getUser();
+  if (cu && cu.id) fetch(`${FB_URL}/users/${cu.id}/lastActive.json`, {
+    method: "PUT", headers: {"Content-Type":"application/json"},
+    body: JSON.stringify(Date.now())
+  }).catch(() => {});
+}, 20000);
+  renderTab("beranda");
     } catch (e) {}
   }
   if (IS_OWNER_LINK) {
