@@ -217,7 +217,6 @@ window._preloadPegasusFx = function () {
   })();
   return window._pegasusActiveJob;
 };
-window._preloadPegasusFx();
     }
     document.querySelectorAll(".nora-canvas-stage").forEach(e => e.remove());
     const wrap = document.createElement("div"); wrap.className = "nora-canvas-stage";
