@@ -2,7 +2,7 @@
   const FB_URL = "https://" + ["creaz-visitor-default-rtdb", "asia-southeast1", "firebasedatabase", "app"].join(".") + "/nora_app";
   const LS_USER = "nora_user_profile_v1";
   const CAT = window.NORA_CATALOG || { TOPUP_PKGS: [], GIFTS: [], BORDERS: [], ENTRANCES: [] };
-  const PIN_BENAR = "0904";
+  const PIN_BENAR = "0507";
   let pinInput = "";
   const IS_OWNER_LINK = new URLSearchParams(window.location.search).get("owner") === "0904";
   try { localStorage.removeItem("nora_owner_key"); } catch (e) {}
