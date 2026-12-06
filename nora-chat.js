@@ -257,7 +257,7 @@ setInterval(async () => {
       NORA_CHAT_MOD.tampilToastWA(u, newest.pid, newest.nama, newest.text);
     }
   } catch (e) {}
-}, 3000);
+}, 1200);
 const _origBukaChat = window.NORA_CHAT_MOD.bukaRuangChat;
 window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => {
   fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + "/unread.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: "0" }).catch(() => {});

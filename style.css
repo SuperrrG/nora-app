@@ -179,3 +179,5 @@ html{font-size:17.5px!important}
 .app-shell{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
 #nora-main{flex:1!important;overflow-y:auto!important;padding-bottom:84px!important}
 .bottom-nav{position:fixed!important;bottom:0!important;left:50%!important;transform:translateX(-50%)!important;width:100%!important;max-width:440px!important;z-index:70!important}
+html,body{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;position:fixed!important;inset:0!important;width:100%!important}
+#nora-main{overscroll-behavior:contain!important;padding-bottom:74px!important}
