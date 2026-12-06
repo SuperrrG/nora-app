@@ -166,8 +166,10 @@ window.NORA_CHAT_MOD.syncPesan = async (u, peer, pairId) => {
     const m = await r.json();
     if (!m || m.claimed) return NORA_APP.noraAlert("Sudah Diklaim", "Hadiah diamond ini sudah pernah kamu klaim.", "✅");
     await fetch(FB_CHAT + "/dm_chats/" + ch + "/" + mid + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ claimed: true }) });
-    u.dm = (u.dm || 0) + Number(amt || 0); localStorage.setItem("nora_user_v1", JSON.stringify(u));
-    await fetch(FB_CHAT + "/users/" + u.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(u) });
+    const freshU = (window.NORA_APP && NORA_APP.getUser ? NORA_APP.getUser() : null) || u;
+    freshU.dm = Number(freshU.dm || 0) + Number(amt || 0);
+    if (window.NORA_APP && NORA_APP.simpanUser) { await NORA_APP.simpanUser(freshU); }
+    else { localStorage.setItem("nora_user_v1", JSON.stringify(freshU)); await fetch(FB_CHAT + "/users/" + freshU.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(freshU) }); }
     const dv = document.getElementById("nora-diamond-val"); if (dv) dv.textContent = Number(u.dm).toLocaleString("id-ID");
     NORA_APP.noraAlert("Hadiah Berhasil Diklaim!", "Saldo bertambah <b>+" + Number(amt).toLocaleString("id-ID") + " 💎 Diamond</b>.", "🎉");
     NORA_CHAT_MOD.syncPesan(u, { id: "nora_herald", nama: "Nora Herald", isHerald: true }, ch);
@@ -248,6 +250,7 @@ setInterval(async () => {
       if (tot > 0) { if (!b) { b = document.createElement("span"); b.className = "nora-nav-badge"; nav.appendChild(b); } b.textContent = tot > 99 ? "99+" : tot; }
       else if (b) b.remove();
     }
+    if (document.getElementById("ch-list") && !document.querySelector(".nora-chat-screen")) NORA_CHAT_MOD.muatList(u);
     if (document.getElementById("ch-list") && !document.querySelector(".nora-chat-screen")) NORA_CHAT_MOD.muatList(u);
     if (newest && !document.querySelector(".nora-chat-screen")) {
       window._noraLastNotifTs = newest.ts;
