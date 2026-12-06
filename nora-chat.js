@@ -264,3 +264,17 @@ window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => {
   _origBukaChat(u, peer);
 };
 Object.assign(window.NORA_APP, window.NORA_CHAT_MOD);
+(function () {
+  const syncKbHeight = () => {
+    const scr = document.querySelector(".nora-chat-screen");
+    if (!scr || !window.visualViewport) return;
+    scr.style.setProperty("height", window.visualViewport.height + "px", "important");
+    scr.style.setProperty("top", window.visualViewport.offsetTop + "px", "important");
+    const box = document.getElementById("dm-box");
+    if (box) box.scrollTop = box.scrollHeight;
+  };
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", syncKbHeight);
+    window.visualViewport.addEventListener("scroll", syncKbHeight);
+  }
+})();
