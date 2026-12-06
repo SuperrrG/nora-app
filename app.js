@@ -884,6 +884,7 @@
       window.NORA_APP.renderChatHub(u);
     } else if (tab === "profil") {
       if (!u) { mainEl.innerHTML = `<div class="card" style="text-align:center;padding:26px 16px;"><div style="font-weight:900;font-size:15px;margin-bottom:10px;">Belum Memiliki Akun Nora</div><button class="btn-soft" onclick="NORA_APP.daftarAkun()">✨ Daftar Akun Sekarang</button></div>`; return; }
+      if (window.NORA_PROFILE_MOD) { window.NORA_PROFILE_MOD.renderProfil(u); return; }
       const bObj = CAT.BORDERS.find(b => b.id === u.eqBorder);
       mainEl.innerHTML = `<div class="card" style="padding:20px 16px;text-align:center;">
         <div class="${bObj?.cls||""}" style="width:74px;height:74px;border-radius:50%;background:${u.grad};${bObj?.css||"border:2px solid #a78bfa;"}margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;">${u.nama[0]}</div>
