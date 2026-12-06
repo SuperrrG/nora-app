@@ -881,7 +881,7 @@
       mainEl.innerHTML = `<div class="card" style="text-align:center;padding:24px;">📝 Feed Postingan Cerita Teks</div>`;
     } else if (tab === "chat") {
       if (!u) { mainEl.innerHTML = `<div class="card" style="text-align:center;padding:26px 16px;"><div style="font-weight:900;font-size:16px;margin-bottom:10px;">Masuk Dulu untuk Mengobrol</div><button class="btn-soft" onclick="NORA_APP.daftarAkun()">✨ Daftar / Masuk Akun</button></div>`; return; }
-      window.NORA_APP.renderChatHub(u);
+      if (window.NORA_APP.renderChatHub) { window.NORA_APP.renderChatHub(u); } else if (window.NORA_CHAT_MOD) { window.NORA_CHAT_MOD.renderChatHub(u); }
     } else if (tab === "profil") {
       if (!u) { mainEl.innerHTML = `<div class="card" style="text-align:center;padding:26px 16px;"><div style="font-weight:900;font-size:15px;margin-bottom:10px;">Belum Memiliki Akun Nora</div><button class="btn-soft" onclick="NORA_APP.daftarAkun()">✨ Daftar Akun Sekarang</button></div>`; return; }
       if (window.NORA_PROFILE_MOD) { window.NORA_PROFILE_MOD.renderProfil(u); return; }

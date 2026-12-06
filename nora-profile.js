@@ -1,3 +1,33 @@
+const FB_PROF = "https://" + ["creaz-visitor-default-rtdb","asia-southeast1","firebasedatabase","app"].join(".") + "/nora_app";
+window.NORA_PROFILE_MOD = {
+  renderProfil: async (u) => {
+    const mainEl = document.getElementById("nora-main");
+    if (!mainEl) return;
+    const bObj = (window.NORA_CATALOG?.BORDERS || []).find(b => b.id === u.eqBorder);
+    const isW = u.gender === "Wanita";
+    const gClr = isW ? "#f472b6" : "#38bdf8";
+    const tgl = new Date(Number(String(u.id).replace(/\D/g, "").slice(0, 13)) || Date.now());
+    const bln = tgl.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+    mainEl.innerHTML =
+      '<div class="card" style="padding:0;overflow:hidden;border-color:rgba(167,139,250,.28);">' +
+        '<div style="height:96px;background:linear-gradient(135deg,#3b1d6e 0%,#6d28d9 48%,#be185d 100%);position:relative;"><div style="position:absolute;inset:0;background:radial-gradient(circle at 80% 25%,rgba(253,230,138,.3),transparent 55%);"></div></div>' +
+        '<div style="padding:0 16px 18px;position:relative;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:-40px;margin-bottom:10px;">' +
+            '<div class="' + (bObj?.cls || "") + '" style="width:78px;height:78px;border-radius:50%;background:' + u.grad + ';' + (bObj?.css || "border:3px solid #161422;") + 'display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.55);">' + u.nama[0] + '</div>' +
+            '<button onclick="NORA_PROFILE_MOD.bukaEditBio()" style="background:rgba(139,92,246,.22);border:1px solid rgba(167,139,250,.45);color:#e9d5ff;border-radius:99px;padding:6px 13px;font-size:12px;font-weight:800;cursor:pointer;">✏️ Edit Bio</button>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:6px;"><span style="font-weight:900;font-size:20px;color:#f4f1fa;">' + u.nama + '</span><span style="font-size:12.5px;font-weight:900;color:' + gClr + ';">' + (isW ? "♀" : "♂") + ' ' + u.umur + '</span></div>' +
+          '<div style="font-size:12px;color:#a59ec2;margin-top:3px;display:flex;align-items:center;gap:6px;"><span>ID Nora: <b style="color:#cbd5e1;">' + u.id + '</b></span><button onclick="NORA_APP.salinIdWarga(\'' + u.id + '\')" style="background:rgba(255,255,255,.08);border:none;color:#e9d5ff;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:800;cursor:pointer;">📋 Salin</button></div>' +
+          '<div onclick="NORA_PROFILE_MOD.bukaEditBio()" style="margin-top:9px;display:inline-block;background:rgba(255,255,255,.06);border:1px solid rgba(167,139,250,.2);border-radius:99px;padding:5px 12px;font-size:12.5px;color:' + (u.bio ? "#f4f1fa" : "#a59ec2") + ';cursor:pointer;">' + (u.bio ? "💬 " + u.bio : "+ Tambah Status / Bio singkat") + '</div>' +
+          '<div style="font-size:12px;color:#8e87ad;margin-top:9px;">📅 Bergabung ' + bln + '</div>' +
+          '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:9px;"><span style="background:rgba(139,92,246,.16);border:1px solid rgba(167,139,250,.3);color:#e9d5ff;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;">✨ ' + (bObj ? bObj.nama : "Border Polos") + '</span><span style="background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.32);color:#7dd3fc;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;">🦋 ' + ((window.NORA_CATALOG?.ENTRANCES || []).find(x => x.id === u.eqEntrance)?.nama || "Tanpa Efek Masuk") + '</span></div>' +
+          '<div id="prof-stats-row" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:15px;padding-top:13px;border-top:1px solid rgba(167,139,250,.15);text-align:center;"><div onclick="NORA_PROFILE_MOD.lihatDaftar(\'following\')" style="cursor:pointer;"><b id="st-ing" style="font-size:16px;color:#fff;">0</b> <span style="font-size:11.5px;color:#a59ec2;">Mengikuti</span></div><div onclick="NORA_PROFILE_MOD.lihatDaftar(\'followers\')" style="cursor:pointer;"><b id="st-ers" style="font-size:16px;color:#fff;">0</b> <span style="font-size:11.5px;color:#a59ec2;">Pengikut</span></div><div onclick="NORA_PROFILE_MOD.lihatDaftar(\'visitors\')" style="position:relative;cursor:pointer;"><span id="st-vis-new" style="display:none;position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:#7c3aed;color:#fff;font-size:9.5px;font-weight:900;padding:1px 6px;border-radius:99px;">+0</span><b id="st-vis" style="font-size:16px;color:#fff;">0</b> <span style="font-size:11.5px;color:#a59ec2;">Dikunjungi</span></div><div><b id="st-rm" style="font-size:16px;color:#fff;">0</b> <span style="font-size:11.5px;color:#a59ec2;">Room</span></div></div>' +
+          '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:15px;"><button class="btn-soft" style="padding:9px 4px!important;font-size:12px!important;white-space:nowrap;" onclick="NORA_APP.daftarAkun()">Edit Profil</button><button onclick="NORA_APP.bukaTas()" style="background:rgba(139,92,246,.24);border:1px solid rgba(167,139,250,.5);color:#e9d5ff;border-radius:99px;padding:9px 4px;font-size:12px;font-weight:900;white-space:nowrap;cursor:pointer;">🎒 Tas (' + (u.owned || []).length + ')</button><button onclick="NORA_APP.bukaToko()" style="background:rgba(253,230,138,.15);border:1px solid rgba(253,230,138,.45);color:#fde68a;border-radius:99px;padding:9px 4px;font-size:12px;font-weight:900;white-space:nowrap;cursor:pointer;">🛍️ Toko</button></div>' +
+        '</div>' +
+      '</div>';
+    NORA_PROFILE_MOD.muatStatistik(u.id);
+  }
+};
 window.NORA_PROFILE_MOD.muatStatistik = async (uid) => {
   try {
     const [rSoc, rRm] = await Promise.all([
