@@ -32,6 +32,21 @@
     body: JSON.stringify(Date.now())
   }).catch(() => {});
 }, 20000);
+    async function syncUserServer() {
+    const u = getUser();
+    if (!u || !u.id || IS_OWNER_LINK) return;
+    try {
+      const r = await fetch(`${FB_URL}/users/${u.id}.json?t=${Date.now()}`, { cache: "no-store" });
+      const srv = await r.json();
+      if (srv && srv.id && (Number(srv.dm || 0) !== Number(u.dm || 0) || (srv.owned || []).length !== (u.owned || []).length)) {
+        const merged = { ...u, ...srv, dm: Number(srv.dm || 0), owned: srv.owned || u.owned || [] };
+        localStorage.setItem(LS_USER, JSON.stringify(merged));
+        animasiAngkaDM(merged.dm);
+      }
+    } catch (e) {}
+  }
+  syncUserServer();
+  setInterval(syncUserServer, 12000);
   renderTab("beranda");
     } catch (e) {}
   }
