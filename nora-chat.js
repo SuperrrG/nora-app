@@ -44,7 +44,7 @@ window.NORA_CHAT_MOD.renderChatHub = async (u) => {
       <button id="ch-sclr" style="background:rgba(244,114,182,.2);border:1px solid #f472b6;color:#fbcfe8;border-radius:12px;padding:0 12px;font-weight:800;font-size:13px;">Tutup</button>
     </div>
     <div id="ch-strip" style="display:${window._noraPreviewOpen ? "flex" : "none"};gap:10px;overflow-x:auto;padding:10px 2px 4px;"></div>
-  </div><div id="ch-list" style="display:flex;flex-direction:column;gap:4px;"><div style="text-align:center;padding:20px;color:#a59ec2;font-size:14px;">Memuat obrolan...</div>${hrUnrd > 0 ? `<span class="nora-row-badge">${hrUnrd}</span>` : ""}</div>`;
+  </div><div id="ch-list" style="display:flex;flex-direction:column;gap:4px;"><div style="text-align:center;padding:20px;color:#a59ec2;font-size:14px;">Memuat obrolan...</div></div>`;
   const pop = document.getElementById("ch-pop");
   document.getElementById("ch-menu-btn").onclick = (e) => { e.stopPropagation(); pop.style.display = pop.style.display === "none" ? "block" : "none"; };
   document.addEventListener("click", () => { if (pop) pop.style.display = "none"; }, { once: true });
