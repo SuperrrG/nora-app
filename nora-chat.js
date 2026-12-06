@@ -169,7 +169,7 @@ window.NORA_CHAT_MOD.syncPesan = async (u, peer, pairId) => {
     const freshU = (window.NORA_APP && NORA_APP.getUser ? NORA_APP.getUser() : null) || u;
     freshU.dm = Number(freshU.dm || 0) + Number(amt || 0);
     if (window.NORA_APP && NORA_APP.simpanUser) { await NORA_APP.simpanUser(freshU); }
-    else { localStorage.setItem("nora_user_v1", JSON.stringify(freshU)); await fetch(FB_CHAT + "/users/" + freshU.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(freshU) }); }
+    else { localStorage.setItem("nora_user_profile_v1", JSON.stringify(freshU)); await fetch(FB_CHAT + "/users/" + freshU.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(freshU) }); }
     const dv = document.getElementById("nora-diamond-val"); if (dv) dv.textContent = Number(u.dm).toLocaleString("id-ID");
     NORA_APP.noraAlert("Hadiah Berhasil Diklaim!", "Saldo bertambah <b>+" + Number(amt).toLocaleString("id-ID") + " 💎 Diamond</b>.", "🎉");
     NORA_CHAT_MOD.syncPesan(u, { id: "nora_herald", nama: "Nora Herald", isHerald: true }, ch);
@@ -208,7 +208,7 @@ window.NORA_CHAT_MOD.kirimBalasToast = async (tid, tnama) => {
   const inp = document.getElementById("wa-toast-inp");
   const txt = (inp ? inp.value : "").trim();
   if (!txt) return;
-  const u = window.NORA_APP && window.NORA_APP._curU ? window.NORA_APP._curU : JSON.parse(localStorage.getItem("nora_user_v1") || "null");
+  const u = window.NORA_APP && window.NORA_APP._curU ? window.NORA_APP._curU : JSON.parse(localStorage.getItem("nora_user_profile_v1") || "null");
   if (!u || !u.id) return;
   document.querySelectorAll(".nora-wa-toast").forEach(e => e.remove());
   const pairId = [u.id, tid].sort().join("_"), mid = "m_" + Date.now(), ts = Date.now();
@@ -233,7 +233,7 @@ window.NORA_CHAT_MOD.tampilToastWA = (u, pid, nama, text) => {
   setTimeout(() => { if (el.parentNode && document.activeElement?.id !== "wa-toast-inp") el.remove(); }, 7500);
 };
 setInterval(async () => {
-  const u = (window.NORA_APP && window.NORA_APP._curU) || JSON.parse(localStorage.getItem("nora_user_v1") || "null");
+  const u = (window.NORA_APP && window.NORA_APP._curU) || JSON.parse(localStorage.getItem("nora_user_profile_v1") || "null");
   if (!u || !u.id) return;
   try {
     const r = await fetch(FB_CHAT + "/dm_inbox/" + u.id + ".json?t=" + Date.now(), { cache: "no-store" });

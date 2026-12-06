@@ -162,6 +162,23 @@
     };
     return { nama: k, ...(map[k] || map.Spesial) };
   }
+  
+  async function noraSyncAllUsers() {
+    const u = getUser();
+    if (!u || !u.id) return;
+    try {
+      const r = await fetch(`${FB_URL}/users/${u.id}.json?t=${Date.now()}`, { cache: "no-store" });
+      const srv = await r.json();
+      if (srv && srv.id && Number(srv.dm || 0) !== Number(u.dm || 0)) {
+        const merged = { ...u, ...srv, dm: Number(srv.dm || 0) };
+        localStorage.setItem(LS_USER, JSON.stringify(merged));
+        animasiAngkaDM(merged.dm);
+      }
+    } catch (e) {}
+  }
+  noraSyncAllUsers();
+  setInterval(noraSyncAllUsers, 6000);
+
   function getUser() {
     try {
       const u = JSON.parse(localStorage.getItem(LS_USER) || "null");
