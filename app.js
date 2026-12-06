@@ -114,19 +114,19 @@
       splash.classList.add("hide");
       setTimeout(() => { splash.style.display = "none"; }, 560);
       tampilkanPinLock();
-    }, 6800);
+    }, 2400);
   }
-  window.addEventListener("load", () => {
-    splashTimer = setTimeout(() => {
-      if (splash) {
-        splash.style.transition = "opacity .55s ease";
-        splash.style.opacity = "0";
-        splash.classList.add("hide");
-        setTimeout(() => { splash.style.display = "none"; }, 560);
-      }
-      tampilkanPinLock();
-    }, 6800);
-  });
+  function tutupSplashCepat() {
+    const sp = document.getElementById("nora-splash");
+    if (sp && sp.style.display !== "none") {
+      sp.style.transition = "opacity .45s ease";
+      sp.style.opacity = "0";
+      sp.classList.add("hide");
+      setTimeout(() => { sp.style.display = "none"; }, 460);
+    }
+    tampilkanPinLock();
+  }
+  setTimeout(tutupSplashCepat, 2400);
   document.getElementById("btn-replay-splash").onclick = jalankanSplash;
 
   const GENRE_CFG = {
