@@ -123,7 +123,7 @@ window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => {
     if (!txt) return; const mid = "m_" + Date.now();
     fetch(`${FB_CHAT}/dm_typing/${pairId}/${u.id}.json`, { method: "DELETE" }).catch(() => {});
     await fetch(`${FB_CHAT}/dm_chats/${pairId}/${mid}.json`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ id: mid, from: isH ? "nora_herald" : u.id, text: txt, ts: Date.now() }) });
-    if (!isH) { const ts = Date.now(), pv = txt === "WAVE" ? "👋 Melambaikan tangan" : txt; await Promise.all([fetch(`${FB_CHAT}/dm_inbox/${u.id}/${peer.id}.json`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, ts }) }), fetch(`${FB_CHAT}/dm_inbox/${peer.id}/${u.id}.json`, { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: u.nama, lastText: pv, ts, unread: (window._noraPeerUnrd || 0) + 1 }) })]); }
+    if (!isH) { const ts = Date.now(), pv = txt === "WAVE" ? "👋 Melambaikan tangan" : txt; await Promise.all([fetch(`${FB_CHAT}/dm_inbox/${u.id}/${peer.id}.json`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, ts }) }), fetch(FB_CHAT + "/dm_inbox/" + peer.id + "/" + u.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: u.nama, lastText: pv, ts, unread: 1 }) })]); }
     NORA_CHAT_MOD.syncPesan(u, peer, pairId);
   };
   scr.querySelectorAll(".dm-qbtn").forEach(b => { b.onclick = () => kirimTeks(b.dataset.q); });
@@ -248,6 +248,7 @@ setInterval(async () => {
       if (tot > 0) { if (!b) { b = document.createElement("span"); b.className = "nora-nav-badge"; nav.appendChild(b); } b.textContent = tot > 99 ? "99+" : tot; }
       else if (b) b.remove();
     }
+    if (document.getElementById("ch-list") && !document.querySelector(".nora-chat-screen")) NORA_CHAT_MOD.muatList(u);
     if (newest && !document.querySelector(".nora-chat-screen")) {
       window._noraLastNotifTs = newest.ts;
       NORA_CHAT_MOD.tampilToastWA(u, newest.pid, newest.nama, newest.text);
