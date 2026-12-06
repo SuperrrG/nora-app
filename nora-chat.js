@@ -70,6 +70,8 @@ window.NORA_CHAT_MOD.muatStrip = async () => {
 };
 window.NORA_CHAT_MOD.muatList = async (u) => {
   const wrap = document.getElementById("ch-list"); if (!wrap) return;
+  const cKey = "nora_chat_cache_" + u.id;
+  if (localStorage.getItem(cKey)) wrap.innerHTML = localStorage.getItem(cKey);
   const isOwn = new URLSearchParams(location.search).get("owner") === "0904";
   const selfIds = new Set([u.id, ...(isOwn ? ["u_1796200208597"] : [])]);
   let users = {}, inbox = {};
@@ -93,7 +95,9 @@ window.NORA_CHAT_MOD.muatList = async (u) => {
     const gBadge = p.gender ? `<span style="font-size:12px;font-weight:800;padding:1px 7px;border-radius:99px;background:${isW ? "rgba(244,114,182,.18)" : "rgba(56,189,248,.16)"};color:${isW ? "#f472b6" : "#38bdf8"};">${isW ? "♀" : "♂"} ${p.umur || ""}</span>` : "";
     rows += `<div class="chat-row-item" onclick='NORA_APP.bukaRuangChat(NORA_APP._curU,${JSON.stringify({ id: p.id, nama: p.nama, grad: p.grad || "linear-gradient(135deg,#8b5cf6,#ec4899)" })})'><div style="width:50px;height:50px;border-radius:50%;background:${p.grad || "#8b5cf6"};display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#fff;flex-shrink:0;">${(p.nama || "W")[0]}</div><div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;"><span style="font-weight:900;font-size:16.5px;color:#f4f1fa;">${p.nama}</span>${gBadge}</div><div style="font-size:14px;color:#a59ec2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${last}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">${unrd > 0 ? `<span class="nora-row-badge">${unrd}</span>` : `<span style="font-size:12px;color:#f472b6;font-weight:800;">Chat ›</span>`}</div></div>`;
   });
-  wrap.innerHTML = herald + (rows || `<div style="text-align:center;padding:24px 12px;color:#a59ec2;font-size:14.5px;">Belum ada rekomendasi lawan jenis. Ketuk ikon <b>≡</b> di kiri atas untuk menambah teman lewat ID!</div>`);
+  const finalHtml = herald + (rows || `<div style="text-align:center;padding:24px 12px;color:#a59ec2;font-size:14.5px;">Belum ada rekomendasi lawan jenis. Ketuk ikon <b>≡</b> di kiri atas untuk menambah teman lewat ID!</div>`);
+  wrap.innerHTML = finalHtml;
+  try { localStorage.setItem(cKey, finalHtml); } catch (e) {}
 };
 window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => {
   if (window._noraChatPoll) { clearInterval(window._noraChatPoll); window._noraChatPoll = null; }
