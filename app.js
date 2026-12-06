@@ -861,9 +861,10 @@
           <span style="background:rgba(139,92,246,.16);border:1px solid rgba(167,139,250,.32);color:#e9d5ff;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:99px;">✨ Border: ${bObj ? bObj.nama : "Polos"}</span>
           <span style="background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.35);color:#7dd3fc;font-size:10.5px;font-weight:800;padding:4px 10px;border-radius:99px;">🦋 Efek Masuk: ${(CAT.ENTRANCES.find(x => x.id === u.eqEntrance)?.nama) || "Tidak Ada"}</span>
         </div>
-        <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;">
-          <button class="btn-soft" style="padding:8px 16px;font-size:12px;" onclick="NORA_APP.daftarAkun()">Edit Profil</button>
-          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button onclick="NORA_APP.bukaTas()" style="background:rgba(139,92,246,.24);border:1px solid rgba(167,139,250,.5);color:#e9d5ff;border-radius:99px;padding:8px 16px;font-size:12px;font-weight:900;cursor:pointer;">🎒 Tas Saya (${(u.owned||[]).length})</button><button onclick="NORA_APP.bukaToko()" style="background:rgba(253,230,138,.15);border:1px solid rgba(253,230,138,.45);color:#fde68a;border-radius:99px;padding:8px 16px;font-size:12px;font-weight:900;cursor:pointer;">Buka Toko</button></div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:15px;">
+          <button class="btn-soft" style="padding:9px 4px!important;font-size:12px!important;white-space:nowrap;" onclick="NORA_APP.daftarAkun()">Edit Profil</button>
+          <button onclick="NORA_APP.bukaTas()" style="background:rgba(139,92,246,.24);border:1px solid rgba(167,139,250,.5);color:#e9d5ff;border-radius:99px;padding:9px 4px;font-size:12px;font-weight:900;white-space:nowrap;cursor:pointer;">🎒 Tas (${(u.owned||[]).length})</button>
+          <button onclick="NORA_APP.bukaToko()" style="background:rgba(253,230,138,.15);border:1px solid rgba(253,230,138,.45);color:#fde68a;border-radius:99px;padding:9px 4px;font-size:12px;font-weight:900;white-space:nowrap;cursor:pointer;">🛍️ Toko</button>
         </div>
       </div>`;
     }
