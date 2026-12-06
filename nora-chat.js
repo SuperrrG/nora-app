@@ -156,8 +156,9 @@ window.NORA_CHAT_MOD.syncPesan = async (u, peer, pairId) => {
         const tick = mine ? (m.read ? ' <span title="Dibaca" style="color:#f0abfc;font-weight:900;text-shadow:0 0 8px rgba(217,70,239,.95);letter-spacing:-2px;margin-left:3px;">✓✓</span>' : ' <span title="Terkirim" style="color:rgba(233,213,255,.45);font-weight:800;letter-spacing:-2px;margin-left:3px;">✓✓</span>') : "";
         const av = !mine ? '<div style="width:32px;height:32px;border-radius:50%;background:' + (isH ? "linear-gradient(135deg,#8b5cf6,#f59e0b)" : (peer.grad || "#8b5cf6")) + ';display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;flex-shrink:0;">' + (isH ? "✦" : (peer.nama || "W")[0]) + '</div>' : "";
         if (m.text === "WAVE") return '<div style="display:flex;align-items:flex-end;gap:8px;justify-content:' + (mine ? "flex-end" : "flex-start") + ';">' + av + '<div><span class="nora-wave-anim">👋</span><div style="font-size:11px;color:#94a3b8;">' + jam + tick + '</div></div></div>';
+        const shopBtn = m.openShop ? '<button onclick="document.querySelectorAll(\'.nora-chat-screen\').forEach(e=>e.remove());NORA_APP.bukaToko()" style="width:100%;margin-top:8px;padding:9px;border-radius:10px;background:linear-gradient(135deg,#8b5cf6,#ec4899);border:none;color:#fff;font-size:13.5px;font-weight:900;cursor:pointer;">🛍️ Intip Efek di Toko</button>' : "";
         const gBtn = m.giftDm ? (m.claimed ? '<div style="margin-top:8px;padding:8px;border-radius:10px;background:rgba(52,211,153,.16);border:1px solid #34d399;color:#6ee7b7;font-size:13px;font-weight:900;text-align:center;">✅ Sudah Diklaim (+' + Number(m.giftDm).toLocaleString("id-ID") + ' 💎)</div>' : '<button onclick="NORA_CHAT_MOD.klaimDm(NORA_APP._curU,\'' + m.id + '\',' + m.giftDm + ')" style="width:100%;margin-top:8px;padding:10px;border-radius:10px;background:linear-gradient(135deg,#f59e0b,#ec4899);border:none;color:#fff;font-size:14px;font-weight:900;cursor:pointer;">🎁 Klaim ' + Number(m.giftDm).toLocaleString("id-ID") + ' 💎 Diamond</button>') : "";
-        return '<div style="display:flex;align-items:flex-end;gap:8px;justify-content:' + (mine ? "flex-end" : "flex-start") + ';">' + av + '<div style="max-width:78%;padding:11px 15px;border-radius:' + (mine ? "18px 18px 4px 18px" : "18px 18px 18px 4px") + ';background:' + (mine ? "linear-gradient(135deg,#8b5cf6,#ec4899)" : (isH ? "linear-gradient(135deg,#251d3a,#352136)" : "#1f1c30")) + ';border:1px solid ' + (mine ? "rgba(255,255,255,.18)" : (isH ? "rgba(253,230,138,.45)" : "rgba(167,139,250,.2)")) + ';color:#fff;font-size:15.5px;line-height:1.45;"><div>' + m.text + '</div>' + gBtn + '<div style="font-size:11px;opacity:.72;text-align:right;margin-top:4px;">' + jam + tick + '</div></div></div>';
+        return '<div style="display:flex;align-items:flex-end;gap:8px;justify-content:' + (mine ? "flex-end" : "flex-start") + ';">' + av + '<div style="max-width:78%;padding:11px 15px;border-radius:' + (mine ? "18px 18px 4px 18px" : "18px 18px 18px 4px") + ';background:' + (mine ? "linear-gradient(135deg,#8b5cf6,#ec4899)" : (isH ? "linear-gradient(135deg,#251d3a,#352136)" : "#1f1c30")) + ';border:1px solid ' + (mine ? "rgba(255,255,255,.18)" : (isH ? "rgba(253,230,138,.45)" : "rgba(167,139,250,.2)")) + ';color:#fff;font-size:15.5px;line-height:1.45;"><div>' + m.text + '</div>' + gBtn + shopBtn + '<div style="font-size:11px;opacity:.72;text-align:right;margin-top:4px;">' + jam + tick + '</div></div></div>';
       }).join("") : '<div style="text-align:center;color:#a59ec2;font-size:14.5px;margin-top:40px;">Mulai obrolan hangat dengan <b>' + peer.nama + '</b> 👋</div>';
       box.scrollTop = box.scrollHeight;
     } catch (e) {}
@@ -280,3 +281,45 @@ Object.assign(window.NORA_APP, window.NORA_CHAT_MOD);
     window.visualViewport.addEventListener("scroll", syncKbHeight);
   }
 })();
+window.NORA_CHAT_MOD.cekAutoHerald = async () => {
+  const u = (window.NORA_APP && window.NORA_APP._curU) || JSON.parse(localStorage.getItem("nora_user_profile_v1") || "null");
+  if (!u || !u.id) return;
+  const now = new Date(), jam = now.getHours();
+  const tgl = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+  const idx = now.getDate() % 4;
+  const tipsList = [
+    "💡 Tips Pagi Nora: Ketuk tombol '📋 Salin' di halaman Profil untuk membagikan ID Nora kamu ke teman baru agar bisa langsung chat 1-on-1!",
+    "💡 Tips Pagi Nora: Lagi bosan sendirian? Masuk ke tab 'Ruang Obrolan' dan gabung obrolan suara santai bareng warga Nora lainnya!",
+    "💡 Tips Pagi Nora: Kamu bisa mengintip siapa saja yang mengunjungi profilmu lewat angka 'Dikunjungi' di halaman Profil lho!",
+    "💡 Tips Pagi Nora: Gunakan tombol sapaan cepat '👋 Lambai' di ruang obrolan untuk menyapa kenalan baru dengan animasi seru!"
+  ];
+  const promoList = [
+    "✨ Sorotan Efek Baru: Tampil memukau saat masuk room dengan 'Pangeran Pegasus & Putri Mawar' — lengkap dengan sayap mengepak dan hujan kelopak mawar!",
+    "🔥 Efek Sultan Populer: 'Harimau Api & Supercar' hadir dengan auman garang dan bingkai mahkota emas menyala setiap kali kamu memasuki room!",
+    "🪷 Koleksi Estetik: Coba efek masuk 'Teratai Emas Bercahaya' atau 'Kupu-Kupu Neon Kosmik' di Toko untuk membuat kehadiranmu makin berkelas!",
+    "👑 Gaya Sultan Nora: Lengkapi profilmu dengan Border Eksklusif dan Efek Masuk Sultan di Toko agar namamu bersinar di setiap obrolan!"
+  ];
+  const tugas = [];
+  if (jam >= 9) tugas.push({ key: tgl + "_09", text: tipsList[idx], shop: false });
+  if (jam >= 15) tugas.push({ key: tgl + "_15", text: promoList[idx], shop: true });
+  for (const t of tugas) {
+    const lsKey = "nora_hr_sent_" + u.id + "_" + t.key;
+    if (localStorage.getItem(lsKey)) continue;
+    localStorage.setItem(lsKey, "1");
+    const mid = "auto_" + t.key;
+    try {
+      const chk = await fetch(FB_CHAT + "/dm_chats/herald_" + u.id + "/" + mid + ".json?t=" + Date.now(), { cache: "no-store" });
+      if (await chk.json()) continue;
+      await fetch(FB_CHAT + "/dm_chats/herald_" + u.id + "/" + mid + ".json", {
+        method: "PUT", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ id: mid, from: "nora_herald", text: t.text, openShop: t.shop, ts: Date.now() })
+      });
+      await fetch(FB_CHAT + "/dm_inbox/" + u.id + "/nora_herald.json", {
+        method: "PUT", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ nama: "Nora Herald", lastText: t.text, ts: Date.now(), unread: 1 })
+      });
+    } catch (e) {}
+  }
+};
+setTimeout(() => { if (window.NORA_CHAT_MOD) NORA_CHAT_MOD.cekAutoHerald(); }, 2500);
+setInterval(() => { if (window.NORA_CHAT_MOD) NORA_CHAT_MOD.cekAutoHerald(); }, 60000);
