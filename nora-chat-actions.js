@@ -14,53 +14,34 @@ window.NORA_CHAT_ACT = {
     el.oncontextmenu = (e) => { e.preventDefault(); fn(); };
   }
 };
-window.NORA_CHAT_ACT.bukaMenuBubble = (pairId, m, peerName) => {
+window.NORA_CHAT_ACT.bukaMenuBubble = (pairId, m, peerName, rowEl) => {
   const u = NORA_APP.getUser(); if (!u || !m) return;
+  document.querySelectorAll(".nora-ctx-pill,.nora-ctx-bg").forEach(e => e.remove());
   const ic = NORA_CHAT_IC, mine = m.from === u.id, isPulled = !!m.pulled;
-  const ov = NORA_APP.buatModalBase();
-  const btn = (id, svg, lbl, clr) => '<button id="' + id + '" style="display:flex;align-items:center;gap:11px;width:100%;background:#181526;border:1px solid rgba(167,139,250,.18);color:' + (clr || "#f4f1fa") + ';border-radius:13px;padding:11px 14px;font-weight:800;font-size:14px;cursor:pointer;">' + svg + '<span>' + lbl + '</span></button>';
-  ov.innerHTML = '<div class="card" style="width:100%;max-width:320px;display:flex;flex-direction:column;gap:8px;border-color:rgba(167,139,250,.38);">' +
-    '<div style="font-weight:900;font-size:15px;text-align:center;color:#e9d5ff;margin-bottom:2px;">Opsi Pesan</div>' +
-    (!isPulled ? btn("ca-rep", ic.reply, "Balas Pesan") : "") +
-    (!isPulled ? btn("ca-cpy", ic.copy, "Salin Teks") : "") +
-    btn("ca-sts", ic.info, "Status Pesan") +
-    btn("ca-del", ic.trash, "Hapus untuk Saya", "#fda4af") +
-    (mine && !isPulled ? btn("ca-pul", ic.undo, "Tarik Pesan", "#fde68a") : "") +
-    '<button onclick="document.getElementById(\'nora-modal\').remove()" style="background:rgba(255,255,255,.07);border:none;color:#a59ec2;border-radius:12px;padding:9px;font-weight:800;">Batal</button></div>';
+  const bg = document.createElement("div"); bg.className = "nora-ctx-bg";
+  bg.style.cssText = "position:fixed;inset:0;z-index:9990;background:transparent;";
+  bg.onclick = () => { bg.remove(); pill.remove(); if (rowEl) rowEl.style.transform = ""; };
+  const pill = document.createElement("div"); pill.className = "nora-ctx-pill";
+  const r = rowEl ? rowEl.getBoundingClientRect() : { top: 240, bottom: 280 };
+  const topPos = r.top > 130 ? Math.max(66, r.top - 56) : Math.min(window.innerHeight - 130, r.bottom + 8);
+  pill.style.cssText = "position:fixed;top:" + topPos + "px;" + (mine ? "right:14px;" : "left:48px;") + "background:rgba(28,24,44,.97);backdrop-filter:blur(14px);border:1px solid rgba(167,139,250,.38);border-radius:16px;padding:6px 8px;display:flex;align-items:center;gap:4px;z-index:9991;box-shadow:0 12px 30px rgba(0,0,0,.6);animation:noraMsgPop .16s ease;";
+  if (rowEl) { rowEl.style.transition = "transform .15s ease"; rowEl.style.transform = "scale(1.02)"; }
+  const item = (id, svg, lbl, clr) => '<button id="' + id + '" style="display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:' + (clr || "#f4f1fa") + ';padding:5px 8px;border-radius:10px;font-size:10.5px;font-weight:800;cursor:pointer;">' + svg + '<span>' + lbl + '</span></button>';
+  pill.innerHTML = (!isPulled ? item("ca-rep", ic.reply, "Balas") + item("ca-cpy", ic.copy, "Salin") : "") + item("ca-sts", ic.info, "Status") + item("ca-del", ic.trash, "Hapus", "#fda4af") + (mine && !isPulled ? item("ca-pul", ic.undo, "Tarik", "#fde68a") : "");
+  document.body.appendChild(bg); document.body.appendChild(pill);
+  const tutup = () => { bg.remove(); pill.remove(); if (rowEl) rowEl.style.transform = ""; };
 
   if (document.getElementById("ca-rep")) document.getElementById("ca-rep").onclick = () => {
-    ov.remove();
-    NORA_CHAT_ACT._replyData = { nama: mine ? u.nama : peerName, text: m.text };
-    let bar = document.getElementById("dm-reply-bar");
-    const inp = document.getElementById("dm-inp");
-    if (!bar && inp) {
-      bar = document.createElement("div"); bar.id = "dm-reply-bar";
-      bar.style.cssText = "display:flex;align-items:center;justify-content:space-between;background:#1e1a2e;border-top:1px solid rgba(56,189,248,.35);padding:7px 14px;font-size:12px;color:#cbd5e1;";
-      inp.parentElement.parentElement.insertBefore(bar, inp.parentElement);
-    }
+    tutup(); NORA_CHAT_ACT._replyData = { nama: mine ? u.nama : peerName, text: m.text };
+    let bar = document.getElementById("dm-reply-bar"); const inp = document.getElementById("dm-inp");
+    if (!bar && inp) { bar = document.createElement("div"); bar.id = "dm-reply-bar"; bar.style.cssText = "display:flex;align-items:center;justify-content:space-between;background:#1e1a2e;border-top:1px solid rgba(56,189,248,.35);padding:7px 14px;font-size:12px;color:#cbd5e1;"; inp.parentElement.parentElement.insertBefore(bar, inp.parentElement); }
     if (bar) bar.innerHTML = '<div style="min-width:0;flex:1;border-left:3px solid #38bdf8;padding-left:8px;"><div style="font-weight:900;color:#38bdf8;">Membalas ' + NORA_CHAT_ACT._replyData.nama + '</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + m.text + '</div></div><button onclick="NORA_CHAT_ACT._replyData=null;this.parentElement.remove();" style="background:none;border:none;color:#a59ec2;font-size:16px;padding:4px;">✕</button>';
     if (inp) inp.focus();
   };
-  if (document.getElementById("ca-cpy")) document.getElementById("ca-cpy").onclick = () => {
-    try { navigator.clipboard.writeText(m.text || ""); } catch (e) {}
-    ov.remove(); if (window.NORA_PROFILE_MOD?._toastIkuti) NORA_PROFILE_MOD._toastIkuti("✓ Teks pesan disalin");
-  };
-  document.getElementById("ca-sts").onclick = () => {
-    ov.remove();
-    const wkt = m.ts ? new Date(m.ts).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "-";
-    const stTxt = !mine ? "Diterima pada " + wkt : (m.read ? "Dibaca oleh " + peerName + " • " + wkt : "Terkirim ke server • " + wkt);
-    NORA_APP.noraAlert("Status Pesan", stTxt, "ℹ️");
-  };
-  document.getElementById("ca-del").onclick = async () => {
-    ov.remove();
-    await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + m.id + "/hidden/" + u.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: "true" });
-    const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = "";
-  };
-  if (document.getElementById("ca-pul")) document.getElementById("ca-pul").onclick = async () => {
-    ov.remove();
-    await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + m.id + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ pulled: true, text: "Pesan ini telah ditarik" }) });
-    const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = "";
-  };
+  if (document.getElementById("ca-cpy")) document.getElementById("ca-cpy").onclick = () => { try { navigator.clipboard.writeText(m.text || ""); } catch (e) {} tutup(); if (window.NORA_PROFILE_MOD?._toastIkuti) NORA_PROFILE_MOD._toastIkuti("✓ Teks disalin"); };
+  document.getElementById("ca-sts").onclick = () => { tutup(); const wkt = m.ts ? new Date(m.ts).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "-"; NORA_APP.noraAlert("Status Pesan", !mine ? "Diterima pada " + wkt : (m.read ? "Dibaca oleh " + peerName + " • " + wkt : "Terkirim • " + wkt), "ℹ️"); };
+  document.getElementById("ca-del").onclick = async () => { tutup(); if (rowEl) rowEl.remove(); await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + m.id + "/hidden/" + u.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: "true" }); };
+  if (document.getElementById("ca-pul")) document.getElementById("ca-pul").onclick = async () => { tutup(); await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + m.id + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ pulled: true, text: "Pesan ini telah ditarik" }) }); const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = ""; };
 };
 window.NORA_CHAT_ACT.hapusLobi2Step = (peerId, peerNama) => {
   const u = NORA_APP.getUser(); if (!u) return;
