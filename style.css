@@ -226,3 +226,5 @@ body.in-clean-tab #nora-main{padding-top:10px!important}
 #nora-modal,.nora-full-prof{z-index:1200!important}
 .nora-chat-screen{top:0!important;bottom:auto!important;height:100%!important;background:#13111e!important;z-index:900!important}
 .dm-msg-row,.chat-row-item{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+@keyframes noraPullVapor{0%{opacity:1;transform:scale(1)}45%{opacity:.25;transform:scale(.92) translateY(-3px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+.nora-msg-pulled-anim{animation:noraPullVapor .36s cubic-bezier(.22,1,.36,1)}
