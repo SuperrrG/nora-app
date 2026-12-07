@@ -134,7 +134,8 @@ window.NORA_CHAT_ACT.hapusLobi2Step = (peerId, peerNama) => {
     const pairId = [u.id, peerId].sort().join("_");
     ov.remove();
     localStorage.removeItem("nora_chat_cache_" + u.id); localStorage.removeItem("nora_dm_room_" + pairId); localStorage.removeItem("nora_dm_sig_" + pairId);
-    if (window.NORA_CHAT_MOD) NORA_CHAT_MOD.muatList(u);
+    const lobiRow = document.querySelector('.chat-row-item[data-pid="' + peerId + '"]');
+    if (lobiRow) { lobiRow.style.transition = "all .26s cubic-bezier(.4,0,.2,1)"; lobiRow.style.opacity = "0"; lobiRow.style.transform = "translateX(-48px) scale(.95)"; setTimeout(() => { if (window.NORA_CHAT_MOD) NORA_CHAT_MOD.muatList(u); }, 250); } else if (window.NORA_CHAT_MOD) { NORA_CHAT_MOD.muatList(u); }
     NORA_PROFILE_MOD?._toastIkuti?.("✓ Obrolan dengan " + peerNama + " dihapus");
     await Promise.all([fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peerId + ".json", { method: "DELETE" }), fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "DELETE" })]).catch(() => {});
   };
