@@ -424,7 +424,7 @@
             const micTag = p.muted ? `<span class="seat-muted">🔇</span>` : `<span class="seat-mic-on">🎙️</span>`;
             const speakCls = p.muted ? "" : "seat-speaking";
             const hostBadge = p.id === rm.hostId ? `<span style="position:absolute;top:-7px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#f59e0b,#ec4899);color:#fff;font-size:8.5px;font-weight:900;padding:1px 6px;border-radius:99px;border:1px solid #fde68a;white-space:nowrap;">👑 HOST</span>` : ``;
-            kursiHTML += `<div class="seat-item" onclick="NORA_APP.klikKursi('${rmId}',${i})"><div class="seat-circle occupied ${speakCls} ${bObj?.cls||""}" style="background:${p.grad};${bObj?.css||"border:2px solid #a78bfa;"}">${hostBadge}<span style="font-weight:900;font-size:20px;color:#fff;">${(p.nama || "W")[0]}</span><span class="seat-num">${i}</span>${micTag}</div><span style="font-size:11px;font-weight:800;color:#fde68a;">${p.nama || "Warga"}</span></div>`;
+            kursiHTML += `<div class="seat-item" onclick="${p.id !== u.id && window.NORA_PROFILE_MOD ? `NORA_PROFILE_MOD.bukaProfilWarga('${p.id}')` : `NORA_APP.klikKursi('${rmId}',${i})`}"><div class="seat-circle occupied ${speakCls} ${bObj?.cls||""}" style="background:${p.grad};${bObj?.css||"border:2px solid #a78bfa;"}">${hostBadge}<span style="font-weight:900;font-size:20px;color:#fff;">${(p.nama || "W")[0]}</span><span class="seat-num">${i}</span>${micTag}</div><span style="font-size:11px;font-weight:800;color:#fde68a;">${p.nama || "Warga"}</span></div>`;
           } else {
             kursiHTML += `<div class="seat-item" onclick="NORA_APP.klikKursi('${rmId}',${i})"><div class="seat-circle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#f472b6" stroke-width="2.4" stroke-linecap="round"/></svg><span class="seat-num">${i}</span></div><span style="font-size:10px;color:#a59ec2;">Naik</span></div>`;
           }
@@ -432,7 +432,7 @@
         const chats = Array.isArray(rm.chats) ? rm.chats : Object.values(rm.chats || {});
         const chatHTML = chats.map(c => c.sender === "sys"
           ? `<div style="font-size:13.5px;font-weight:800;color:#e2e8f0;background:rgba(255,255,255,.06);padding:6px 12px;border-radius:10px;align-self:flex-start;line-height:1.45;">${c.text}</div>`
-          : `<div style="font-size:14px;line-height:1.5;"><span style="font-weight:900;color:#f472b6;">${c.nama}</span> <span style="color:#f8fafc;background:rgba(255,255,255,.07);padding:4px 11px;border-radius:14px;display:inline-block;margin-top:2px;">${c.text}</span></div>`
+          : `<div style="font-size:14px;line-height:1.5;"><span onclick="${c.uid && c.uid !== u.id && window.NORA_PROFILE_MOD ? `NORA_PROFILE_MOD.bukaProfilWarga('${c.uid}')` : ``}" style="cursor:pointer;font-weight:900;color:#f472b6;">${c.nama}</span> <span style="color:#f8fafc;background:rgba(255,255,255,.07);padding:4px 11px;border-radius:14px;display:inline-block;margin-top:2px;">${c.text}</span></div>`
         ).join("");
         const inpVal = document.getElementById("rm-chat-inp")?.value || "", wasFocus = document.activeElement?.id === "rm-chat-inp";
         const onlineJml = Math.max(1, new Set([...Object.keys(rm.members || {}), ...Object.values(rm.seats || {}).map(s => s && s.id).filter(Boolean)]).size);
