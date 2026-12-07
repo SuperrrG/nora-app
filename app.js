@@ -400,7 +400,10 @@
       try {
         const res = await fetch(`${FB_URL}/rooms/${targetRm}.json?t=${Date.now()}`, { cache: "no-store" });
         const rm = await res.json();
-        if (!rm) { document.body.classList.remove("in-room-mode"); document.body.classList.toggle("in-profil-mode", tab === "profil");
+        if (!rm) { document.body.classList.remove("in-room-mode");
+      document.body.classList.toggle("in-profil-mode", tab === "profil");
+      document.body.classList.toggle("in-beranda-mode", tab === "beranda");
+      document.body.classList.toggle("in-clean-tab", tab === "chat" || tab === "postingan" || tab === "room");
         activeRoomId = null; minimizedRoom = null; updateMiniOrb(null); if (window.NORA_RTC) window.NORA_RTC.cleanup(); renderTab("room"); noraAlert("Room Ditutup", "Ruang obrolan ini sudah berakhir atau ditutup oleh Host.", "🎙️"); return; }
         if (rm.kicked && rm.kicked[u.id]) { document.body.classList.remove("in-room-mode"); document.body.classList.toggle("in-profil-mode", tab === "profil");
         activeRoomId = null; minimizedRoom = null; updateMiniOrb(null); if (window.NORA_RTC) window.NORA_RTC.cleanup(); renderTab("room"); noraAlert("Dikeluarkan Host", "Anda telah dikeluarkan dari ruang obrolan oleh Host.", "🚫"); return; }
