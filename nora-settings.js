@@ -93,23 +93,23 @@ window.NORA_SETTINGS_MOD.bukaPengaturan = () => {
       '<div style="width:38px;"></div>' +
     '</div>' +
     '<div style="flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 96px;display:flex;flex-direction:column;gap:12px;">' +
-      '<div style="background:#1b1829;border:1px solid rgba(167,139,250,.15);border-radius:18px;overflow:hidden;">' +
+      '<div style="background:#1b1829;border:1px solid rgba(167,139,250,.15);border-radius:18px;overflow:hidden;flex-shrink:0;">' +
         row("st-mode", ic.mode, "Beralih mode", dev, false) +
         row("st-edit", ic.user, "Edit profil", '<span id="st-nm-lbl" style="font-size:13px;color:#a59ec2;font-weight:700;">' + u.nama + '</span>', false) + row("st-av", ic.av, "Ganti avatar", avDot, true) +
         row("st-av", ic.av, "Ganti avatar", avDot, true) +
       '</div>' +
-      '<div style="background:#1b1829;border:1px solid rgba(167,139,250,.15);border-radius:18px;overflow:hidden;">' +
+      '<div style="background:#1b1829;border:1px solid rgba(167,139,250,.15);border-radius:18px;overflow:hidden;flex-shrink:0;">' +
         row("st-notif", ic.bell, "Notifikasi", '<span id="st-n-val" style="font-size:13px;font-weight:800;color:' + (notifOn ? "#34d399" : "#94a3b8") + ';">' + (notifOn ? "Aktif" : "Mati") + '</span>', false) +
         row("st-lang", ic.lang, "Bahasa", '<span style="font-size:13px;color:#cbd5e1;font-weight:700;">Indonesia</span>', false) + row("st-help", ic.help, "Pusat Bantuan", dev, true) +
         row("st-help", ic.help, "Pusat Bantuan", dev, true) +
       '</div>' +
-      '<div style="background:#1b1829;border:1px solid rgba(167,139,250,.15);border-radius:18px;overflow:hidden;">' +
+      '<div style="background:#1b1829;border:1px solid rgba(167,139,250,.15);border-radius:18px;overflow:hidden;flex-shrink:0;">' +
         row("st-guide", ic.guide, "Pedoman Komunitas", "", false) +
         row("st-safe", ic.shield, "Pusat Keamanan", "", false) +
         row("st-terms", ic.doc, "Ketentuan Penggunaan", "", false) + row("st-about", ic.info, "Tentang kami", '<span style="font-size:12px;color:#fde68a;font-weight:800;">Nora BETA</span>', true) +
         row("st-about", ic.info, "Tentang kami", '<span style="font-size:12px;color:#fde68a;font-weight:800;">Nora BETA</span>', true) +
       '</div>' +
-      '<div style="background:#1b1829;border:1px solid rgba(167,139,250,.15);border-radius:18px;overflow:hidden;">' +
+      '<div style="background:#1b1829;border:1px solid rgba(167,139,250,.15);border-radius:18px;overflow:hidden;flex-shrink:0;">' +
         row("st-block", ic.block, "Daftar blokir", dev, false) +
         row("st-cache", ic.trash, "Bersihkan data cache (" + cacheTxt + ")", "", false) + row("st-priv", ic.lock, "Kontrol Privasi", dev, true) +
         row("st-priv", ic.lock, "Kontrol Privasi", dev, true) +
