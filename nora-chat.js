@@ -104,6 +104,7 @@ window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => {
   document.querySelectorAll(".nora-chat-screen").forEach(e => e.remove());
   const isH = peer.id === "nora_herald" || peer.isHerald;
   const isOwn = new URLSearchParams(location.search).get("owner") === "0904" || u.id === "u_1796200208597";
+  const fromChatHub = !!document.getElementById("ch-list");
   const pairId = isH ? `herald_${u.id}` : [u.id, peer.id].sort().join("_");
   const scr = document.createElement("div"); scr.className = "nora-chat-screen";
   scr.innerHTML = `
@@ -122,7 +123,7 @@ window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => {
     </div>` : ""}
     ${(!isH || isOwn) ? `<div style="display:flex;gap:8px;padding:8px 12px 22px;background:#161422;position:relative;z-index:20;border-top:1px solid rgba(167,139,250,.12);flex-shrink:0;"><input id="dm-inp" placeholder="${isH ? "Tulis pengumuman resmi..." : "Ketik pesan..."}" style="flex:1;background:#201d30;border:1px solid rgba(167,139,250,.28);border-radius:99px;padding:12px 16px;color:#fff;font-size:15.5px;outline:none;"><button id="dm-snd" class="btn-soft" style="padding:0 18px;font-size:15px;">Kirim</button></div>` : `<div style="text-align:center;font-size:13px;color:#a59ec2;padding:12px;background:#161422;flex-shrink:0;">Saluran resmi satu arah dari Nora Herald ✦</div>`}`;
   document.body.appendChild(scr);
-  document.getElementById("dm-bk").onclick = () => { scr.remove(); NORA_APP.renderChatHub(u); };
+  document.getElementById("dm-bk").onclick = () => { if (window._noraChatPoll) { clearInterval(window._noraChatPoll); window._noraChatPoll = null; } scr.style.transition = "transform .2s ease, opacity .2s ease"; scr.style.transform = "translateX(28px)"; scr.style.opacity = "0"; setTimeout(() => { scr.remove(); if (fromChatHub) NORA_APP.renderChatHub(u); }, 190); };
   const kirimTeks = async (txt) => {
     if (!txt) return; const mid = "m_" + Date.now();
     fetch(`${FB_CHAT}/dm_typing/${pairId}/${u.id}.json`, { method: "DELETE" }).catch(() => {});
@@ -259,8 +260,9 @@ setInterval(async () => {
     }
     if (document.getElementById("ch-list") && !document.querySelector(".nora-chat-screen")) NORA_CHAT_MOD.muatList(u);
     if (document.getElementById("ch-list") && !document.querySelector(".nora-chat-screen")) NORA_CHAT_MOD.muatList(u);
-    const sp = document.getElementById("nora-splash"); const inSplash = sp && !sp.classList.contains("hide");
-    if (newest && !inSplash && !document.querySelector(".nora-chat-screen")) {
+    const sp = document.getElementById("nora-splash"), pl = document.getElementById("nora-pin-lock");
+    const locked = (sp && sp.style.display !== "none" && !sp.classList.contains("hide")) || (pl && getComputedStyle(pl).display !== "none" && pl.offsetParent !== null);
+    if (newest && !locked && !document.querySelector(".nora-chat-screen")) {
       window._noraLastNotifTs = newest.ts;
       NORA_CHAT_MOD.tampilToastWA(u, newest.pid, newest.nama, newest.text);
     }
@@ -289,6 +291,7 @@ Object.assign(window.NORA_APP, window.NORA_CHAT_MOD);
 window.NORA_CHAT_MOD.cekAutoHerald = async () => {
   const u = (window.NORA_APP && window.NORA_APP._curU) || JSON.parse(localStorage.getItem("nora_user_profile_v1") || "null");
   if (!u || !u.id) return;
+  const pl = document.getElementById("nora-pin-lock"); if (pl && getComputedStyle(pl).display !== "none" && pl.offsetParent !== null) return;
   const now = new Date(), jam = now.getHours();
   const tgl = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
   const idx = now.getDate() % 4;
