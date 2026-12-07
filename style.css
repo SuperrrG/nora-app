@@ -224,3 +224,5 @@ body.in-clean-tab #nora-main{padding-top:10px!important}
 .nora-chat-screen{bottom:0!important;z-index:900!important}
 #dm-inp::-webkit-search-cancel-button{display:none!important}
 #nora-modal,.nora-full-prof{z-index:1200!important}
+.nora-chat-screen{top:0!important;bottom:auto!important;height:100%!important;background:#13111e!important;z-index:900!important}
+.dm-msg-row,.chat-row-item{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}

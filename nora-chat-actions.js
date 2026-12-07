@@ -34,7 +34,7 @@ window.NORA_CHAT_ACT = {
     const start = (e) => { if (e.button && e.button !== 0) return; fired = false; tm = setTimeout(() => { tm = null; fired = true; fn(); }, 450); };
     const cancel = () => { if (tm) { clearTimeout(tm); tm = null; } };
     el.addEventListener("touchstart", start, { passive: true });
-    ["touchend", "touchmove", "touchcancel"].forEach(ev => el.addEventListener(ev, cancel, { passive: true }));
+    ["touchend", "touchcancel"].forEach(ev => el.addEventListener(ev, cancel, { passive: true }));
     el.addEventListener("mousedown", start);
     ["mouseup", "mouseleave"].forEach(ev => el.addEventListener(ev, cancel));
     el.addEventListener("click", (e) => { if (fired) { e.preventDefault(); e.stopImmediatePropagation(); fired = false; } }, true);
