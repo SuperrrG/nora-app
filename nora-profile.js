@@ -6,6 +6,7 @@ window.NORA_PROFILE_MOD = {
     const isW = u.gender === "Wanita", gClr = isW ? "#f472b6" : "#38bdf8";
     const tgl = new Date(Number(String(u.id).replace(/\D/g, "").slice(0, 13)) || Date.now());
     const bln = tgl.toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+    let cs = { ing: 0, ers: 0, vis: 0, rm: 0 }; try { cs = JSON.parse(localStorage.getItem("nora_prof_stats_" + u.id)) || cs; } catch (e) {}
     const icCopy = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#e9d5ff" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="3"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
     const icCal = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.1"><rect x="3" y="4" width="18" height="18" rx="4" fill="rgba(167,139,250,.16)"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
     const icBag = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#e9d5ff" stroke-width="2.2"><path d="M6 7h12l1 13H5L6 7z" fill="rgba(233,213,255,.18)"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>';
@@ -24,10 +25,10 @@ window.NORA_PROFILE_MOD = {
           '<div onclick="NORA_PROFILE_MOD.bukaEditBio()" style="margin-top:7px;display:inline-block;background:rgba(255,255,255,.07);border-radius:99px;padding:4px 11px;font-size:12px;color:' + (u.bio ? "#f4f1fa" : "#a59ec2") + ';cursor:pointer;">' + (u.bio ? u.bio + " ✏️" : "+ Tambah Bio") + '</div>' +
           '<div style="font-size:11.5px;color:#8e87ad;margin-top:7px;display:flex;align-items:center;gap:5px;">' + icCal + ' Bergabung ' + bln + '</div>' +
           '<div id="prof-stats-row" style="display:flex;align-items:center;gap:14px;margin-top:11px;padding-bottom:10px;border-bottom:1px solid rgba(167,139,250,.14);">' +
-            '<div onclick="NORA_PROFILE_MOD.lihatDaftar(\'following\')" style="cursor:pointer;"><b id="st-ing" style="font-size:14.5px;color:#fff;">0</b> <span style="font-size:11.5px;color:#a59ec2;">Mengikuti</span></div>' +
-            '<div onclick="NORA_PROFILE_MOD.lihatDaftar(\'followers\')" style="cursor:pointer;"><b id="st-ers" style="font-size:14.5px;color:#fff;">0</b> <span style="font-size:11.5px;color:#a59ec2;">Pengikut</span></div>' +
-            '<div onclick="NORA_PROFILE_MOD.lihatDaftar(\'visitors\')" style="position:relative;cursor:pointer;"><span id="st-vis-new" style="display:none;position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#7c3aed;color:#fff;font-size:9px;font-weight:900;padding:1px 5px;border-radius:99px;">+0</span><b id="st-vis" style="font-size:14.5px;color:#fff;">0</b> <span style="font-size:11.5px;color:#a59ec2;">Dikunjungi</span></div>' +
-            '<div><b id="st-rm" style="font-size:14.5px;color:#fff;">0</b> <span style="font-size:11.5px;color:#a59ec2;">Room</span></div>' +
+            '<div onclick="NORA_PROFILE_MOD.lihatDaftar(\'following\')" style="cursor:pointer;"><b id="st-ing" style="font-size:14.5px;color:#fff;">' + (cs.ing || 0) + '</b> <span style="font-size:11.5px;color:#a59ec2;">Mengikuti</span></div>' +
+            '<div onclick="NORA_PROFILE_MOD.lihatDaftar(\'followers\')" style="cursor:pointer;"><b id="st-ers" style="font-size:14.5px;color:#fff;">' + (cs.ers || 0) + '</b> <span style="font-size:11.5px;color:#a59ec2;">Pengikut</span></div>' +
+            '<div onclick="NORA_PROFILE_MOD.lihatDaftar(\'visitors\')" style="position:relative;cursor:pointer;"><span id="st-vis-new" style="display:none;position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#7c3aed;color:#fff;font-size:9px;font-weight:900;padding:1px 5px;border-radius:99px;">+0</span><b id="st-vis" style="font-size:14.5px;color:#fff;">' + (cs.vis || 0) + '</b> <span style="font-size:11.5px;color:#a59ec2;">Dikunjungi</span></div>' +
+            '<div><b id="st-rm" style="font-size:14.5px;color:#fff;">' + (cs.rm || 0) + '</b> <span style="font-size:11.5px;color:#a59ec2;">Room</span></div>' +
           '</div>' +
         '</div>' +
       '</div><div id="prof-my-posts"></div>';
@@ -49,6 +50,7 @@ window.NORA_PROFILE_MOD.muatStatistik = async (uid) => {
     if (document.getElementById("st-ers")) document.getElementById("st-ers").textContent = Object.keys(soc.followers || {}).length;
     if (document.getElementById("st-vis")) document.getElementById("st-vis").textContent = vis;
     if (document.getElementById("st-rm")) document.getElementById("st-rm").textContent = rms.length;
+    try { localStorage.setItem("nora_prof_stats_" + uid, JSON.stringify({ ing: Object.keys(soc.following || {}).length, ers: Object.keys(soc.followers || {}).length, vis: vis, rm: rms.length })); } catch (e) {}
     const b = document.getElementById("st-vis-new");
     if (b && diff > 0) { b.style.display = "inline-block"; b.textContent = "+" + diff; }
   } catch (e) {}
