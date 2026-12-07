@@ -39,9 +39,9 @@ window.NORA_SETTINGS_MOD._bukaDokumenPutih = (judul, htmlIsi, isCredits) => {
     const sc = document.getElementById("nora-wdoc-scroll");
     const iv = setInterval(() => {
       if (!document.body.contains(pg)) { clearInterval(iv); return; }
-      if (sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2) sc.scrollTop += 1;
+      if (sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2) sc.scrollTop = 0; else sc.scrollTop += 1;
     }, 32);
-    sc.addEventListener("touchstart", () => clearInterval(iv), { once: true });
+    
   }
 };
 window.NORA_SETTINGS_MOD._bukaTentangKami = () => {

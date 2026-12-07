@@ -37,7 +37,7 @@ window.NORA_CHAT_MOD.renderChatHub = async (u) => {
     <div id="ch-pop" style="display:none;position:absolute;top:46px;left:0;width:235px;background:#1c192b;border:1px solid rgba(167,139,250,.3);border-radius:16px;padding:6px;z-index:80;">
       <div id="ch-add" style="padding:11px;font-size:14.5px;font-weight:800;cursor:pointer;"><span style="display:inline-flex;align-items:center;gap:8px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2"><circle cx="9" cy="8" r="3.5" fill="rgba(56,189,248,.2)"/><path d="M3 19c0-3.3 2.7-6 6-6s6 2.7 6 6"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg> Tambahkan teman (ID)</span></div>
       <div id="ch-src" style="padding:11px;font-size:14.5px;font-weight:800;cursor:pointer;"><span style="display:inline-flex;align-items:center;gap:8px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.2"><circle cx="11" cy="11" r="7" fill="rgba(192,132,252,.18)"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg> Mencari obrolan</span></div>
-      <div id="ch-hlp" style="padding:11px;font-size:14.5px;font-weight:800;cursor:pointer;"><span style="display:inline-flex;align-items:center;gap:8px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="2.2"><path d="M12 2l8 4v6c0 5.2-3.4 9.7-8 11-4.6-1.3-8-5.8-8-11V6l8-4z" fill="rgba(253,230,138,.2)"/></svg> Keluhan & Nora Herald</span></div>
+      <div id="ch-hlp" style="padding:11px;font-size:14.5px;font-weight:800;cursor:pointer;"><span style="display:inline-flex;align-items:center;gap:8px;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="2.2"><path d="M12 2l8 4v6c0 5.2-3.4 9.7-8 11-4.6-1.3-8-5.8-8-11V6l8-4z" fill="rgba(253,230,138,.2)"/></svg> Keluhan & Nora Herald <span style="font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:99px;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.38);color:#fde68a;">Dalam Pengembangan</span></span></div>
     </div>
     <div id="ch-sbar" style="display:${window._noraChatQuery ? "flex" : "none"};gap:6px;margin-top:8px;">
       <input id="ch-sinp" value="${window._noraChatQuery}" placeholder="Cari nama atau pesan..." style="flex:1;background:#181526;border:1px solid rgba(167,139,250,.35);border-radius:12px;padding:10px;color:#fff;font-size:14.5px;outline:none;">
@@ -53,7 +53,7 @@ window.NORA_CHAT_MOD.renderChatHub = async (u) => {
   document.getElementById("ch-src").onclick = () => { document.getElementById("ch-sbar").style.display = "flex"; document.getElementById("ch-sinp").focus(); };
   document.getElementById("ch-sinp").oninput = (e) => { window._noraChatQuery = e.target.value.toLowerCase(); NORA_CHAT_MOD.muatList(u); };
   document.getElementById("ch-sclr").onclick = () => { window._noraChatQuery = ""; document.getElementById("ch-sbar").style.display = "none"; NORA_CHAT_MOD.muatList(u); };
-  document.getElementById("ch-hlp").onclick = () => NORA_APP.bukaRuangChat(u, { id: "nora_herald", nama: "Nora Herald", isHerald: true });
+  document.getElementById("ch-hlp").onclick = () => NORA_APP.noraAlert("Keluhan & Bantuan", "Fitur layanan keluhan & pusat bantuan di tab Chat saat ini sedang <b>Dalam Pengembangan</b>.", "🎧");
   if (window._noraPreviewOpen) NORA_CHAT_MOD.muatStrip();
   NORA_CHAT_MOD.muatList(u);
 };
