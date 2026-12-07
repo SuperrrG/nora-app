@@ -1,19 +1,3 @@
-window.NORA_CHAT_ACT.beriReaksi = async (pairId, mid, emo) => {
-  const u = NORA_APP.getUser(); if (!u || !mid || !emo) return;
-  const r = await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + "/reactions.json?t=" + Date.now(), { cache: "no-store" });
-  const cur = (await r.json()) || {};
-  if (cur[u.id] === emo) {
-    await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + "/reactions/" + u.id + ".json", { method: "DELETE" });
-  } else {
-    await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + "/reactions/" + u.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(emo) });
-  }
-  const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = "";
-};
-window.NORA_CHAT_ACT.pilihEmotBebas = (pairId, mid) => {
-  const list = ["❤️","😂","😮","😢","🙏","🔥","😍","🥳","🥰","😎","😭","😡","👍","👎","✨","💎","👑","🌹","🤝","💯","🎉","🤗","🥺","😴"];
-  const ov = NORA_APP.buatModalBase();
-  ov.innerHTML = '<div class="card" style="width:100%;max-width:320px;text-align:center;border-color:rgba(167,139,250,.4);"><div style="font-weight:900;font-size:15.5px;margin-bottom:10px;color:#f4f1fa;">Pilih Reaksi Emotikon</div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px;">' + list.map(e => '<button onclick="document.getElementById(\'nora-modal\').remove();NORA_CHAT_ACT.beriReaksi(\'' + pairId + '\',\'' + mid + '\',\'' + e + '\')" style="font-size:22px;background:#181526;border:1px solid rgba(167,139,250,.18);border-radius:10px;padding:6px;cursor:pointer;">' + e + '</button>').join("") + '</div><div style="display:flex;gap:6px;"><input id="c-emo-inp" maxlength="4" placeholder="Ketik emot bebas..." style="flex:1;background:#12101c;border:1px solid #3b335c;border-radius:10px;padding:8px 10px;color:#fff;font-size:15px;text-align:center;outline:none;"><button onclick="const v=document.getElementById(\'c-emo-inp\').value.trim();document.getElementById(\'nora-modal\').remove();if(v)NORA_CHAT_ACT.beriReaksi(\'' + pairId + '\',\'' + mid + '\',v)" class="btn-soft" style="padding:0 14px;font-size:13px;">Kirim</button></div></div>';
-};
 window.NORA_CHAT_IC = {
   reply: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
   copy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="3" fill="rgba(192,132,252,.18)"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
@@ -40,6 +24,22 @@ window.NORA_CHAT_ACT = {
     el.addEventListener("click", (e) => { if (fired) { e.preventDefault(); e.stopImmediatePropagation(); fired = false; } }, true);
     el.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); fn(); };
   }
+};
+window.NORA_CHAT_ACT.beriReaksi = async (pairId, mid, emo) => {
+  const u = NORA_APP.getUser(); if (!u || !mid || !emo) return;
+  const r = await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + "/reactions.json?t=" + Date.now(), { cache: "no-store" });
+  const cur = (await r.json()) || {};
+  if (cur[u.id] === emo) {
+    await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + "/reactions/" + u.id + ".json", { method: "DELETE" });
+  } else {
+    await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + "/reactions/" + u.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(emo) });
+  }
+  const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = "";
+};
+window.NORA_CHAT_ACT.pilihEmotBebas = (pairId, mid) => {
+  const list = ["❤️","😂","😮","😢","🙏","🔥","😍","🥳","🥰","😎","😭","😡","👍","👎","✨","💎","👑","🌹","🤝","💯","🎉","🤗","🥺","😴"];
+  const ov = NORA_APP.buatModalBase();
+  ov.innerHTML = '<div class="card" style="width:100%;max-width:320px;text-align:center;border-color:rgba(167,139,250,.4);"><div style="font-weight:900;font-size:15.5px;margin-bottom:10px;color:#f4f1fa;">Pilih Reaksi Emotikon</div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px;">' + list.map(e => '<button onclick="document.getElementById(\'nora-modal\').remove();NORA_CHAT_ACT.beriReaksi(\'' + pairId + '\',\'' + mid + '\',\'' + e + '\')" style="font-size:22px;background:#181526;border:1px solid rgba(167,139,250,.18);border-radius:10px;padding:6px;cursor:pointer;">' + e + '</button>').join("") + '</div><div style="display:flex;gap:6px;"><input id="c-emo-inp" maxlength="4" placeholder="Ketik emot bebas..." style="flex:1;background:#12101c;border:1px solid #3b335c;border-radius:10px;padding:8px 10px;color:#fff;font-size:15px;text-align:center;outline:none;"><button onclick="const v=document.getElementById(\'c-emo-inp\').value.trim();document.getElementById(\'nora-modal\').remove();if(v)NORA_CHAT_ACT.beriReaksi(\'' + pairId + '\',\'' + mid + '\',v)" class="btn-soft" style="padding:0 14px;font-size:13px;">Kirim</button></div></div>';
 };
 window.NORA_CHAT_ACT.bukaMenuBubble = (pairId, m, peerName, rowEl) => {
   const u = NORA_APP.getUser(); if (!u || !m) return;
