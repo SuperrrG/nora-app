@@ -1,3 +1,19 @@
+window.NORA_CHAT_ACT.beriReaksi = async (pairId, mid, emo) => {
+  const u = NORA_APP.getUser(); if (!u || !mid || !emo) return;
+  const r = await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + "/reactions.json?t=" + Date.now(), { cache: "no-store" });
+  const cur = (await r.json()) || {};
+  if (cur[u.id] === emo) {
+    await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + "/reactions/" + u.id + ".json", { method: "DELETE" });
+  } else {
+    await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + "/reactions/" + u.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(emo) });
+  }
+  const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = "";
+};
+window.NORA_CHAT_ACT.pilihEmotBebas = (pairId, mid) => {
+  const list = ["❤️","😂","😮","😢","🙏","🔥","😍","🥳","🥰","😎","😭","😡","👍","👎","✨","💎","👑","🌹","🤝","💯","🎉","🤗","🥺","😴"];
+  const ov = NORA_APP.buatModalBase();
+  ov.innerHTML = '<div class="card" style="width:100%;max-width:320px;text-align:center;border-color:rgba(167,139,250,.4);"><div style="font-weight:900;font-size:15.5px;margin-bottom:10px;color:#f4f1fa;">Pilih Reaksi Emotikon</div><div style="display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px;">' + list.map(e => '<button onclick="document.getElementById(\'nora-modal\').remove();NORA_CHAT_ACT.beriReaksi(\'' + pairId + '\',\'' + mid + '\',\'' + e + '\')" style="font-size:22px;background:#181526;border:1px solid rgba(167,139,250,.18);border-radius:10px;padding:6px;cursor:pointer;">' + e + '</button>').join("") + '</div><div style="display:flex;gap:6px;"><input id="c-emo-inp" maxlength="4" placeholder="Ketik emot bebas..." style="flex:1;background:#12101c;border:1px solid #3b335c;border-radius:10px;padding:8px 10px;color:#fff;font-size:15px;text-align:center;outline:none;"><button onclick="const v=document.getElementById(\'c-emo-inp\').value.trim();document.getElementById(\'nora-modal\').remove();if(v)NORA_CHAT_ACT.beriReaksi(\'' + pairId + '\',\'' + mid + '\',v)" class="btn-soft" style="padding:0 14px;font-size:13px;">Kirim</button></div></div>';
+};
 window.NORA_CHAT_IC = {
   reply: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
   copy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="3" fill="rgba(192,132,252,.18)"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
@@ -33,14 +49,17 @@ window.NORA_CHAT_ACT.bukaMenuBubble = (pairId, m, peerName, rowEl) => {
   bg.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.18);";
   const pill = document.createElement("div"); pill.className = "nora-ctx-pill";
   const r = rowEl ? rowEl.getBoundingClientRect() : { top: 240, bottom: 280 };
-  const topPos = r.top > 130 ? Math.max(66, r.top - 58) : Math.min(window.innerHeight - 130, r.bottom + 8);
+  const topPos = r.top > 165 ? Math.max(66, r.top - 104) : Math.min(window.innerHeight - 145, r.bottom + 8);
   pill.style.cssText = "position:fixed;top:" + topPos + "px;" + (mine ? "right:14px;" : "left:48px;") + "background:rgba(28,24,44,.98);backdrop-filter:blur(14px);border:1px solid rgba(167,139,250,.42);border-radius:16px;padding:6px 8px;display:flex;align-items:center;gap:4px;z-index:9999;box-shadow:0 12px 30px rgba(0,0,0,.65);animation:noraMsgPop .16s ease;";
   if (rowEl) { rowEl.style.transition = "transform .15s ease"; rowEl.style.transform = "scale(1.02)"; }
   const tutup = () => { bg.remove(); pill.remove(); if (rowEl) rowEl.style.transform = ""; };
   bg.onclick = tutup;
   const item = (id, svg, lbl, clr) => '<button id="' + id + '" style="display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:' + (clr || "#f4f1fa") + ';padding:5px 8px;border-radius:10px;font-size:10.5px;font-weight:800;cursor:pointer;">' + svg + '<span>' + lbl + '</span></button>';
-  pill.innerHTML = (!isPulled ? item("ca-rep", ic.reply, "Balas") + item("ca-cpy", ic.copy, "Salin") : "") + item("ca-sts", ic.info, "Status") + item("ca-del", ic.trash, "Hapus", "#fda4af") + (mine && !isPulled ? item("ca-pul", ic.undo, "Tarik", "#fde68a") : "");
-  document.body.appendChild(bg); document.body.appendChild(pill);
+  const emos = ["❤️","😂","😮","😢","🙏","🔥"];
+  const emoBar = !isPulled ? '<div style="display:flex;align-items:center;justify-content:space-between;gap:3px;padding:3px 4px 6px;margin-bottom:5px;border-bottom:1px solid rgba(255,255,255,.08);">' + emos.map(e => '<button class="ca-emo" data-e="' + e + '" style="font-size:19px;background:rgba(255,255,255,.05);border:none;border-radius:99px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;">' + e + '</button>').join("") + '<button id="ca-emo-more" style="font-size:15px;font-weight:900;color:#e9d5ff;background:rgba(167,139,250,.22);border:1px solid rgba(167,139,250,.4);border-radius:99px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;">+</button></div>' : "";
+  pill.style.flexDirection = "column"; pill.style.alignItems = "stretch";
+  pill.innerHTML = emoBar + '<div style="display:flex;align-items:center;justify-content:center;gap:4px;">' + (!isPulled ? item("ca-rep", ic.reply, "Balas") + item("ca-cpy", ic.copy, "Salin") : "") + item("ca-sts", ic.info, "Status") + item("ca-del", ic.trash, "Hapus", "#fda4af") + (mine && !isPulled ? item("ca-pul", ic.undo, "Tarik", "#fde68a") : "") + '</div>';
+  document.body.appendChild(bg); document.body.appendChild(pill); pill.querySelectorAll(".ca-emo").forEach(b => { b.onclick = () => { tutup(); NORA_CHAT_ACT.beriReaksi(pairId, m.id, b.dataset.e); }; }); if (document.getElementById("ca-emo-more")) document.getElementById("ca-emo-more").onclick = () => { tutup(); NORA_CHAT_ACT.pilihEmotBebas(pairId, m.id); };
   if (document.getElementById("ca-rep")) document.getElementById("ca-rep").onclick = () => {
     tutup(); NORA_CHAT_ACT._replyData = { nama: mine ? u.nama : peerName, text: m.text };
     let bar = document.getElementById("dm-reply-bar"); const inp = document.getElementById("dm-inp");
