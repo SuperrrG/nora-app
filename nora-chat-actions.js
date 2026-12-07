@@ -53,30 +53,42 @@ window.NORA_CHAT_ACT.bukaMenuBubble = (pairId, m, peerName, rowEl) => {
   document.getElementById("ca-del").onclick = async () => { tutup(); if (rowEl) rowEl.remove(); await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + m.id + "/hidden/" + u.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: "true" }); };
   if (document.getElementById("ca-pul")) document.getElementById("ca-pul").onclick = async () => { tutup(); await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + m.id + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ pulled: true, text: "Pesan ini telah ditarik" }) }); const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = ""; };
 };
-window.NORA_CHAT_ACT.bukaOpsiLobi = (peerId, peerNama) => {
+window.NORA_CHAT_ACT.bukaOpsiLobi = (peerId, peerNama, rowEl) => {
   const u = NORA_APP.getUser(); if (!u) return;
+  document.querySelectorAll(".nora-ctx-pill,.nora-ctx-bg").forEach(e => e.remove());
   const ic = NORA_CHAT_IC;
   const pins = JSON.parse(localStorage.getItem("nora_pin_" + u.id) || "[]");
   const mutes = JSON.parse(localStorage.getItem("nora_mute_" + u.id) || "[]");
   const archs = JSON.parse(localStorage.getItem("nora_arch_" + u.id) || "[]");
   const isPin = pins.includes(peerId), isMute = mutes.includes(peerId), isArch = archs.includes(peerId);
-  const ov = NORA_APP.buatModalBase();
-  const rowBtn = (id, svg, lbl, clr) => '<button id="' + id + '" style="display:flex;align-items:center;gap:12px;width:100%;background:#181526;border:1px solid rgba(167,139,250,.18);color:' + (clr || "#f4f1fa") + ';border-radius:14px;padding:12px 14px;font-weight:800;font-size:14.5px;cursor:pointer;">' + svg + '<span>' + lbl + '</span></button>';
-  ov.innerHTML = '<div class="card" style="width:100%;max-width:335px;display:flex;flex-direction:column;gap:8px;border-color:rgba(167,139,250,.38);">' +
-    '<div style="font-weight:900;font-size:16px;text-align:center;color:#f4f1fa;margin-bottom:2px;">Obrolan dengan ' + peerNama + '</div>' +
-    rowBtn("lb-pin", ic.pin, isPin ? "Lepas Sematan Obrolan" : "Sematkan Obrolan") +
-    rowBtn("lb-mute", ic.mute, isMute ? "Bunyikan Notifikasi" : "Bisukan Notifikasi") +
-    rowBtn("lb-arch", ic.arch, isArch ? "Keluarkan dari Arsip" : "Arsipkan Obrolan") +
-    rowBtn("lb-prof", ic.user, "Lihat Profil Warga") +
-    rowBtn("lb-del", ic.trash, "Hapus Obrolan", "#fda4af") +
-    '<button onclick="document.getElementById(\'nora-modal\').remove()" style="background:rgba(255,255,255,.07);border:none;color:#a59ec2;border-radius:12px;padding:10px;font-weight:800;margin-top:2px;">Tutup</button></div>';
 
-  const toggleArr = (key, arr, msg) => { const nx = arr.includes(peerId) ? arr.filter(x => x !== peerId) : [...arr, peerId]; localStorage.setItem(key, JSON.stringify(nx)); ov.remove(); if (window.NORA_CHAT_MOD) NORA_CHAT_MOD.muatList(u); if (window.NORA_PROFILE_MOD?._toastIkuti) NORA_PROFILE_MOD._toastIkuti(msg); };
+  const bg = document.createElement("div"); bg.className = "nora-ctx-bg";
+  bg.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.18);";
+  const menu = document.createElement("div"); menu.className = "nora-ctx-pill";
+  const r = rowEl ? rowEl.getBoundingClientRect() : { top: 180, bottom: 240 };
+  const openUp = r.bottom > window.innerHeight - 260;
+  const topPos = openUp ? Math.max(60, r.top - 225) : Math.min(window.innerHeight - 245, r.bottom + 6);
+  menu.style.cssText = "position:fixed;top:" + topPos + "px;right:16px;width:215px;background:rgba(28,24,44,.98);backdrop-filter:blur(16px);border:1px solid rgba(167,139,250,.4);border-radius:16px;padding:6px;display:flex;flex-direction:column;gap:2px;z-index:9999;box-shadow:0 14px 34px rgba(0,0,0,.68);animation:noraMsgPop .16s ease;";
+  if (rowEl) { rowEl.style.transition = "transform .15s ease"; rowEl.style.transform = "scale(0.985)"; }
+  const tutup = () => { bg.remove(); menu.remove(); if (rowEl) rowEl.style.transform = ""; };
+  bg.onclick = tutup;
+
+  const vRow = (id, svg, lbl, clr) => '<button id="' + id + '" style="display:flex;align-items:center;gap:11px;width:100%;background:none;border:none;color:' + (clr || "#f4f1fa") + ';padding:10px 12px;border-radius:11px;font-size:13.5px;font-weight:800;text-align:left;cursor:pointer;">' + svg + '<span>' + lbl + '</span></button>';
+  menu.innerHTML =
+    vRow("lb-pin", ic.pin, isPin ? "Lepas Sematan" : "Sematkan") +
+    vRow("lb-mute", ic.mute, isMute ? "Bunyikan" : "Bisukan") +
+    vRow("lb-arch", ic.arch, isArch ? "Buka Arsip" : "Arsipkan") +
+    vRow("lb-prof", ic.user, "Lihat Profil") +
+    '<div style="height:1px;background:rgba(255,255,255,.07);margin:2px 8px;"></div>' +
+    vRow("lb-del", ic.trash, "Hapus Obrolan", "#fda4af");
+
+  document.body.appendChild(bg); document.body.appendChild(menu);
+  const toggleArr = (key, arr, msg) => { const nx = arr.includes(peerId) ? arr.filter(x => x !== peerId) : [...arr, peerId]; localStorage.setItem(key, JSON.stringify(nx)); tutup(); if (window.NORA_CHAT_MOD) NORA_CHAT_MOD.muatList(u); if (window.NORA_PROFILE_MOD?._toastIkuti) NORA_PROFILE_MOD._toastIkuti(msg); };
   document.getElementById("lb-pin").onclick = () => toggleArr("nora_pin_" + u.id, pins, isPin ? "Sematan dilepas" : "✓ Obrolan disematkan");
   document.getElementById("lb-mute").onclick = () => toggleArr("nora_mute_" + u.id, mutes, isMute ? "Notifikasi dibunyikan" : "✓ Notifikasi dibisukan");
   document.getElementById("lb-arch").onclick = () => toggleArr("nora_arch_" + u.id, archs, isArch ? "Dikeluarkan dari arsip" : "✓ Obrolan diarsipkan");
-  document.getElementById("lb-prof").onclick = () => { ov.remove(); if (window.NORA_PROFILE_MOD) NORA_PROFILE_MOD.bukaProfilWarga(peerId); };
-  document.getElementById("lb-del").onclick = () => { ov.remove(); NORA_CHAT_ACT.hapusLobi2Step(peerId, peerNama); };
+  document.getElementById("lb-prof").onclick = () => { tutup(); if (window.NORA_PROFILE_MOD) NORA_PROFILE_MOD.bukaProfilWarga(peerId); };
+  document.getElementById("lb-del").onclick = () => { tutup(); NORA_CHAT_ACT.hapusLobi2Step(peerId, peerNama); };
 };
 window.NORA_CHAT_ACT.hapusLobi2Step = (peerId, peerNama) => {
   const u = NORA_APP.getUser(); if (!u) return;

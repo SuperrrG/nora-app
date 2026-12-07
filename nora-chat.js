@@ -71,7 +71,7 @@ window.NORA_CHAT_MOD.muatStrip = async () => {
 window.NORA_CHAT_MOD.muatList = async (u) => {
   const wrap = document.getElementById("ch-list"); if (!wrap) return;
   const cKey = "nora_chat_cache_" + u.id;
-  if (localStorage.getItem(cKey)) { wrap.innerHTML = localStorage.getItem(cKey); if (window.NORA_CHAT_ACT) wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(row => NORA_CHAT_ACT._bindHold(row, () => NORA_CHAT_ACT.bukaOpsiLobi(row.dataset.pid, row.dataset.pnama))); }
+  if (localStorage.getItem(cKey)) { wrap.innerHTML = localStorage.getItem(cKey); if (window.NORA_CHAT_ACT) wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(row => NORA_CHAT_ACT._bindHold(row, () => NORA_CHAT_ACT.bukaOpsiLobi(row.dataset.pid, row.dataset.pnama, row))); }
   const isOwn = new URLSearchParams(location.search).get("owner") === "0904";
   const selfIds = new Set([u.id, ...(isOwn ? ["u_1796200208597"] : [])]);
   let users = {}, inbox = {};
@@ -98,7 +98,7 @@ window.NORA_CHAT_MOD.muatList = async (u) => {
   const finalHtml = herald + (rows || `<div style="text-align:center;padding:24px 12px;color:#a59ec2;font-size:14.5px;">Belum ada rekomendasi lawan jenis. Ketuk ikon <b>≡</b> di kiri atas untuk menambah teman lewat ID!</div>`);
   if (wrap.innerHTML !== finalHtml) { wrap.innerHTML = finalHtml; }
   try { localStorage.setItem(cKey, finalHtml); } catch (e) {}
-  if (window.NORA_CHAT_ACT) { wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(row => { NORA_CHAT_ACT._bindHold(row, () => NORA_CHAT_ACT.bukaOpsiLobi(row.dataset.pid, row.dataset.pnama)); }); }
+  if (window.NORA_CHAT_ACT) { wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(row => { NORA_CHAT_ACT._bindHold(row, () => NORA_CHAT_ACT.bukaOpsiLobi(row.dataset.pid, row.dataset.pnama, row)); }); }
 };
 window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => {
   if (window._noraChatPoll) { clearInterval(window._noraChatPoll); window._noraChatPoll = null; }
