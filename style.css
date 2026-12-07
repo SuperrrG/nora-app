@@ -207,3 +207,8 @@ html,body{height:100%!important;max-height:100%!important;overflow:hidden!import
 }
 
 #nora-main{min-height:0!important;-webkit-overflow-scrolling:touch!important;padding-bottom:112px!important}
+body.in-profil-mode .topbar{position:fixed!important;top:0!important;left:50%!important;transform:translateX(-50%)!important;width:100%!important;max-width:440px!important;background:transparent!important;border-bottom:none!important;backdrop-filter:none!important;z-index:65!important;pointer-events:none!important;justify-content:flex-end!important;padding:10px 12px!important}
+body.in-profil-mode .topbar>div:first-child{display:none!important}
+body.in-profil-mode .topbar>div:last-child{pointer-events:auto!important;background:rgba(15,13,24,.52)!important;backdrop-filter:blur(10px)!important;padding:4px 6px!important;border-radius:99px!important;border:1px solid rgba(255,255,255,.14)!important}
+body.in-profil-mode #nora-main{padding-top:0!important}
+@media (max-width:400px){body.in-profil-mode .topbar{padding:8px 10px!important}}

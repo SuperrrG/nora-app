@@ -10,8 +10,8 @@ window.NORA_PROFILE_MOD = {
     const icCal = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.1"><rect x="3" y="4" width="18" height="18" rx="4" fill="rgba(167,139,250,.16)"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>';
     const icBag = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#e9d5ff" stroke-width="2.2"><path d="M6 7h12l1 13H5L6 7z" fill="rgba(233,213,255,.18)"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>';
     mainEl.innerHTML =
-      '<div style="position:relative;border-radius:18px;overflow:hidden;border:1px solid rgba(167,139,250,.22);background:rgba(24,21,38,.72);margin-bottom:12px;">' +
-        '<div style="height:78px;background:linear-gradient(135deg,#3b1d6e 0%,#6d28d9 48%,#be185d 100%);position:relative;">' +
+      '<div style="position:relative;margin:0 -10px 12px;border-bottom:1px solid rgba(167,139,250,.18);background:rgba(24,21,38,.65);">' +
+        '<div style="height:94px;background:linear-gradient(135deg,#3b1d6e 0%,#6d28d9 48%,#be185d 100%);position:relative;">' +
           '<button onclick="if(window.NORA_SETTINGS_MOD)NORA_SETTINGS_MOD.bukaPengaturan()" style="position:absolute;top:10px;left:12px;width:34px;height:34px;border-radius:11px;background:rgba(15,13,24,.55);border:1px solid rgba(255,255,255,.2);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:6;"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#f4f1fa" stroke-width="2.3" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>' +
         '</div>' +
         '<div style="padding:0 14px 12px;">' +

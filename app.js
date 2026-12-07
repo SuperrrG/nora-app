@@ -400,9 +400,9 @@
       try {
         const res = await fetch(`${FB_URL}/rooms/${targetRm}.json?t=${Date.now()}`, { cache: "no-store" });
         const rm = await res.json();
-        if (!rm) { document.body.classList.remove("in-room-mode");
+        if (!rm) { document.body.classList.remove("in-room-mode"); document.body.classList.toggle("in-profil-mode", tab === "profil");
         activeRoomId = null; minimizedRoom = null; updateMiniOrb(null); if (window.NORA_RTC) window.NORA_RTC.cleanup(); renderTab("room"); noraAlert("Room Ditutup", "Ruang obrolan ini sudah berakhir atau ditutup oleh Host.", "🎙️"); return; }
-        if (rm.kicked && rm.kicked[u.id]) { document.body.classList.remove("in-room-mode");
+        if (rm.kicked && rm.kicked[u.id]) { document.body.classList.remove("in-room-mode"); document.body.classList.toggle("in-profil-mode", tab === "profil");
         activeRoomId = null; minimizedRoom = null; updateMiniOrb(null); if (window.NORA_RTC) window.NORA_RTC.cleanup(); renderTab("room"); noraAlert("Dikeluarkan Host", "Anda telah dikeluarkan dari ruang obrolan oleh Host.", "🚫"); return; }
         setTimeout(() => { if (window.NORA_RTC) { window.NORA_RTC.syncMesh(FB_URL, targetRm, u.id, rm.seats || {}, localMicStream).catch(()=>{}); window.NORA_RTC.unlockAudio(); } }, 50);
         window._lastRoomObj = rm;
@@ -809,10 +809,10 @@
         </div>
       </div>`;
     },
-    minimizeRoom: () => { if (!activeRoomId) return; document.body.classList.remove("in-room-mode"); minimizedRoom = activeRoomId; activeRoomId = null; updateMiniOrb(window._lastRoomObj || { members: { 1: 1 } }); renderTab("beranda"); },
+    minimizeRoom: () => { if (!activeRoomId) return; document.body.classList.remove("in-room-mode"); document.body.classList.toggle("in-profil-mode", tab === "profil"); minimizedRoom = activeRoomId; activeRoomId = null; updateMiniOrb(window._lastRoomObj || { members: { 1: 1 } }); renderTab("beranda"); },
     keluarRoom: async () => {
       const rmId = activeRoomId || minimizedRoom, u = getUser();
-      document.body.classList.remove("in-room-mode");
+      document.body.classList.remove("in-room-mode"); document.body.classList.toggle("in-profil-mode", tab === "profil");
         activeRoomId = null; minimizedRoom = null; updateMiniOrb(null); if (roomPoll) clearInterval(roomPoll); if (window.NORA_RTC) window.NORA_RTC.cleanup();
       if (rmId && u) {
         try {
@@ -842,7 +842,7 @@
   };
 
   async function renderTab(tab) {
-    document.body.classList.remove("in-room-mode");
+    document.body.classList.remove("in-room-mode"); document.body.classList.toggle("in-profil-mode", tab === "profil");
     activeRoomId = null; if (window._listPoll) clearInterval(window._listPoll); if (!minimizedRoom && roomPoll) clearInterval(roomPoll);
     document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     const u = getUser();
