@@ -159,7 +159,7 @@ body.nora-fx-playing .app-shell *,body.nora-fx-playing .app-shell *::after,body.
 .chat-row-item{display:flex;align-items:center;gap:12px;padding:12px 10px;border-radius:16px;cursor:pointer;transition:background .15s ease}
 .chat-row-item:active{background:rgba(167,139,250,.12)}
 body,button,input,textarea{
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",sans-serif!important;
+  font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,sans-serif!important;
   -webkit-font-smoothing:antialiased;
   letter-spacing:-0.15px;
 }
