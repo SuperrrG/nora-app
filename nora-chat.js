@@ -162,7 +162,7 @@ window.NORA_CHAT_MOD.syncPesan = async (u, peer, pairId) => {
     const [rm, rt, rp] = await Promise.all([fetch(`${FB_CHAT}/dm_chats/${pairId}.json?t=${Date.now()}`, { cache: "no-store" }), isH ? Promise.resolve(null) : fetch(`${FB_CHAT}/dm_typing/${pairId}/${peer.id}.json?t=${Date.now()}`, { cache: "no-store" }), isH ? Promise.resolve(null) : fetch(`${FB_CHAT}/users/${peer.id}/lastActive.json?t=${Date.now()}`, { cache: "no-store" })]);
     const msgs = Object.values((await rm.json()) || {}).filter(x => !(x && x.hidden && x.hidden[u.id])).sort((a, b) => (a.ts || 0) - (b.ts || 0));
     const typ = rt ? ((Date.now() - Number((await rt.json()) || 0)) < 3500) : false;
-    const act = rp ? (await rp.json()) : null;
+    const act = rp ? (await rp.json()) : null; if (sub && !isH) { const st = NORA_CHAT_MOD._formatOnline(act); sub.textContent = st; sub.style.color = st === "● Online" ? "#34d399" : "#94a3b8"; }
     if (tRow) tRow.innerHTML = typ ? `<div style="display:inline-flex;align-items:center;gap:8px;"><div class="nora-typing-dots"><span></span><span></span><span></span></div><span style="font-size:13px;color:#f472b6;font-weight:800;">${peer.nama} sedang mengetik...</span></div>` : "";
       if (!isH) { const unreadFromPeer = msgs.filter(m => m.from === peer.id && !m.read); if (unreadFromPeer.length) { const patchObj = {}; unreadFromPeer.forEach(m => { patchObj[m.id + "/read"] = true; }); fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify(patchObj) }).catch(() => {}); } }
       const sig = msgs.map(m => m.id + "_" + (m.claimed ? 1 : 0) + "_" + (m.read ? 1 : 0) + "_" + (m.pulled ? 1 : 0) + "_" + Object.values(m.reactions || {}).join("")).join(",");

@@ -935,3 +935,5 @@
   renderTab("beranda");
   document.querySelectorAll(".nav-item").forEach(btn => { btn.onclick = () => renderTab(btn.dataset.tab); });
 })();
+
+setInterval(() => { try { const u = window.NORA_APP && NORA_APP.getUser(); if (u && u.id) fetch("https://firebasedatabase.app" + u.id + "/lastActive.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(Date.now()) }).catch(() => {}); } catch (e) {} }, 20000); window._nora_hb_iv = true;
