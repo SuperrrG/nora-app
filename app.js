@@ -849,6 +849,9 @@
     document.body.classList.toggle("in-profil-mode", tab === "profil");
     document.body.classList.toggle("in-beranda-mode", tab === "beranda");
     document.body.classList.toggle("in-clean-tab", tab === "chat" || tab === "postingan" || tab === "room");
+    document.body.classList.toggle("in-profil-mode", tab === "profil");
+    document.body.classList.toggle("in-beranda-mode", tab === "beranda");
+    document.body.classList.toggle("in-clean-tab", tab === "chat" || tab === "postingan" || tab === "room");
     activeRoomId = null; if (window._listPoll) clearInterval(window._listPoll); if (!minimizedRoom && roomPoll) clearInterval(roomPoll);
     document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
     const u = getUser();
