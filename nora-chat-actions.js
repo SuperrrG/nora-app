@@ -112,18 +112,30 @@ window.NORA_CHAT_ACT.bukaOpsiLobi = (peerId, peerNama, rowEl) => {
 window.NORA_CHAT_ACT.hapusLobi2Step = (peerId, peerNama) => {
   const u = NORA_APP.getUser(); if (!u) return;
   const ov = NORA_APP.buatModalBase();
-  ov.innerHTML = '<div class="card" style="width:100%;max-width:330px;text-align:center;border-color:rgba(251,113,133,.45);">' +
-    '<div style="display:flex;justify-content:center;margin-bottom:8px;">' + NORA_CHAT_IC.trash + '</div>' +
-    '<div id="h2-ttl" style="font-weight:900;font-size:16.5px;color:#fff;">Hapus Obrolan? (Langkah 1/2)</div>' +
-    '<div id="h2-dsc" style="font-size:13px;color:#cbd5e1;margin:8px 0 14px;">Apakah kamu yakin ingin menghapus percakapan dengan <b>' + peerNama + '</b>?</div>' +
-    '<div style="display:flex;gap:8px;"><button onclick="document.getElementById(\'nora-modal\').remove()" style="flex:1;background:rgba(255,255,255,.08);border:none;color:#cbd5e1;border-radius:12px;padding:10px;font-weight:800;">Batal</button><button id="h2-go" style="flex:1.2;background:linear-gradient(135deg,#e11d48,#be123c);border:none;color:#fff;border-radius:12px;padding:10px;font-weight:900;cursor:pointer;">Lanjut Verifikasi ›</button></div></div>';
+  ov.innerHTML = '<div class="card" style="width:100%;max-width:335px;text-align:center;border-color:rgba(251,113,133,.45);padding:18px 16px;">' +
+    '<div style="display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;"><span id="h2-p1" style="font-size:11px;font-weight:900;padding:3px 10px;border-radius:99px;background:#e11d48;color:#fff;">1. Konfirmasi</span><span style="color:#64748b;">›</span><span id="h2-p2" style="font-size:11px;font-weight:800;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.08);color:#94a3b8;">2. Hapus Permanen</span></div>' +
+    '<div id="h2-ttl" style="font-weight:900;font-size:16.5px;color:#fff;">Hapus Obrolan Ini?</div>' +
+    '<div id="h2-dsc" style="font-size:13px;color:#cbd5e1;margin:8px 0 16px;line-height:1.45;">Percakapan dengan <b>' + peerNama + '</b> akan dihapus dari daftar obrolanmu.</div>' +
+    '<div style="display:flex;gap:8px;"><button onclick="document.getElementById(\'nora-modal\').remove()" style="flex:1;background:rgba(255,255,255,.08);border:none;color:#cbd5e1;border-radius:12px;padding:11px;font-weight:800;cursor:pointer;">Batal</button><button id="h2-go" style="flex:1.25;background:linear-gradient(135deg,#e11d48,#be123c);border:none;color:#fff;border-radius:12px;padding:11px;font-weight:900;cursor:pointer;">Lanjut ›</button></div></div>';
   let step = 1;
   document.getElementById("h2-go").onclick = async () => {
-    if (step === 1) { step = 2; document.getElementById("h2-ttl").textContent = "Konfirmasi Akhir (Langkah 2/2)"; document.getElementById("h2-dsc").innerHTML = "Seluruh riwayat pesan dengan <b>" + peerNama + "</b> akan dihapus permanen. Ketuk tombol di bawah untuk mengonfirmasi."; document.getElementById("h2-go").textContent = "Konfirmasi Hapus"; return; }
+    if (step === 1) {
+      step = 2;
+      document.getElementById("h2-p1").style.background = "rgba(255,255,255,.08)"; document.getElementById("h2-p1").style.color = "#94a3b8";
+      document.getElementById("h2-p2").style.background = "#e11d48"; document.getElementById("h2-p2").style.color = "#fff";
+      document.getElementById("h2-ttl").textContent = "Verifikasi Akhir";
+      document.getElementById("h2-dsc").innerHTML = "Riwayat pesan bersama <b>" + peerNama + "</b> akan hilang permanen dan tidak bisa dikembalikan. Yakin hapus sekarang?";
+      document.getElementById("h2-go").textContent = "Ya, Hapus Permanen";
+      return;
+    }
+    const delKey = "nora_del_chat_" + u.id;
+    const dels = JSON.parse(localStorage.getItem(delKey) || "[]");
+    if (!dels.includes(peerId)) { dels.push(peerId); localStorage.setItem(delKey, JSON.stringify(dels)); }
     const pairId = [u.id, peerId].sort().join("_");
-    await Promise.all([fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peerId + ".json", { method: "DELETE" }), fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "DELETE" })]).catch(() => {});
-    ov.remove(); localStorage.removeItem("nora_chat_cache_" + u.id); localStorage.removeItem("nora_dm_room_" + pairId); localStorage.removeItem("nora_dm_sig_" + pairId);
+    ov.remove();
+    localStorage.removeItem("nora_chat_cache_" + u.id); localStorage.removeItem("nora_dm_room_" + pairId); localStorage.removeItem("nora_dm_sig_" + pairId);
     if (window.NORA_CHAT_MOD) NORA_CHAT_MOD.muatList(u);
-    if (window.NORA_PROFILE_MOD?._toastIkuti) NORA_PROFILE_MOD._toastIkuti("✓ Obrolan dengan " + peerNama + " dihapus");
+    NORA_PROFILE_MOD?._toastIkuti?.("✓ Obrolan dengan " + peerNama + " dihapus");
+    await Promise.all([fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peerId + ".json", { method: "DELETE" }), fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "DELETE" })]).catch(() => {});
   };
 };
