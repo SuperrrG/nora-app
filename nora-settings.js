@@ -92,7 +92,7 @@ window.NORA_SETTINGS_MOD.bukaPengaturan = () => {
       '<div style="font-weight:900;font-size:18px;color:#f4f1fa;">Pengaturan</div>' +
       '<div style="width:38px;"></div>' +
     '</div>' +
-    '<div style="flex:1;overflow-y:auto;padding:13px 13px 30px;display:flex;flex-direction:column;gap:12px;">' +
+    '<div style="flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 96px;display:flex;flex-direction:column;gap:12px;">' +
       '<div style="background:#1b1829;border:1px solid rgba(167,139,250,.15);border-radius:18px;overflow:hidden;">' +
         row("st-mode", ic.mode, "Beralih mode", dev, false) +
         row("st-edit", ic.user, "Edit profil", '<span id="st-nm-lbl" style="font-size:13px;color:#a59ec2;font-weight:700;">' + u.nama + '</span>', false) +
