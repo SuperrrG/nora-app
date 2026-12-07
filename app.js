@@ -127,7 +127,7 @@
     tampilkanPinLock();
   }
   setTimeout(tutupSplashCepat, 2400);
-  document.getElementById("btn-replay-splash").onclick = jalankanSplash;
+  if(document.getElementById("btn-replay-splash"))document.getElementById("btn-replay-splash").onclick = jalankanSplash;
 
   const GENRE_CFG = {
     game: { label: "Game", grad: "linear-gradient(135deg,#2563eb,#38bdf8)" },
