@@ -937,3 +937,5 @@
 })();
 
 setInterval(() => { try { const u = window.NORA_APP && NORA_APP.getUser(); if (u && u.id) fetch("https://firebasedatabase.app" + u.id + "/lastActive.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(Date.now()) }).catch(() => {}); } catch (e) {} }, 20000); window._nora_hb_iv = true;
+
+const _noraPingOnline = () => { try { const u = window.NORA_APP && NORA_APP.getUser(); if (u && u.id) fetch("https://firebasedatabase.app" + u.id + "/lastActive.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(Date.now()) }).catch(() => {}); } catch (e) {} }; setTimeout(_noraPingOnline, 1200); setInterval(_noraPingOnline, 18000);
