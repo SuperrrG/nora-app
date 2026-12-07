@@ -190,3 +190,18 @@ html,body{height:100dvh!important;max-height:100dvh!important;overflow:hidden!im
   #prof-stats-row b{font-size:14px!important}
   #prof-stats-row span{font-size:10px!important;display:block!important}
 }
+html,body{height:100%!important;max-height:100%!important;overflow:hidden!important;overscroll-behavior:none!important;position:fixed!important;inset:0!important;width:100%!important}
+.app-shell{height:100%!important;min-height:0!important;max-height:100%!important;overflow:hidden!important}
+#nora-main{overscroll-behavior:contain!important;padding:10px 10px 68px!important}
+@media (max-width:400px){
+  html{font-size:14px!important}
+  .topbar{padding:7px 9px!important;gap:4px!important}
+  .dm-luxe-pill{padding:3px 7px!important;font-size:10.5px!important}
+  .card{padding:12px!important;border-radius:16px!important}
+  .bottom-nav{padding:5px 2px 7px!important}
+  .nav-ic-wrap{width:36px!important;height:24px!important}
+  .nav-item{font-size:9px!important;gap:2px!important}
+  #prof-stats-row{margin-top:11px!important;padding-top:10px!important}
+  #prof-stats-row b{font-size:13.5px!important}
+  #prof-stats-row span{font-size:9.5px!important}
+}
