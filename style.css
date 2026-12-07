@@ -181,3 +181,12 @@ html{font-size:17.5px!important}
 .bottom-nav{position:fixed!important;bottom:0!important;left:50%!important;transform:translateX(-50%)!important;width:100%!important;max-width:440px!important;z-index:70!important}
 html,body{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;position:fixed!important;inset:0!important;width:100%!important}
 #nora-main{overscroll-behavior:contain!important;padding-bottom:74px!important}
+@media (max-width:390px){
+  html{font-size:15.2px!important}
+  .topbar{padding:8px 10px!important}
+  .dm-luxe-pill{padding:4px 8px!important;font-size:11px!important}
+  .nav-item{font-size:9.5px!important;padding:2px 1px!important}
+  .nav-item span{white-space:nowrap!important;letter-spacing:-0.3px!important}
+  #prof-stats-row b{font-size:14px!important}
+  #prof-stats-row span{font-size:10px!important;display:block!important}
+}
