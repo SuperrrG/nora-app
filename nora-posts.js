@@ -27,16 +27,23 @@ window.NORA_POSTS_MOD = {
       '<div id="np-prev-wrap" style="margin-top:8px;' + (imgData ? "" : "display:none;") + 'position:relative;"><img id="np-prev-img" src="' + imgData + '" style="width:100%;max-height:185px;object-fit:cover;border-radius:12px;"><button id="np-del-img" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.65);border:none;color:#fff;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:800;">✕ Hapus</button></div>' +
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;">' +
         '<label style="display:inline-flex;align-items:center;gap:5px;background:rgba(56,189,248,.16);border:1px solid rgba(56,189,248,.38);color:#7dd3fc;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:800;cursor:pointer;">' + NORA_SVG_IC.photo + ' Foto<input id="np-file" type="file" accept="image/*" style="display:none;"></label>' +
-        '<select id="np-priv" style="background:#181526;border:1px solid #3b335c;color:#e9d5ff;border-radius:99px;padding:6px 11px;font-size:12px;font-weight:800;outline:none;">' +
-          '<option value="publik"' + (priv === "publik" ? " selected" : "") + '>🌍 Publik</option>' +
-          '<option value="teman"' + (priv === "teman" ? " selected" : "") + '>👥 Teman</option>' +
-          '<option value="pribadi"' + (priv === "pribadi" ? " selected" : "") + '>🔒 Pribadi</option>' +
-        '</select>' +
+        '<input type="hidden" id="np-priv" value="' + priv + '">' +
+        '<div id="np-priv-pills" style="display:flex;gap:5px;">' +
+          '<button type="button" data-v="publik" style="display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:5px 9px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid rgba(52,211,153,.45);background:' + (priv === "publik" ? "rgba(52,211,153,.22)" : "rgba(255,255,255,.05)") + ';color:#fff;">' + NORA_SVG_IC.globe + ' Publik</button>' +
+          '<button type="button" data-v="teman" style="display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:5px 9px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid rgba(56,189,248,.45);background:' + (priv === "teman" ? "rgba(56,189,248,.22)" : "rgba(255,255,255,.05)") + ';color:#fff;">' + NORA_SVG_IC.friends + ' Teman</button>' +
+          '<button type="button" data-v="pribadi" style="display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:5px 9px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid rgba(251,191,36,.45);background:' + (priv === "pribadi" ? "rgba(251,191,36,.22)" : "rgba(255,255,255,.05)") + ';color:#fff;">' + NORA_SVG_IC.lock + ' Pribadi</button>' +
+        '</div>' +
       '</div>' +
       '<div style="display:flex;gap:8px;margin-top:13px;">' +
         '<button id="np-draft-btn" style="flex:1;background:rgba(255,255,255,.09);border:1px solid rgba(167,139,250,.35);color:#e9d5ff;border-radius:12px;padding:10px;font-weight:900;font-size:13px;cursor:pointer;">' + NORA_SVG_IC.draft + ' Draft</button>' +
         '<button id="np-pub-btn" class="btn-soft" style="flex:1.4;border-radius:12px;padding:10px;font-size:13.5px;">' + NORA_SVG_IC.send + ' Posting</button>' +
       '</div></div>';
+    document.querySelectorAll("#np-priv-pills button").forEach(b => {
+      b.onclick = () => {
+        document.getElementById("np-priv").value = b.dataset.v;
+        document.querySelectorAll("#np-priv-pills button").forEach(x => { x.style.background = x === b ? "rgba(139,92,246,.32)" : "rgba(255,255,255,.05)"; x.style.borderColor = x === b ? "#f472b6" : "rgba(255,255,255,.15)"; });
+      };
+    });
     document.getElementById("np-file").onchange = async (e) => { const f = e.target.files && e.target.files[0]; if (!f) return; imgData = await NORA_POSTS_MOD._kompresFoto(f); document.getElementById("np-prev-img").src = imgData; document.getElementById("np-prev-wrap").style.display = "block"; };
     document.getElementById("np-del-img").onclick = () => { imgData = ""; document.getElementById("np-prev-wrap").style.display = "none"; };
     document.getElementById("np-draft-btn").onclick = () => { const txt = document.getElementById("np-text").value.trim(), pr = document.getElementById("np-priv").value; if (!txt && !imgData) return; const dr = NORA_POSTS_MOD._getDrafts(u.id); const itm = { text: txt, img: imgData, privacy: pr, ts: Date.now() }; if (typeof draftIdx === "number") dr[draftIdx] = itm; else dr.unshift(itm); NORA_POSTS_MOD._saveDrafts(u.id, dr.slice(0, 15)); ov.remove(); NORA_APP.noraAlert("Tersimpan di Draft", "Postingan masuk ke Folder Draft di bawah Profil.", "📁"); if (document.getElementById("prof-my-posts")) NORA_POSTS_MOD.renderProfilSlot(u); };
