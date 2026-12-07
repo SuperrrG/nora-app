@@ -71,7 +71,7 @@ window.NORA_CHAT_MOD.muatStrip = async () => {
 window.NORA_CHAT_MOD.muatList = async (u) => {
   const wrap = document.getElementById("ch-list"); if (!wrap) return;
   const cKey = "nora_chat_cache_" + u.id;
-  if (localStorage.getItem(cKey)) { wrap.innerHTML = localStorage.getItem(cKey); if (window.NORA_CHAT_ACT) wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(row => NORA_CHAT_ACT._bindHold(row, () => NORA_CHAT_ACT.hapusLobi2Step(row.dataset.pid, row.dataset.pnama))); }
+  if (localStorage.getItem(cKey)) { wrap.innerHTML = localStorage.getItem(cKey); if (window.NORA_CHAT_ACT) wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(row => NORA_CHAT_ACT._bindHold(row, () => NORA_CHAT_ACT.bukaOpsiLobi(row.dataset.pid, row.dataset.pnama))); }
   const isOwn = new URLSearchParams(location.search).get("owner") === "0904";
   const selfIds = new Set([u.id, ...(isOwn ? ["u_1796200208597"] : [])]);
   let users = {}, inbox = {};
@@ -98,7 +98,7 @@ window.NORA_CHAT_MOD.muatList = async (u) => {
   const finalHtml = herald + (rows || `<div style="text-align:center;padding:24px 12px;color:#a59ec2;font-size:14.5px;">Belum ada rekomendasi lawan jenis. Ketuk ikon <b>≡</b> di kiri atas untuk menambah teman lewat ID!</div>`);
   if (wrap.innerHTML !== finalHtml) { wrap.innerHTML = finalHtml; }
   try { localStorage.setItem(cKey, finalHtml); } catch (e) {}
-  if (window.NORA_CHAT_ACT) { wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(row => { NORA_CHAT_ACT._bindHold(row, () => NORA_CHAT_ACT.hapusLobi2Step(row.dataset.pid, row.dataset.pnama)); }); }
+  if (window.NORA_CHAT_ACT) { wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(row => { NORA_CHAT_ACT._bindHold(row, () => NORA_CHAT_ACT.bukaOpsiLobi(row.dataset.pid, row.dataset.pnama)); }); }
 };
 window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => {
   if (window._noraChatPoll) { clearInterval(window._noraChatPoll); window._noraChatPoll = null; }
@@ -125,7 +125,7 @@ window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => {
     ${(!isH || isOwn) ? `<div style="display:flex;gap:8px;padding:8px 12px 10px;background:#161422;position:relative;z-index:20;border-top:1px solid rgba(167,139,250,.12);flex-shrink:0;"><input id="dm-inp" type="search" name="q_nora_chat" autocomplete="new-password" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="${isH ? "Tulis pengumuman resmi..." : "Ketik pesan..."}" style="flex:1;background:#201d30;border:1px solid rgba(167,139,250,.28);border-radius:99px;padding:12px 16px;color:#fff;font-size:15.5px;outline:none;"><button id="dm-snd" class="btn-soft" style="padding:0 18px;font-size:15px;">Kirim</button></div>` : `<div style="text-align:center;font-size:13px;color:#a59ec2;padding:12px;background:#161422;flex-shrink:0;">Saluran resmi satu arah dari Nora Herald ✦</div>`}`;
   document.body.appendChild(scr);
   const syncVV = () => { if (window.visualViewport && document.body.contains(scr)) { const isKbd = window.visualViewport.height < window.innerHeight - 70; scr.style.height = isKbd ? (window.visualViewport.height + "px") : "100%"; const bx = document.getElementById("dm-box"); if (bx) bx.scrollTop = bx.scrollHeight; } };
-  if (window.visualViewport) { window.visualViewport.addEventListener("resize", syncVV); } const b0 = document.getElementById("dm-box"); if (b0) { b0.scrollTop = b0.scrollHeight; b0.dataset.sig = localStorage.getItem("nora_dm_sig_" + pairId) || ""; } void scr.offsetWidth; scr.classList.add("is-open");
+  if (window.visualViewport) { window.visualViewport.addEventListener("resize", syncVV); } const b0 = document.getElementById("dm-box"); if (b0) { b0.scrollTop = b0.scrollHeight; b0.dataset.sig = localStorage.getItem("nora_dm_sig_" + pairId) || ""; if (window.NORA_CHAT_ACT) b0.querySelectorAll(".dm-msg-row").forEach(el => { const txtEl = el.querySelector("div > div"); NORA_CHAT_ACT._bindHold(el, () => NORA_CHAT_ACT.bukaMenuBubble(pairId, { id: el.dataset.mid, from: el.style.justifyContent === "flex-end" ? u.id : peer.id, text: txtEl ? txtEl.textContent : "", ts: Date.now() }, peer.nama, el)); }); } void scr.offsetWidth; scr.classList.add("is-open");
   document.getElementById("dm-bk").onclick = () => { if (window._noraChatPoll) { clearInterval(window._noraChatPoll); window._noraChatPoll = null; } scr.classList.remove("is-open"); if (window.visualViewport) { window.visualViewport.removeEventListener("resize", syncVV); } setTimeout(() => { scr.remove(); if (fromChatHub) NORA_APP.renderChatHub(u); }, 190); };
   const kirimTeks = async (txt) => {
     if (!txt) return; const mid = "m_" + Date.now();

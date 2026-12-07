@@ -3,15 +3,26 @@ window.NORA_CHAT_IC = {
   copy: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#c084fc" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="3" fill="rgba(192,132,252,.18)"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
   info: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2"><circle cx="12" cy="12" r="9" fill="rgba(52,211,153,.18)"/><line x1="12" y1="16" x2="12" y2="12"/><circle cx="12" cy="8" r="1" fill="#34d399"/></svg>',
   trash: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" fill="rgba(251,113,133,.18)"/></svg>',
-  undo: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>'
+  undo: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>',
+  pin: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"><path d="M12 17v5"/><path d="M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z" fill="rgba(244,114,182,.2)"/></svg>',
+  mute: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"><path d="M11 5L6 9H2v6h4l5 4V5z" fill="rgba(56,189,248,.2)"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>',
+  arch: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="4" width="18" height="4" rx="1.5" fill="rgba(167,139,250,.22)"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8"/><line x1="10" y1="13" x2="14" y2="13"/></svg>',
+  user: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fde68a" stroke-width="2.2"><circle cx="12" cy="8" r="4" fill="rgba(253,230,138,.2)"/><path d="M5 20c0-3.8 3.1-7 7-7s7 3.2 7 7"/></svg>'
 };
 window.NORA_CHAT_ACT = {
   _replyData: null,
   _bindHold: (el, fn) => {
-    let tm = null;
-    el.addEventListener("touchstart", () => { tm = setTimeout(() => { tm = null; fn(); }, 460); }, { passive: true });
-    ["touchend", "touchmove", "touchcancel"].forEach(ev => el.addEventListener(ev, () => { if (tm) { clearTimeout(tm); tm = null; } }, { passive: true }));
-    el.oncontextmenu = (e) => { e.preventDefault(); fn(); };
+    if (!el || el.dataset.holdBound === "1") return;
+    el.dataset.holdBound = "1";
+    let tm = null, fired = false;
+    const start = (e) => { if (e.button && e.button !== 0) return; fired = false; tm = setTimeout(() => { tm = null; fired = true; fn(); }, 450); };
+    const cancel = () => { if (tm) { clearTimeout(tm); tm = null; } };
+    el.addEventListener("touchstart", start, { passive: true });
+    ["touchend", "touchmove", "touchcancel"].forEach(ev => el.addEventListener(ev, cancel, { passive: true }));
+    el.addEventListener("mousedown", start);
+    ["mouseup", "mouseleave"].forEach(ev => el.addEventListener(ev, cancel));
+    el.addEventListener("click", (e) => { if (fired) { e.preventDefault(); e.stopImmediatePropagation(); fired = false; } }, true);
+    el.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); fn(); };
   }
 };
 window.NORA_CHAT_ACT.bukaMenuBubble = (pairId, m, peerName, rowEl) => {
@@ -19,18 +30,17 @@ window.NORA_CHAT_ACT.bukaMenuBubble = (pairId, m, peerName, rowEl) => {
   document.querySelectorAll(".nora-ctx-pill,.nora-ctx-bg").forEach(e => e.remove());
   const ic = NORA_CHAT_IC, mine = m.from === u.id, isPulled = !!m.pulled;
   const bg = document.createElement("div"); bg.className = "nora-ctx-bg";
-  bg.style.cssText = "position:fixed;inset:0;z-index:9990;background:transparent;";
-  bg.onclick = () => { bg.remove(); pill.remove(); if (rowEl) rowEl.style.transform = ""; };
+  bg.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.18);";
   const pill = document.createElement("div"); pill.className = "nora-ctx-pill";
   const r = rowEl ? rowEl.getBoundingClientRect() : { top: 240, bottom: 280 };
-  const topPos = r.top > 130 ? Math.max(66, r.top - 56) : Math.min(window.innerHeight - 130, r.bottom + 8);
-  pill.style.cssText = "position:fixed;top:" + topPos + "px;" + (mine ? "right:14px;" : "left:48px;") + "background:rgba(28,24,44,.97);backdrop-filter:blur(14px);border:1px solid rgba(167,139,250,.38);border-radius:16px;padding:6px 8px;display:flex;align-items:center;gap:4px;z-index:9991;box-shadow:0 12px 30px rgba(0,0,0,.6);animation:noraMsgPop .16s ease;";
+  const topPos = r.top > 130 ? Math.max(66, r.top - 58) : Math.min(window.innerHeight - 130, r.bottom + 8);
+  pill.style.cssText = "position:fixed;top:" + topPos + "px;" + (mine ? "right:14px;" : "left:48px;") + "background:rgba(28,24,44,.98);backdrop-filter:blur(14px);border:1px solid rgba(167,139,250,.42);border-radius:16px;padding:6px 8px;display:flex;align-items:center;gap:4px;z-index:9999;box-shadow:0 12px 30px rgba(0,0,0,.65);animation:noraMsgPop .16s ease;";
   if (rowEl) { rowEl.style.transition = "transform .15s ease"; rowEl.style.transform = "scale(1.02)"; }
+  const tutup = () => { bg.remove(); pill.remove(); if (rowEl) rowEl.style.transform = ""; };
+  bg.onclick = tutup;
   const item = (id, svg, lbl, clr) => '<button id="' + id + '" style="display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;color:' + (clr || "#f4f1fa") + ';padding:5px 8px;border-radius:10px;font-size:10.5px;font-weight:800;cursor:pointer;">' + svg + '<span>' + lbl + '</span></button>';
   pill.innerHTML = (!isPulled ? item("ca-rep", ic.reply, "Balas") + item("ca-cpy", ic.copy, "Salin") : "") + item("ca-sts", ic.info, "Status") + item("ca-del", ic.trash, "Hapus", "#fda4af") + (mine && !isPulled ? item("ca-pul", ic.undo, "Tarik", "#fde68a") : "");
   document.body.appendChild(bg); document.body.appendChild(pill);
-  const tutup = () => { bg.remove(); pill.remove(); if (rowEl) rowEl.style.transform = ""; };
-
   if (document.getElementById("ca-rep")) document.getElementById("ca-rep").onclick = () => {
     tutup(); NORA_CHAT_ACT._replyData = { nama: mine ? u.nama : peerName, text: m.text };
     let bar = document.getElementById("dm-reply-bar"); const inp = document.getElementById("dm-inp");
@@ -43,6 +53,31 @@ window.NORA_CHAT_ACT.bukaMenuBubble = (pairId, m, peerName, rowEl) => {
   document.getElementById("ca-del").onclick = async () => { tutup(); if (rowEl) rowEl.remove(); await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + m.id + "/hidden/" + u.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: "true" }); };
   if (document.getElementById("ca-pul")) document.getElementById("ca-pul").onclick = async () => { tutup(); await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + m.id + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ pulled: true, text: "Pesan ini telah ditarik" }) }); const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = ""; };
 };
+window.NORA_CHAT_ACT.bukaOpsiLobi = (peerId, peerNama) => {
+  const u = NORA_APP.getUser(); if (!u) return;
+  const ic = NORA_CHAT_IC;
+  const pins = JSON.parse(localStorage.getItem("nora_pin_" + u.id) || "[]");
+  const mutes = JSON.parse(localStorage.getItem("nora_mute_" + u.id) || "[]");
+  const archs = JSON.parse(localStorage.getItem("nora_arch_" + u.id) || "[]");
+  const isPin = pins.includes(peerId), isMute = mutes.includes(peerId), isArch = archs.includes(peerId);
+  const ov = NORA_APP.buatModalBase();
+  const rowBtn = (id, svg, lbl, clr) => '<button id="' + id + '" style="display:flex;align-items:center;gap:12px;width:100%;background:#181526;border:1px solid rgba(167,139,250,.18);color:' + (clr || "#f4f1fa") + ';border-radius:14px;padding:12px 14px;font-weight:800;font-size:14.5px;cursor:pointer;">' + svg + '<span>' + lbl + '</span></button>';
+  ov.innerHTML = '<div class="card" style="width:100%;max-width:335px;display:flex;flex-direction:column;gap:8px;border-color:rgba(167,139,250,.38);">' +
+    '<div style="font-weight:900;font-size:16px;text-align:center;color:#f4f1fa;margin-bottom:2px;">Obrolan dengan ' + peerNama + '</div>' +
+    rowBtn("lb-pin", ic.pin, isPin ? "Lepas Sematan Obrolan" : "Sematkan Obrolan") +
+    rowBtn("lb-mute", ic.mute, isMute ? "Bunyikan Notifikasi" : "Bisukan Notifikasi") +
+    rowBtn("lb-arch", ic.arch, isArch ? "Keluarkan dari Arsip" : "Arsipkan Obrolan") +
+    rowBtn("lb-prof", ic.user, "Lihat Profil Warga") +
+    rowBtn("lb-del", ic.trash, "Hapus Obrolan", "#fda4af") +
+    '<button onclick="document.getElementById(\'nora-modal\').remove()" style="background:rgba(255,255,255,.07);border:none;color:#a59ec2;border-radius:12px;padding:10px;font-weight:800;margin-top:2px;">Tutup</button></div>';
+
+  const toggleArr = (key, arr, msg) => { const nx = arr.includes(peerId) ? arr.filter(x => x !== peerId) : [...arr, peerId]; localStorage.setItem(key, JSON.stringify(nx)); ov.remove(); if (window.NORA_CHAT_MOD) NORA_CHAT_MOD.muatList(u); if (window.NORA_PROFILE_MOD?._toastIkuti) NORA_PROFILE_MOD._toastIkuti(msg); };
+  document.getElementById("lb-pin").onclick = () => toggleArr("nora_pin_" + u.id, pins, isPin ? "Sematan dilepas" : "✓ Obrolan disematkan");
+  document.getElementById("lb-mute").onclick = () => toggleArr("nora_mute_" + u.id, mutes, isMute ? "Notifikasi dibunyikan" : "✓ Notifikasi dibisukan");
+  document.getElementById("lb-arch").onclick = () => toggleArr("nora_arch_" + u.id, archs, isArch ? "Dikeluarkan dari arsip" : "✓ Obrolan diarsipkan");
+  document.getElementById("lb-prof").onclick = () => { ov.remove(); if (window.NORA_PROFILE_MOD) NORA_PROFILE_MOD.bukaProfilWarga(peerId); };
+  document.getElementById("lb-del").onclick = () => { ov.remove(); NORA_CHAT_ACT.hapusLobi2Step(peerId, peerNama); };
+};
 window.NORA_CHAT_ACT.hapusLobi2Step = (peerId, peerNama) => {
   const u = NORA_APP.getUser(); if (!u) return;
   const ov = NORA_APP.buatModalBase();
@@ -53,17 +88,10 @@ window.NORA_CHAT_ACT.hapusLobi2Step = (peerId, peerNama) => {
     '<div style="display:flex;gap:8px;"><button onclick="document.getElementById(\'nora-modal\').remove()" style="flex:1;background:rgba(255,255,255,.08);border:none;color:#cbd5e1;border-radius:12px;padding:10px;font-weight:800;">Batal</button><button id="h2-go" style="flex:1.2;background:linear-gradient(135deg,#e11d48,#be123c);border:none;color:#fff;border-radius:12px;padding:10px;font-weight:900;cursor:pointer;">Lanjut Verifikasi ›</button></div></div>';
   let step = 1;
   document.getElementById("h2-go").onclick = async () => {
-    if (step === 1) {
-      step = 2;
-      document.getElementById("h2-ttl").textContent = "Konfirmasi Akhir (Langkah 2/2)";
-      document.getElementById("h2-dsc").innerHTML = "Seluruh riwayat pesan dengan <b>" + peerNama + "</b> akan dihapus secara permanen. Tekuk tombol di bawah untuk mengonfirmasi.";
-      document.getElementById("h2-go").textContent = "Konfirmasi Hapus";
-      return;
-    }
+    if (step === 1) { step = 2; document.getElementById("h2-ttl").textContent = "Konfirmasi Akhir (Langkah 2/2)"; document.getElementById("h2-dsc").innerHTML = "Seluruh riwayat pesan dengan <b>" + peerNama + "</b> akan dihapus permanen. Ketuk tombol di bawah untuk mengonfirmasi."; document.getElementById("h2-go").textContent = "Konfirmasi Hapus"; return; }
     const pairId = [u.id, peerId].sort().join("_");
     await Promise.all([fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peerId + ".json", { method: "DELETE" }), fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "DELETE" })]).catch(() => {});
-    ov.remove();
-    localStorage.removeItem("nora_chat_cache_" + u.id);
+    ov.remove(); localStorage.removeItem("nora_chat_cache_" + u.id); localStorage.removeItem("nora_dm_room_" + pairId); localStorage.removeItem("nora_dm_sig_" + pairId);
     if (window.NORA_CHAT_MOD) NORA_CHAT_MOD.muatList(u);
     if (window.NORA_PROFILE_MOD?._toastIkuti) NORA_PROFILE_MOD._toastIkuti("✓ Obrolan dengan " + peerNama + " dihapus");
   };
