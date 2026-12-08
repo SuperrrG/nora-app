@@ -98,7 +98,25 @@ window.NORA_CHAT_MOD.muatList = async (u) => {
   });
   const archBar = archCnt ? `<div onclick="const b=document.getElementById('ch-arch-box');if(b)b.style.display=b.style.display==='none'?'flex':'none';" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.26);border-radius:14px;margin-bottom:4px;cursor:pointer;"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:13.5px;color:#e9d5ff;">${window.NORA_CHAT_IC?.arch || ""} Obrolan Diarsipkan (${archCnt})</span><span style="font-size:12px;color:#a59ec2;font-weight:800;">▾</span></div><div id="ch-arch-box" style="display:none;flex-direction:column;gap:4px;padding-bottom:6px;border-bottom:1px dashed rgba(167,139,250,.2);margin-bottom:4px;">${archRows}</div>` : "";
   const finalHtml = archBar + herald + (rows || `<div style="text-align:center;padding:24px 12px;color:#a59ec2;font-size:14.5px;">Belum ada rekomendasi lawan jenis. Ketuk ikon <b>≡</b> di kiri atas untuk menambah teman lewat ID!</div>`);
-  if (wrap.innerHTML !== finalHtml) { wrap.innerHTML = finalHtml; }
+  if (wrap.innerHTML !== finalHtml) {
+    const oldPos = {};
+    wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(el => { oldPos[el.dataset.pid] = el.getBoundingClientRect().top; });
+    wrap.innerHTML = finalHtml;
+    wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(el => {
+      const prevTop = oldPos[el.dataset.pid];
+      if (prevTop !== undefined) {
+        const dy = prevTop - el.getBoundingClientRect().top;
+        if (Math.abs(dy) > 2) {
+          el.style.transition = "none";
+          el.style.transform = "translateY(" + dy + "px)";
+          requestAnimationFrame(() => requestAnimationFrame(() => {
+            el.style.transition = "transform .32s cubic-bezier(.22,1,.36,1)";
+            el.style.transform = "translateY(0)";
+          }));
+        }
+      }
+    });
+  }
   try { localStorage.setItem(cKey, finalHtml); } catch (e) {}
   if (window.NORA_CHAT_ACT) { wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(row => { NORA_CHAT_ACT._bindHold(row, () => NORA_CHAT_ACT.bukaOpsiLobi(row.dataset.pid, row.dataset.pnama, row)); }); }
 };
@@ -151,8 +169,8 @@ window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => {
     snd.onclick = () => { const t = inp.value.trim(); inp.value = ""; kirimTeks(t); };
     inp.onkeydown = (e) => { if (e.key === "Enter") { const t = inp.value.trim(); inp.value = ""; kirimTeks(t); } };
   }
-  setTimeout(() => NORA_CHAT_MOD.syncPesan(u, peer, pairId), 300);
-  window._noraChatPoll = setInterval(() => NORA_CHAT_MOD.syncPesan(u, peer, pairId), 2200);
+  NORA_CHAT_MOD.syncPesan(u, peer, pairId);
+  window._noraChatPoll = setInterval(() => NORA_CHAT_MOD.syncPesan(u, peer, pairId), 1500);
 };
 window.NORA_CHAT_MOD.syncPesan = async (u, peer, pairId) => {
   const box = document.getElementById("dm-box"), tRow = document.getElementById("dm-typ"), sub = document.getElementById("dm-sub");

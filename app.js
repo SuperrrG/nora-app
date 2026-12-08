@@ -943,3 +943,5 @@ const _noraPingOnline = () => { try { const u = window.NORA_APP && NORA_APP.getU
 setTimeout(_noraPingOnline, 800);
 setInterval(_noraPingOnline, 15000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) _noraPingOnline(); });
+
+window._noraLastTouchPing = 0; document.addEventListener("pointerdown", () => { if (Date.now() - window._noraLastTouchPing > 5000) { window._noraLastTouchPing = Date.now(); _noraPingOnline(); } }, { passive: true }); window.addEventListener("pagehide", () => { const u = window.NORA_APP && NORA_APP.getUser(); if (u && u.id) fetch(FB_CHAT + "/users/" + u.id + "/lastActive.json", { method: "PUT", keepalive: true, headers: {"Content-Type":"application/json"}, body: JSON.stringify(Date.now() - 65000) }).catch(() => {}); });
