@@ -275,8 +275,8 @@ setInterval(async () => {
     if (document.getElementById("ch-list") && !document.querySelector(".nora-chat-screen")) NORA_CHAT_MOD.muatList(u);
     if (document.getElementById("ch-list") && !document.querySelector(".nora-chat-screen")) NORA_CHAT_MOD.muatList(u);
     const sp = document.getElementById("nora-splash"), pl = document.getElementById("nora-pin-lock");
-    const locked = (sp && sp.style.display !== "none" && !sp.classList.contains("hide")) || (pl && getComputedStyle(pl).display !== "none" && pl.offsetParent !== null);
-    if (newest && !locked && !document.querySelector(".nora-chat-screen")) {
+    const locked = (sp && !sp.classList.contains("hide")) || (pl && pl.style.display !== "none");
+    if (newest && !document.querySelector(".nora-chat-screen")) {
       window._noraLastNotifTs = newest.ts;
       NORA_CHAT_MOD.tampilToastWA(u, newest.pid, newest.nama, newest.text);
     }
