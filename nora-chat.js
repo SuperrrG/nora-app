@@ -164,7 +164,7 @@ window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => {
     setTimeout(() => NORA_CHAT_MOD.syncPesan(u, peer, pairId), 900);
   };
   scr.querySelectorAll(".dm-qbtn").forEach(b => { b.onclick = () => kirimTeks(b.dataset.q); });
-  const inp = document.getElementById("dm-inp"), snd = document.getElementById("dm-act-btn"); let lp = 0; if (window.NORA_CHAT_MEDIA) NORA_CHAT_MEDIA._viewOnce = false;
+  const inp = document.getElementById("dm-inp"), snd = document.getElementById("dm-act-btn"); let lp = 0; if (window.NORA_CHAT_MEDIA) { NORA_CHAT_MEDIA._viewOnce = false; if (!isH) NORA_CHAT_MEDIA.bindMicButton(snd, u, peer, pairId); }
   if (inp && snd) {
     inp.oninput = () => { if (!isH && window.NORA_CHAT_MEDIA) NORA_CHAT_MEDIA.syncInputMode(); if (!isH && Date.now() - lp > 1800) { lp = Date.now(); fetch(`${FB_CHAT}/dm_typing/${pairId}/${u.id}.json`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(lp) }).catch(() => {}); } };
     snd.onclick = () => { if (snd.dataset.mode === "mic") return; const t = inp.value.trim(); inp.value = ""; if (!isH && window.NORA_CHAT_MEDIA) NORA_CHAT_MEDIA.syncInputMode(); kirimTeks(t); };
