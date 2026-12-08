@@ -34,7 +34,7 @@ window.NORA_CHAT_MEDIA = {
     const tutup = () => { bg.remove(); menu.remove(); }; bg.onclick = tutup;
     const bDev = '<span style="margin-left:auto;font-size:9px;font-weight:800;padding:1px 6px;border-radius:99px;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.38);color:#fde68a;">Segera</span>';
     const row = (id, svg, lbl, ex) => '<button id="' + id + '" style="display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;color:#f4f1fa;padding:10px 11px;border-radius:11px;font-size:13.5px;font-weight:800;text-align:left;cursor:pointer;">' + svg + '<span>' + lbl + '</span>' + (ex || "") + '</button>';
-    menu.innerHTML = row("pl-img", ic.img, "Kirim Foto") + row("pl-img1", ic.once, "Foto Sekali Lihat") + row("pl-gift", ic.gift, "Kirim Gift Diamond", bDev);
+    menu.innerHTML = row("pl-img", ic.img, "Kirim Foto") + row("pl-gift", ic.gift, "Kirim Gift Diamond", bDev);
     document.body.appendChild(bg); document.body.appendChild(menu);
     document.getElementById("pl-img").onclick = () => { tutup(); NORA_CHAT_MEDIA.pilihFoto?.(pairId, peer, false); };
     document.getElementById("pl-img1").onclick = () => { tutup(); NORA_CHAT_MEDIA.pilihFoto?.(pairId, peer, true); };
@@ -260,4 +260,76 @@ window.NORA_CHAT_MEDIA.renderIsiPesan = (m, mine, pairId, peerNama) => {
     return '<img onclick="event.stopPropagation();NORA_CHAT_MEDIA.lihatFotoPenuh(this.src)" src="' + (m.imgData || "") + '" style="display:block;max-width:210px;max-height:240px;border-radius:12px;cursor:pointer;margin-bottom:2px;">';
   }
   return _prevRenderVn(m, mine, pairId, peerNama);
+};
+
+window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer) => {
+  const u = NORA_APP.getUser(); if (!u) return;
+  const fi = document.createElement("input");
+  fi.type = "file"; fi.accept = "image/*";
+  fi.onchange = () => {
+    const file = fi.files && fi.files[0]; if (!file) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const im = new Image();
+      im.onload = () => {
+        const maxW = 720, sc = im.width > maxW ? maxW / im.width : 1;
+        const cv = document.createElement("canvas");
+        cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        const b64 = cv.toDataURL("image/jpeg", 0.78);
+
+        let isVo = false;
+        const scr = document.createElement("div");
+        scr.style.cssText = "position:fixed;inset:0;z-index:9999;background:#0f0d18;display:flex;flex-direction:column;max-width:440px;margin:0 auto;";
+        scr.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(22,20,34,.96);border-bottom:1px solid rgba(167,139,250,.16);">' +
+          '<button id="fp-close" type="button" style="background:rgba(255,255,255,.08);border:none;color:#fff;width:38px;height:38px;border-radius:12px;font-size:20px;cursor:pointer;">✕</button>' +
+          '<span style="font-weight:900;font-size:15px;color:#f4f1fa;">Kirim ke ' + (peer.nama || "Teman") + '</span><span style="width:38px;"></span></div>' +
+          '<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:14px;overflow:hidden;"><img src="' + b64 + '" style="max-width:100%;max-height:100%;border-radius:16px;object-fit:contain;border:1px solid rgba(167,139,250,.28);"></div>' +
+          '<div style="display:flex;align-items:center;gap:8px;padding:10px 12px 14px;background:#161422;border-top:1px solid rgba(167,139,250,.14);">' +
+          '<div style="flex:1;display:flex;align-items:center;background:#201d30;border:1px solid rgba(167,139,250,.28);border-radius:99px;padding:6px 8px 6px 14px;">' +
+          '<input id="fp-cap" type="text" placeholder="Tambah keterangan..." style="flex:1;min-width:0;background:transparent;border:none;padding:6px 4px;color:#fff;font-size:15px;outline:none;">' +
+          '<button id="fp-vo" type="button" title="Foto Sekali Lihat" style="width:36px;height:36px;border-radius:50%;border:none;background:transparent;color:#94a3b8;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">' + (NORA_MEDIA_IC.once || "①") + '</button></div>' +
+          '<button id="fp-send" type="button" class="btn-soft" style="width:48px;height:48px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + (NORA_MEDIA_IC.send || "➤") + '</button></div>';
+        document.body.appendChild(scr);
+
+        document.getElementById("fp-close").onclick = () => scr.remove();
+        document.getElementById("fp-vo").onclick = () => {
+          isVo = !isVo;
+          const b = document.getElementById("fp-vo");
+          b.style.color = isVo ? "#f472b6" : "#94a3b8";
+          b.style.background = isVo ? "rgba(244,114,182,.2)" : "transparent";
+          NORA_PROFILE_MOD?._toastIkuti?.(isVo ? "① Foto Sekali Lihat aktif" : "Foto biasa");
+        };
+        document.getElementById("fp-send").onclick = async () => {
+          const cap = document.getElementById("fp-cap").value.trim();
+          scr.remove();
+          const mid = "img_" + Date.now(), nowTs = Date.now();
+          const payload = isVo
+            ? { id: mid, from: u.id, text: "① Foto Sekali Lihat", isImg: true, isVo: true, voOpened: false, imgData: b64, ts: nowTs }
+            : { id: mid, from: u.id, text: cap || "🖼️ Foto", caption: cap, isImg: true, imgData: b64, ts: nowTs };
+          NORA_PROFILE_MOD?._toastIkuti?.("Mengirim foto...");
+          await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+          const pv = isVo ? "① Foto Sekali Lihat" : (cap ? "🖼️ " + cap : "🖼️ Foto");
+          await Promise.all([
+            fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, ts: nowTs }) }),
+            fetch(FB_CHAT + "/dm_inbox/" + peer.id + "/" + u.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: u.nama, lastText: pv, ts: nowTs, unread: 1 }) })
+          ]);
+          const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = "";
+          NORA_CHAT_MOD.syncPesan(u, peer, pairId);
+        };
+      };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  };
+  fi.click();
+};
+
+const _prevImgCap = window.NORA_CHAT_MEDIA.renderIsiPesan;
+window.NORA_CHAT_MEDIA.renderIsiPesan = (m, mine, pairId, peerNama) => {
+  if (m.isImg && !m.isVo) {
+    const capHtml = m.caption ? '<div style="margin-top:6px;font-size:14px;line-height:1.4;">' + m.caption + '</div>' : '';
+    return '<img onclick="event.stopPropagation();NORA_CHAT_MEDIA.lihatFotoPenuh(this.src)" src="' + (m.imgData || "") + '" style="display:block;max-width:215px;max-height:245px;border-radius:12px;cursor:pointer;">' + capHtml;
+  }
+  return _prevImgCap(m, mine, pairId, peerNama);
 };
