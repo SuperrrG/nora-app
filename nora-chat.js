@@ -220,7 +220,7 @@ window.NORA_CHAT_MOD.syncPesan = async (u, peer, pairId) => {
       if (document.getElementById("hr-2fa-pin").value.trim() !== "0507") { const i = document.getElementById("hr-2fa-pin"); i.style.borderColor = "#ef4444"; i.value = ""; i.style.animation = "pinShake .35s"; setTimeout(() => i.style.animation = "", 360); return; }
       ov.remove(); const mid = "g_" + Date.now();
       await fetch(FB_CHAT + "/dm_chats/herald_" + tid + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ id: mid, from: "nora_herald", text: "Halo " + target.nama + "! Kamu menerima bingkisan resmi sebesar " + amt.toLocaleString("id-ID") + " Diamond dari Nora Herald.", giftDm: amt, claimed: false, ts: Date.now() }) });
-      await fetch(FB_CHAT + "/dm_inbox/" + tid + "/nora_herald.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ lastText: "🎁 Bingkisan " + amt.toLocaleString("id-ID") + " 💎 menunggumu!", ts: Date.now() }) });
+      await fetch(FB_CHAT + "/dm_inbox/" + tid + "/nora_herald.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ lastText: "🎁 Bingkisan " + amt.toLocaleString("id-ID") + " 💎 menunggumu!", ts: Date.now(), unread: 1 }) });
       NORA_APP.noraAlert("Segel Disahkan & Terkirim!", "Bingkisan <b>" + amt.toLocaleString("id-ID") + " 💎</b> telah masuk ke saluran <b>Nora Herald</b> milik <b>" + target.nama + "</b>.", "👑");
     };
   };
@@ -260,11 +260,15 @@ setInterval(async () => {
   try {
     const r = await fetch(FB_CHAT + "/dm_inbox/" + u.id + ".json?t=" + Date.now(), { cache: "no-store" });
     const inb = (await r.json()) || {};
+    const tsKey = "nora_last_notif_ts_" + u.id, lastSeenTs = Number(localStorage.getItem(tsKey) || 0), mutes = JSON.parse(localStorage.getItem("nora_mute_" + u.id) || "[]");
     let tot = 0, newest = null;
     Object.keys(inb).forEach(k => {
       const it = inb[k] || {}, un = Number(it.unread || 0);
       tot += un;
-      if (un > 0 && Number(it.ts || 0) > window._noraLastNotifTs) newest = { pid: k, nama: k === "nora_herald" ? "Nora Herald" : (it.nama || k), text: it.lastText || "Pesan baru", ts: Number(it.ts || 0) };
+      const its = Number(it.ts || 0);
+      if (un > 0 && its > lastSeenTs && !mutes.includes(k)) {
+        if (!newest || (k !== "nora_herald" && newest.pid === "nora_herald") || its > newest.ts) newest = { pid: k, nama: k === "nora_herald" ? "Nora Herald" : (it.nama || k), text: it.lastText || "Pesan baru", ts: its };
+      }
     });
     const nav = document.querySelector('.nav-item[data-tab="chat"]');
     if (nav) {
@@ -277,7 +281,7 @@ setInterval(async () => {
     const sp = document.getElementById("nora-splash"), pl = document.getElementById("nora-pin-lock");
     const locked = (sp && !sp.classList.contains("hide")) || (pl && pl.style.display !== "none");
     if (newest && !document.querySelector(".nora-chat-screen")) {
-      window._noraLastNotifTs = newest.ts;
+      localStorage.setItem(tsKey, String(newest.ts));
       if (locked) { window._noraPendingToast = { u, pid: newest.pid, nama: newest.nama, text: newest.text }; } else { NORA_CHAT_MOD.tampilToastWA(u, newest.pid, newest.nama, newest.text); }
     }
   } catch (e) {}
