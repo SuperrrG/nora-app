@@ -204,3 +204,76 @@ window.NORA_CHAT_MEDIA.renderIsiPesan = (m, mine, pairId, peerNama) => {
   }
   return _prevRenderIsi(m, mine, pairId, peerNama);
 };
+
+window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer, isVoOnce) => {
+  const u = NORA_APP.getUser(); if (!u) return;
+  const fi = document.createElement("input");
+  fi.type = "file"; fi.accept = "image/*";
+  fi.onchange = () => {
+    const file = fi.files && fi.files[0]; if (!file) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const im = new Image();
+      im.onload = async () => {
+        const maxW = 720, sc = im.width > maxW ? maxW / im.width : 1;
+        const cv = document.createElement("canvas");
+        cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
+        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+        const b64 = cv.toDataURL("image/jpeg", 0.78);
+        const mid = "img_" + Date.now(), nowTs = Date.now();
+        const payload = isVoOnce
+          ? { id: mid, from: u.id, text: "① Foto Sekali Lihat", isImg: true, isVo: true, voOpened: false, imgData: b64, ts: nowTs }
+          : { id: mid, from: u.id, text: "🖼️ Foto", isImg: true, imgData: b64, ts: nowTs };
+        NORA_PROFILE_MOD?._toastIkuti?.("Mengirim foto...");
+        await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+        const pv = isVoOnce ? "① Foto Sekali Lihat" : "🖼️ Foto";
+        await Promise.all([
+          fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, ts: nowTs }) }),
+          fetch(FB_CHAT + "/dm_inbox/" + peer.id + "/" + u.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: u.nama, lastText: pv, ts: nowTs, unread: 1 }) })
+        ]);
+        const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = "";
+        NORA_CHAT_MOD.syncPesan(u, peer, pairId);
+      };
+      im.src = rd.result;
+    };
+    rd.readAsDataURL(file);
+  };
+  fi.click();
+};
+
+window.NORA_CHAT_MEDIA.lihatFotoPenuh = (src) => {
+  const ov = NORA_APP.buatModalBase();
+  ov.innerHTML = '<div style="width:100%;max-width:400px;text-align:center;"><img src="' + src + '" style="max-width:100%;max-height:78vh;border-radius:16px;border:1px solid rgba(167,139,250,.35);box-shadow:0 16px 40px rgba(0,0,0,.75);"><div style="margin-top:12px;"><button onclick="document.getElementById(\'nora-modal\').remove()" class="btn-soft" style="padding:10px 26px;font-size:14px;">Tutup</button></div></div>';
+};
+
+window.NORA_CHAT_MEDIA.bukaFotoSekaliLihat = async (pairId, mid, senderName) => {
+  const u = NORA_APP.getUser(); if (!u) return;
+  const r = await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json?t=" + Date.now(), { cache: "no-store" });
+  const m = await r.json();
+  if (!m || m.voOpened || !m.imgData) { NORA_APP.noraAlert("Sudah Dibuka", "Foto sekali lihat ini sudah dibuka dan telah terhapus.", "①"); return; }
+  const ov = NORA_APP.buatModalBase();
+  ov.style.userSelect = "none";
+  ov.innerHTML = '<div id="vo-img-wrap" style="position:relative;width:100%;max-width:390px;text-align:center;transition:filter .15s;">' +
+    '<div style="display:inline-flex;align-items:center;gap:6px;background:rgba(244,114,182,.2);border:1px solid rgba(244,114,182,.45);color:#fbcfe8;font-size:11.5px;font-weight:900;padding:4px 12px;border-radius:99px;margin-bottom:10px;">' + NORA_MEDIA_IC.once + ' FOTO SEKALI LIHAT • ' + senderName + '</div>' +
+    '<div style="position:relative;overflow:hidden;border-radius:16px;border:1px solid rgba(244,114,182,.4);"><img src="' + m.imgData + '" style="display:block;width:100%;max-height:72vh;object-fit:contain;pointer-events:none;"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:13px;font-weight:900;color:rgba(255,255,255,.16);transform:rotate(-24deg);">NORA • ' + (u.nama || "") + ' • ' + (u.id || "") + '</div></div>' +
+    '<button id="vo-img-cls" class="btn-soft" style="width:100%;margin-top:12px;padding:11px;font-size:14px;">Tutup & Hapus Foto</button></div>';
+  await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ voOpened: true, imgData: "", text: "Foto sekali lihat telah dibuka" }) }).catch(() => {});
+  const onBlur = () => { const w = document.getElementById("vo-img-wrap"); if (w) w.style.filter = "blur(24px)"; };
+  window.addEventListener("blur", onBlur);
+  document.getElementById("vo-img-cls").onclick = () => { window.removeEventListener("blur", onBlur); ov.remove(); const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = ""; };
+};
+
+const _prevRenderVn = window.NORA_CHAT_MEDIA.renderIsiPesan;
+window.NORA_CHAT_MEDIA.renderIsiPesan = (m, mine, pairId, peerNama) => {
+  const ic = window.NORA_MEDIA_IC || {};
+  if (m.isImg) {
+    if (m.isVo) {
+      if (m.voOpened) return '<div style="display:inline-flex;align-items:center;gap:6px;font-style:italic;opacity:.68;">' + (ic.once || "①") + ' Dibuka</div>';
+      if (mine) return '<div style="display:inline-flex;align-items:center;gap:6px;font-weight:800;">' + (ic.once || "①") + ' Foto Sekali Lihat</div>';
+      const sn = String(peerNama || "").replace(/'/g, "");
+      return '<div onclick="event.stopPropagation();NORA_CHAT_MEDIA.bukaFotoSekaliLihat(\'' + pairId + '\',\'' + m.id + '\',\'' + sn + '\')" style="display:inline-flex;align-items:center;gap:7px;font-weight:900;color:#fde68a;cursor:pointer;">' + (ic.once || "①") + ' Foto Sekali Lihat <span style="font-size:11px;opacity:.85;">(Ketuk)</span></div>';
+    }
+    return '<img onclick="event.stopPropagation();NORA_CHAT_MEDIA.lihatFotoPenuh(this.src)" src="' + (m.imgData || "") + '" style="display:block;max-width:210px;max-height:240px;border-radius:12px;cursor:pointer;margin-bottom:2px;">';
+  }
+  return _prevRenderVn(m, mine, pairId, peerNama);
+};
