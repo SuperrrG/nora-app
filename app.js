@@ -77,7 +77,7 @@
       pinInput += k; updatePinDots(false);
       if (pinInput.length === 4) {
         if (pinInput === PIN_BENAR) {
-          setTimeout(() => { document.getElementById("nora-pin-lock").style.display = "none"; if (window._noraPendingToast && window.NORA_CHAT_MOD) { const pt = window._noraPendingToast; window._noraPendingToast = null; setTimeout(() => NORA_CHAT_MOD.tampilToastWA(pt.u, pt.newest), 420); } }, 180);
+          setTimeout(() => { document.getElementById("nora-pin-lock").style.display = "none"; if (window._noraPendingToast && window.NORA_CHAT_MOD) { const pt = window._noraPendingToast; window._noraPendingToast = null; setTimeout(() => NORA_CHAT_MOD.tampilToastWA(pt.u, pt.pid, pt.nama, pt.text), 420); } }, 180);
         } else {
           updatePinDots(true);
           const wrap = document.getElementById("pin-dots-wrap");

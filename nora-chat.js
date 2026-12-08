@@ -278,7 +278,7 @@ setInterval(async () => {
     const locked = (sp && !sp.classList.contains("hide")) || (pl && pl.style.display !== "none");
     if (newest && !document.querySelector(".nora-chat-screen")) {
       window._noraLastNotifTs = newest.ts;
-      NORA_CHAT_MOD.tampilToastWA(u, newest.pid, newest.nama, newest.text);
+      if (locked) { window._noraPendingToast = { u, pid: newest.pid, nama: newest.nama, text: newest.text }; } else { NORA_CHAT_MOD.tampilToastWA(u, newest.pid, newest.nama, newest.text); }
     }
   } catch (e) {}
 }, 1200);
@@ -288,24 +288,10 @@ window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => {
   _origBukaChat(u, peer);
 };
 Object.assign(window.NORA_APP, window.NORA_CHAT_MOD);
-(function () {
-  const syncKbHeight = () => {
-    const scr = document.querySelector(".nora-chat-screen");
-    if (!scr || !window.visualViewport) return;
-    scr.style.setProperty("height", window.visualViewport.height + "px", "important");
-    scr.style.setProperty("top", window.visualViewport.offsetTop + "px", "important");
-    const box = document.getElementById("dm-box");
-    if (box) box.scrollTop = box.scrollHeight; try { localStorage.setItem("nora_dm_room_" + pairId, box.innerHTML.replace(/nora-msg-pop-[rl]/g, "")); localStorage.setItem("nora_dm_sig_" + pairId, sig); } catch (e) {} if (window.NORA_CHAT_ACT) { box.querySelectorAll(".dm-msg-row").forEach(el => { const mo = msgs.find(x => x.id === el.dataset.mid); if (mo) NORA_CHAT_ACT._bindHold(el, () => NORA_CHAT_ACT.bukaMenuBubble(pairId, mo, peer.nama, el)); }); }
-  };
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", syncKbHeight);
-    window.visualViewport.addEventListener("scroll", syncKbHeight);
-  }
-})();
 window.NORA_CHAT_MOD.cekAutoHerald = async () => {
   const u = (window.NORA_APP && window.NORA_APP._curU) || JSON.parse(localStorage.getItem("nora_user_profile_v1") || "null");
   if (!u || !u.id) return;
-  const pl = document.getElementById("nora-pin-lock"); if (pl && getComputedStyle(pl).display !== "none" && pl.offsetParent !== null) return;
+  const pl = document.getElementById("nora-pin-lock"); if (pl && getComputedStyle(pl).display !== "none") return;
   const now = new Date(), jam = now.getHours();
   const tgl = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
   const idx = now.getDate() % 4;
