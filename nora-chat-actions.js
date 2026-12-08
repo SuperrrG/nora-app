@@ -140,3 +140,44 @@ window.NORA_CHAT_ACT.hapusLobi2Step = (peerId, peerNama) => {
     await Promise.all([fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peerId + ".json", { method: "DELETE" }), fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "DELETE" })]).catch(() => {});
   };
 };
+
+window.NORA_CHAT_ACT.bukaMenuHeaderChat = (pairId, peer) => {
+  const u = NORA_APP.getUser(); if (!u || !peer) return;
+  document.querySelectorAll(".nora-ctx-pill,.nora-ctx-bg").forEach(e => e.remove());
+  const ic = NORA_CHAT_IC;
+  const blkSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fb7185" stroke-width="2.2"><circle cx="12" cy="12" r="9" fill="rgba(251,113,133,.16)"/><line x1="6.3" y1="6.3" x2="17.7" y2="17.7"/></svg>';
+  const repSvg = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" fill="rgba(251,191,36,.16)"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="1" fill="#fbbf24"/></svg>';
+
+  const bg = document.createElement("div"); bg.className = "nora-ctx-bg";
+  bg.style.cssText = "position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.18);";
+  const menu = document.createElement("div"); menu.className = "nora-ctx-pill";
+  menu.style.cssText = "position:fixed;top:60px;right:14px;width:236px;background:rgba(28,24,44,.98);backdrop-filter:blur(16px);border:1px solid rgba(167,139,250,.4);border-radius:16px;padding:6px;display:flex;flex-direction:column;gap:2px;z-index:9999;box-shadow:0 14px 34px rgba(0,0,0,.68);animation:noraMsgPop .16s ease;";
+  const tutup = () => { bg.remove(); menu.remove(); };
+  bg.onclick = tutup;
+
+  const badgeDev = '<span style="margin-left:auto;font-size:9px;font-weight:800;padding:1px 6px;border-radius:99px;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.38);color:#fde68a;">Segera</span>';
+  const item = (id, svg, lbl, extra, clr) => '<button id="' + id + '" style="display:flex;align-items:center;gap:10px;width:100%;background:none;border:none;color:' + (clr || "#f4f1fa") + ';padding:10px 11px;border-radius:11px;font-size:13.5px;font-weight:800;text-align:left;cursor:pointer;">' + svg + '<span>' + lbl + '</span>' + (extra || "") + '</button>';
+
+  menu.innerHTML =
+    item("hc-prof", ic.user, "Lihat Profil Warga") +
+    item("hc-blk", blkSvg, "Blokir Pengguna", badgeDev) +
+    item("hc-rep", repSvg, "Laporkan Pengguna", badgeDev) +
+    '<div style="height:1px;background:rgba(255,255,255,.07);margin:2px 8px;"></div>' +
+    item("hc-clr", ic.trash, "Bersihkan Chat (Saya)", "", "#fda4af");
+
+  document.body.appendChild(bg); document.body.appendChild(menu);
+  document.getElementById("hc-prof").onclick = () => { tutup(); if (window.NORA_PROFILE_MOD) NORA_PROFILE_MOD.bukaProfilWarga(peer.id); };
+  document.getElementById("hc-blk").onclick = () => { tutup(); NORA_APP.noraAlert("Blokir Pengguna", "Fitur pemblokiran warga terhadap <b>" + peer.nama + "</b> saat ini sedang <b>Dalam Pengembangan</b>.", "🚫"); };
+  document.getElementById("hc-rep").onclick = () => { tutup(); NORA_APP.noraAlert("Laporkan Pengguna", "Fitur pelaporan akun <b>" + peer.nama + "</b> ke tim moderasi Nora saat ini sedang <b>Dalam Pengembangan</b>.", "⚠️"); };
+  document.getElementById("hc-clr").onclick = async () => {
+    tutup();
+    const r = await fetch(FB_CHAT + "/dm_chats/" + pairId + ".json?t=" + Date.now(), { cache: "no-store" });
+    const data = (await r.json()) || {};
+    const patch = {};
+    Object.keys(data).forEach(mid => { patch[mid + "/hidden/" + u.id] = true; });
+    if (Object.keys(patch).length) await fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify(patch) }).catch(() => {});
+    localStorage.removeItem("nora_dm_room_" + pairId); localStorage.removeItem("nora_dm_sig_" + pairId);
+    const bx = document.getElementById("dm-box"); if (bx) { bx.innerHTML = '<div style="text-align:center;color:#a59ec2;font-size:14px;margin-top:40px;">Riwayat chat telah dibersihkan untukmu 🧹</div>'; bx.dataset.sig = ""; }
+    NORA_PROFILE_MOD?._toastIkuti?.("✓ Chat dibersihkan untukmu saja");
+  };
+};
