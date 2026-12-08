@@ -88,6 +88,7 @@ window.NORA_CHAT_MOD.muatList = async (u) => {
   const ids = [...new Set([...Object.keys(inbox).filter(k => k !== "nora_herald" && !selfIds.has(k)), ...Object.keys(users).filter(k => !selfIds.has(k))])].sort((a, b) => ((pins.includes(b) ? 1 : 0) - (pins.includes(a) ? 1 : 0)) || (Number(inbox[b]?.ts || 0) - Number(inbox[a]?.ts || 0)));
   let rows = "", archRows = "", archCnt = 0;
   ids.forEach(pid => {
+    if (!pid || pid === "u" || pid.length < 4) { if (inbox[pid]) fetch(`${FB_CHAT}/dm_inbox/${u.id}/${pid}.json`, { method: "DELETE" }).catch(() => {}); return; }
     if (selfIds.has(pid) || (dels.includes(pid) && !inbox[pid] && !q)) return;
     const p = users[pid] || { id: pid, nama: (inbox[pid] && inbox[pid].nama) || pid, grad: "#8b5cf6" };
     if ((p.nama || "").toLowerCase() === (u.nama || "").toLowerCase() && !inbox[pid]) return;
