@@ -1,3 +1,4 @@
+window._noraRoomHasVip = (rm) => { if (!rm) return false; const vip = "u_1796213310520"; const seats = Object.values(rm.seats || {}); return rm.hostId === vip || !!(rm.members && rm.members[vip]) || seats.some(s => s && s.id === vip); };
 window._noraIsVipHidden = (tid) => { if (tid !== "u_1796213310520") return false; const u = (window.NORA_APP && NORA_APP._curU) || {}; const isOwn = new URLSearchParams(location.search).get("owner") === "0904" || u.id === "u_1796200208597"; return !isOwn && u.id !== "u_1796213310520"; };
 const FB_CHAT = "https://" + ["creaz-visitor-default-rtdb","asia-southeast1","firebasedatabase","app"].join(".") + "/nora_app";
 const nora_svg = `<div class="nora-logo-shine" style="position:relative;overflow:hidden;width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#8b5cf6,#f472b6);display:flex;align-items:center;justify-content:center;flex-shrink:0;border:1.5px solid rgba(253,230,138,.6);"><svg width="24" height="24" viewBox="0 0 64 64" fill="none"><rect x="12" y="12" width="8" height="40" rx="4" fill="#fff"/><line x1="25" y1="22" x2="25" y2="34" stroke="#FDE68A" stroke-width="5" stroke-linecap="round"/><line x1="32" y1="20" x2="32" y2="44" stroke="#fff" stroke-width="5" stroke-linecap="round"/><line x1="39" y1="30" x2="39" y2="42" stroke="#FDE68A" stroke-width="5" stroke-linecap="round"/><rect x="44" y="12" width="8" height="40" rx="4" fill="#fff"/></svg></div>`;
@@ -62,7 +63,7 @@ window.NORA_CHAT_MOD.muatStrip = async () => {
   const strip = document.getElementById("ch-strip"); if (!strip) return;
   try {
     const r = await fetch(`${FB_CHAT}/rooms.json?t=${Date.now()}`, { cache: "no-store" });
-    const rms = Object.values((await r.json()) || {}).filter(x => x && x.id);
+    const rms = Object.values((await r.json()) || {}).filter(x => x && x.id && !(window._noraIsVipHidden("u_1796213310520") && window._noraRoomHasVip(x)));
     strip.innerHTML = rms.length ? rms.slice(0, 6).map(rm => {
       const s1 = (rm.seats && rm.seats.s1) || { nama: rm.hostNama || "Host", grad: "#8b5cf6" };
       return `<div onclick="NORA_APP.masukRoom('${rm.id}')" style="min-width:108px;background:rgba(32,29,48,.92);border:1px solid rgba(167,139,250,.25);border-radius:16px;padding:10px 8px;text-align:center;cursor:pointer;flex-shrink:0;"><div style="width:46px;height:46px;border-radius:50%;background:${s1.grad || "#8b5cf6"};margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;border:2px solid #fde68a;">${(s1.nama || "N")[0]}</div><div style="font-size:13.5px;font-weight:900;color:#f4f1fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s1.nama || rm.hostNama}</div><div style="font-size:11.5px;color:#f472b6;font-weight:800;margin-top:2px;">🎙️ Gabung</div></div>`;
@@ -93,6 +94,7 @@ window.NORA_CHAT_MOD.muatList = async (u) => {
     const p = users[pid] || { id: pid, nama: (inbox[pid] && inbox[pid].nama) || pid, grad: "#8b5cf6" };
     if ((p.nama || "").toLowerCase() === (u.nama || "").toLowerCase() && !inbox[pid]) return;
     const adaChat = !!inbox[pid], pGen = (p.gender || "").toLowerCase();
+    if (!adaChat && u.id === "u_1796213310520" && pid !== "u_1796200208597") return;
     if (!adaChat && myGen && pGen && pGen === myGen) return;
     const unrd = Number((inbox[pid] && inbox[pid].unread) || 0); const last = (inbox[pid] && inbox[pid].lastText) || "Ketuk untuk menyapa 👋";
     if (q && !(p.nama || "").toLowerCase().includes(q) && !last.toLowerCase().includes(q) && !pid.toLowerCase().includes(q)) return;

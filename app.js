@@ -261,6 +261,7 @@
       const r0 = await fetch(`${FB_URL}/rooms/${rmId}.json?t=${Date.now()}`, { cache: "no-store" });
       const rm0 = await r0.json();
       if (!rm0) { noraAlert("Room Tidak Ditemukan", "Ruang obrolan ini sudah ditutup.", "🎙️"); return; }
+      if (window._noraIsVipHidden && window._noraIsVipHidden("u_1796213310520") && window._noraRoomHasVip && window._noraRoomHasVip(rm0)) { noraAlert("Room Privat", "Ruang obrolan ini bersifat privat.", "🔒"); return; }
       if (rm0.kicked && rm0.kicked[u.id] && !IS_OWNER_LINK && u.id !== "u_1796200208597" && rm0.hostId !== u.id) {
         noraAlert("Akses Diblokir Host", "Anda telah diblokir dari ruang obrolan ini oleh Host.", "🚫");
         return;
@@ -869,6 +870,7 @@
           if (obj) {
             for (const [k, r] of Object.entries(obj)) {
               if (!r || !r.id || !r.judul) continue;
+              if (window._noraIsVipHidden && window._noraIsVipHidden("u_1796213310520") && window._noraRoomHasVip && window._noraRoomHasVip(r)) continue;
               if (r.updatedAt && (nowMs - r.updatedAt) > 600000) {
                 fetch(`${FB_URL}/rooms/${k}.json`, { method: "DELETE" }).catch(() => {});
                 continue;
