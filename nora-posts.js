@@ -162,7 +162,7 @@ window.NORA_POSTS_MOD.renderFeed = async (u) => {
     const soc = (await rs.json()) || {}, flw = soc.following || {}, ers = soc.followers || {};
     const myGen = (u.gender || "").toLowerCase();
     const list = all.filter(pt => {
-      if (pt.uid === u.id) return true;
+      if (window._noraIsVipHidden && window._noraIsVipHidden(pt.uid)) return false; if (pt.uid === u.id) return true;
       const pr = pt.privacy || "publik";
       if (pr === "pribadi") return false;
       if (pr === "teman") return !!(flw[pt.uid] && ers[pt.uid]);

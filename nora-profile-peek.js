@@ -25,7 +25,7 @@ window.NORA_PROFILE_MOD._toggleIkuti = async (me, p, stateObj, btnEl, cntEl) => 
     await Promise.all([fetch(FB_PROF + "/social/" + p.id + "/followers/" + me.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ id: me.id, nama: me.nama, grad: me.grad }) }), fetch(FB_PROF + "/social/" + me.id + "/following/" + p.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ id: p.id, nama: p.nama, grad: p.grad }) })]).catch(() => {});
   }
 };
-window.NORA_PROFILE_MOD.bukaProfilWarga = async (tid) => {
+window.NORA_PROFILE_MOD.bukaProfilWarga = async (tid) => { if (window._noraIsVipHidden && window._noraIsVipHidden(tid)) return NORA_APP.noraAlert("Profil Privat", "Profil warga ini bersifat privat.", "🔒");
   const me = NORA_APP.getUser(); if (!me || !tid || tid === "nora_herald") return;
   if (tid === me.id) { NORA_PROFILE_MOD.renderProfil(me); return; }
   const ov = NORA_APP.buatModalBase();
