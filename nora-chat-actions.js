@@ -70,7 +70,7 @@ window.NORA_CHAT_ACT.bukaMenuBubble = (pairId, m, peerName, rowEl) => {
   if (document.getElementById("ca-cpy")) document.getElementById("ca-cpy").onclick = () => { try { navigator.clipboard.writeText(m.text || ""); } catch (e) {} tutup(); if (window.NORA_PROFILE_MOD?._toastIkuti) NORA_PROFILE_MOD._toastIkuti("✓ Teks disalin"); };
   document.getElementById("ca-sts").onclick = () => { tutup(); const wkt = m.ts ? new Date(m.ts).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) : "-"; NORA_APP.noraAlert("Status Pesan", !mine ? "Diterima pada " + wkt : (m.read ? "Dibaca oleh " + peerName + " • " + wkt : "Terkirim • " + wkt), "ℹ️"); };
   document.getElementById("ca-del").onclick = async () => { tutup(); if (rowEl) rowEl.remove(); await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + m.id + "/hidden/" + u.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: "true" }); };
-  if (document.getElementById("ca-pul")) document.getElementById("ca-pul").onclick = async () => { tutup(); if (rowEl) { const b = rowEl.querySelector("div"); if (b) { b.classList.add("nora-msg-pulled-anim"); b.style.background = "rgba(255,255,255,.04)"; b.style.border = "1px dashed rgba(167,139,250,.35)"; const d = b.querySelector("div"); if (d) { d.style.fontStyle = "italic"; d.style.opacity = ".68"; d.innerHTML = NORA_CHAT_IC.undo + " Pesan ini telah ditarik"; } } } NORA_PROFILE_MOD?._toastIkuti?.("✓ Pesan berhasil ditarik"); await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + m.id + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ pulled: true, text: "Pesan ini telah ditarik" }) }); const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = ""; };
+  if (document.getElementById("ca-pul")) document.getElementById("ca-pul").onclick = async () => { tutup(); if (rowEl) { const b = rowEl.querySelector("div"); if (b) { b.classList.add("nora-msg-pulled-anim"); b.style.background = "rgba(255,255,255,.04)"; b.style.border = "1px dashed rgba(167,139,250,.35)"; const d = b.querySelector("div"); if (d) { d.style.fontStyle = "italic"; d.style.opacity = ".68"; d.innerHTML = NORA_CHAT_IC.undo + " Pesan ini telah ditarik"; } } } NORA_PROFILE_MOD?._toastIkuti?.("✓ Pesan berhasil ditarik"); await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + m.id + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ pulled: true, isImg: false, isVn: false, imgData: "", vnData: "", text: "Pesan ini telah ditarik" }) }); const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = ""; };
 };
 window.NORA_CHAT_ACT.bukaOpsiLobi = (peerId, peerNama, rowEl) => {
   const u = NORA_APP.getUser(); if (!u) return;
@@ -133,7 +133,7 @@ window.NORA_CHAT_ACT.hapusLobi2Step = (peerId, peerNama) => {
     if (!dels.includes(peerId)) { dels.push(peerId); localStorage.setItem(delKey, JSON.stringify(dels)); }
     const pairId = [u.id, peerId].sort().join("_");
     ov.remove();
-    localStorage.removeItem("nora_chat_cache_" + u.id); localStorage.removeItem("nora_dm_room_" + pairId); localStorage.removeItem("nora_dm_sig_" + pairId);
+    localStorage.removeItem("nora_chat_cache_" + u.id); localStorage.removeItem("nora_dm_room_" + pairId); localStorage.removeItem("nora_dm_sig_" + pairId); localStorage.removeItem("nora_chat_cache_" + u.id); await fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + "/lastText.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify("Chat dibersihkan") }).catch(() => {});
     const lobiRow = document.querySelector('.chat-row-item[data-pid="' + peerId + '"]');
     if (lobiRow) { lobiRow.style.transition = "all .26s cubic-bezier(.4,0,.2,1)"; lobiRow.style.opacity = "0"; lobiRow.style.transform = "translateX(-48px) scale(.95)"; setTimeout(() => { if (window.NORA_CHAT_MOD) NORA_CHAT_MOD.muatList(u); }, 250); } else if (window.NORA_CHAT_MOD) { NORA_CHAT_MOD.muatList(u); }
     NORA_PROFILE_MOD?._toastIkuti?.("✓ Obrolan dengan " + peerNama + " dihapus");
@@ -176,7 +176,7 @@ window.NORA_CHAT_ACT.bukaMenuHeaderChat = (pairId, peer) => {
     const patch = {};
     Object.keys(data).forEach(mid => { patch[mid + "/hidden/" + u.id] = true; });
     if (Object.keys(patch).length) await fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify(patch) }).catch(() => {});
-    localStorage.removeItem("nora_dm_room_" + pairId); localStorage.removeItem("nora_dm_sig_" + pairId);
+    localStorage.removeItem("nora_dm_room_" + pairId); localStorage.removeItem("nora_dm_sig_" + pairId); localStorage.removeItem("nora_chat_cache_" + u.id); await fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + "/lastText.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify("Chat dibersihkan") }).catch(() => {});
     const bx = document.getElementById("dm-box"); if (bx) { bx.innerHTML = '<div style="text-align:center;color:#a59ec2;font-size:14px;margin-top:40px;">Riwayat chat telah dibersihkan untukmu 🧹</div>'; bx.dataset.sig = ""; }
     NORA_PROFILE_MOD?._toastIkuti?.("✓ Chat dibersihkan untukmu saja");
   };
