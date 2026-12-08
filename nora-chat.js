@@ -179,7 +179,7 @@ window.NORA_CHAT_MOD.syncPesan = async (u, peer, pairId) => {
   const isH = peer.id === "nora_herald" || peer.isHerald;
   try {
     const [rm, rt, rp] = await Promise.all([fetch(`${FB_CHAT}/dm_chats/${pairId}.json?t=${Date.now()}`, { cache: "no-store" }), isH ? Promise.resolve(null) : fetch(`${FB_CHAT}/dm_typing/${pairId}/${peer.id}.json?t=${Date.now()}`, { cache: "no-store" }), isH ? Promise.resolve(null) : fetch(`${FB_CHAT}/users/${peer.id}/lastActive.json?t=${Date.now()}`, { cache: "no-store" })]);
-    const msgs = Object.values((await rm.json()) || {}).filter(x => !(x && x.hidden && x.hidden[u.id])).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    const rawMap = (await rm.json()) || {}; Object.assign(rawMap, window._noraPendingMsgs || {}); const msgs = Object.values(rawMap).filter(x => !(x && x.hidden && x.hidden[u.id])).sort((a, b) => (a.ts || 0) - (b.ts || 0));
     const typ = rt ? ((Date.now() - Number((await rt.json()) || 0)) < 3500) : false;
       const act = rp ? (await rp.json()) : null; if (sub && !isH) { const dSec = act ? Math.floor((Date.now() - Number(act)) / 1000) : 999999; const isOn = dSec < 55; const jamSt = act ? new Date(Number(act)).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : ""; sub.textContent = isOn ? "● Online" : (act ? "Terakhir dilihat pukul " + jamSt : "Offline"); sub.style.color = isOn ? "#34d399" : "#94a3b8"; }
     if (tRow) tRow.innerHTML = typ ? `<div style="display:inline-flex;align-items:center;gap:8px;"><div class="nora-typing-dots"><span></span><span></span><span></span></div><span style="font-size:13px;color:#f472b6;font-weight:800;">${peer.nama} sedang mengetik...</span></div>` : "";

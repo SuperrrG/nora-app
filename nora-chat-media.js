@@ -115,14 +115,14 @@ window.NORA_CHAT_MEDIA.bindMicButton = (btn, u, peer, pairId) => {
   if (!btn || btn.dataset.micBound === "1") return;
   btn.dataset.micBound = "1";
   let sx = 0, sy = 0, holding = false, locked = false, voVn = false, sec = 0, iv = null, rec = null, chunks = [], stream = null, cancelled = false;
-  const hapusBar = () => { document.getElementById("dm-vn-bar")?.remove(); if (iv) { clearInterval(iv); iv = null; } };
+  const hapusBar = () => { document.getElementById("dm-vn-bar")?.remove(); btn.style.transform = ""; btn.style.boxShadow = ""; if (iv) { clearInterval(iv); iv = null; } };
   const stopStream = () => { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } };
   const stopAll = (isCancel) => { holding = false; cancelled = isCancel; if (rec && rec.state === "recording") { try { rec.stop(); } catch (e) {} } else { stopStream(); hapusBar(); } };
   const renderBar = () => {
     hapusBar();
     const inbar = document.getElementById("dm-inbar"); if (!inbar) return;
     const bar = document.createElement("div"); bar.id = "dm-vn-bar";
-    bar.style.cssText = "position:absolute;inset:0;background:#1a1729;display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:8px;z-index:30;border-top:1px solid rgba(244,114,182,.38);";
+    btn.style.position = "relative"; btn.style.zIndex = "40"; btn.style.transition = "transform .14s ease, box-shadow .14s ease, background .14s ease"; btn.style.transform = locked ? "" : "scale(1.26)"; btn.style.boxShadow = locked ? "" : "0 0 24px rgba(244,114,182,.85)"; if (!locked && navigator.vibrate) try { navigator.vibrate(25); } catch (e) {} bar.style.cssText = "position:absolute;top:0;bottom:0;left:0;right:" + (locked ? "0" : "70px") + ";background:#1a1729;display:flex;align-items:center;justify-content:space-between;padding:0 14px;gap:8px;z-index:30;border-top:1px solid rgba(244,114,182,.45);";
     if (!locked) {
       bar.innerHTML = '<div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444;animation:softPulse 1s infinite;"></span><b id="vn-tm" style="color:#fff;font-size:14.5px;">0:00</b></div><div style="font-size:12px;color:#cbd5e1;font-weight:800;">‹ Geser Kiri Batal • ▲ Geser Atas ' + NORA_MEDIA_IC.lock + '</div>';
     } else {
@@ -158,7 +158,7 @@ window.NORA_CHAT_MEDIA.bindMicButton = (btn, u, peer, pairId) => {
             box.insertAdjacentHTML("beforeend", '<div class="dm-msg-row nora-msg-pop-r" data-mid="' + mid + '" style="display:flex;align-items:flex-end;gap:8px;justify-content:flex-end;"><div style="max-width:78%;padding:9px 13px 7px;border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,#7c3aed,#db2777);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:14.5px;">' + NORA_CHAT_MEDIA.renderIsiPesan(payload, true, pairId, peer.nama) + '<div style="display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:10px;color:rgba(255,255,255,.72);margin-top:3px;"><span>' + jamNow + '</span></div></div></div>');
             box.scrollTop = box.scrollHeight; box.dataset.sig = (box.dataset.sig ? box.dataset.sig + "," : "") + mid + "_0_0_0_0_";
           }
-          await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+          window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload; await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }); delete window._noraPendingMsgs[mid];
           const pv = voVn ? "① VN Sekali Dengar" : "🎤 Pesan Suara (" + durStr + ")";
           await Promise.all([fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, ts: nowTs }) }), fetch(FB_CHAT + "/dm_inbox/" + peer.id + "/" + u.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: u.nama, lastText: pv, ts: nowTs, unread: 1 }) })]);
         };
@@ -209,7 +209,7 @@ window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer, isVoOnce) => {
           ? { id: mid, from: u.id, text: "① Foto Sekali Lihat", isImg: true, isVo: true, voOpened: false, imgData: b64, ts: nowTs }
           : { id: mid, from: u.id, text: "🖼️ Foto", isImg: true, imgData: b64, ts: nowTs };
         NORA_PROFILE_MOD?._toastIkuti?.("Mengirim foto...");
-        await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+        window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload; await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }); delete window._noraPendingMsgs[mid];
         const pv = isVoOnce ? "① Foto Sekali Lihat" : "🖼️ Foto";
         await Promise.all([
           fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, ts: nowTs }) }),
@@ -308,7 +308,7 @@ window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer) => {
             ? { id: mid, from: u.id, text: "① Foto Sekali Lihat", isImg: true, isVo: true, voOpened: false, imgData: b64, ts: nowTs }
             : { id: mid, from: u.id, text: cap || "🖼️ Foto", caption: cap, isImg: true, imgData: b64, ts: nowTs };
           NORA_PROFILE_MOD?._toastIkuti?.("Mengirim foto...");
-          await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+          window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload; await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }); delete window._noraPendingMsgs[mid];
           const pv = isVo ? "① Foto Sekali Lihat" : (cap ? "🖼️ " + cap : "🖼️ Foto");
           await Promise.all([
             fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, ts: nowTs }) }),
@@ -364,7 +364,7 @@ window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer) => {
             box.insertAdjacentHTML("beforeend", '<div class="dm-msg-row nora-msg-pop-r" data-mid="' + mid + '" style="display:flex;align-items:flex-end;gap:8px;justify-content:flex-end;"><div style="max-width:78%;padding:9px 13px 7px;border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-size:14.5px;">' + NORA_CHAT_MEDIA.renderIsiPesan(payload, true, pairId, peer.nama) + '<div style="font-size:10px;opacity:.72;text-align:right;margin-top:3px;">' + jamNow + '</div></div></div>');
             box.scrollTop = box.scrollHeight; box.dataset.sig = (box.dataset.sig ? box.dataset.sig + "," : "") + mid + "_0_0_0_0_";
           }
-          await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+          window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload; await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }); delete window._noraPendingMsgs[mid];
           const pv = isVo ? "① Foto Sekali Lihat" : (cap ? "🖼️ " + cap : "🖼️ Foto");
           await Promise.all([fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, ts: nowTs }) }), fetch(FB_CHAT + "/dm_inbox/" + peer.id + "/" + u.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: u.nama, lastText: pv, ts: nowTs, unread: 1 }) })]);
         };
