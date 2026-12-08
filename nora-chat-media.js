@@ -165,7 +165,7 @@ window.NORA_CHAT_MEDIA.bindMicButton = (btn, u, peer, pairId) => {
           if (box) {
             if (box.innerHTML.includes("Mulai obrolan hangat")) box.innerHTML = "";
             box.insertAdjacentHTML("beforeend", '<div class="dm-msg-row nora-msg-pop-r" data-mid="' + mid + '" style="display:flex;align-items:flex-end;gap:8px;justify-content:flex-end;"><div style="max-width:78%;padding:9px 13px 7px;border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,#7c3aed,#db2777);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:14.5px;">' + NORA_CHAT_MEDIA.renderIsiPesan(payload, true, pairId, peer.nama) + '<div style="display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:10px;color:rgba(255,255,255,.72);margin-top:3px;"><span>' + jamNow + '</span></div></div></div>');
-            box.scrollTop = box.scrollHeight; box.dataset.sig = (box.dataset.sig ? box.dataset.sig + "," : "") + mid + "_0_0_0_0_";
+            box.scrollTop = box.scrollHeight; box.dataset.sig = (box.dataset.sig ? box.dataset.sig + "," : "") + mid + "_0_0_0_0_"; const lastRow = box.lastElementChild; if (lastRow && window.NORA_CHAT_ACT) NORA_CHAT_ACT._bindHold(lastRow, () => NORA_CHAT_ACT.bukaMenuBubble(pairId, payload, peer.nama, lastRow));
           }
           window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload; await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }); delete window._noraPendingMsgs[mid];
           const pv = voVn ? "① VN Sekali Dengar" : "🎤 Pesan Suara (" + durStr + ")";
@@ -369,7 +369,7 @@ window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer) => {
           if (box) {
             if (box.innerHTML.includes("Mulai obrolan hangat")) box.innerHTML = "";
             box.insertAdjacentHTML("beforeend", '<div class="dm-msg-row nora-msg-pop-r" data-mid="' + mid + '" style="display:flex;align-items:flex-end;gap:8px;justify-content:flex-end;"><div style="max-width:78%;padding:9px 13px 7px;border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;font-size:14.5px;">' + NORA_CHAT_MEDIA.renderIsiPesan(payload, true, pairId, peer.nama) + '<div style="font-size:10px;opacity:.72;text-align:right;margin-top:3px;">' + jamNow + '</div></div></div>');
-            box.scrollTop = box.scrollHeight; box.dataset.sig = (box.dataset.sig ? box.dataset.sig + "," : "") + mid + "_0_0_0_0_";
+            box.scrollTop = box.scrollHeight; box.dataset.sig = (box.dataset.sig ? box.dataset.sig + "," : "") + mid + "_0_0_0_0_"; const lastRow = box.lastElementChild; if (lastRow && window.NORA_CHAT_ACT) NORA_CHAT_ACT._bindHold(lastRow, () => NORA_CHAT_ACT.bukaMenuBubble(pairId, payload, peer.nama, lastRow));
           }
           window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload; await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }); delete window._noraPendingMsgs[mid];
           const pv = isVo ? "① Foto Sekali Lihat" : (cap ? "🖼️ " + cap : "🖼️ Foto");
