@@ -401,6 +401,7 @@ window.NORA_CHAT_MEDIA.bukaFotoSekaliLihat = async (pairId, mid, senderName) => 
 };
 window.NORA_CHAT_MEDIA.renderIsiPesan = (m, mine, pairId, peerNama) => {
   const ic = window.NORA_MEDIA_IC || {}, sn = String(peerNama || "").replace(/'/g, "");
+  if (m.pulled) return '<div style="display:inline-flex;align-items:center;gap:6px;font-style:italic;opacity:.72;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg> Pesan ini telah ditarik</div>';
   if (m.isImg) {
     if (m.isVo) {
       if (m.voOpened) return '<div style="display:inline-flex;align-items:center;gap:6px;font-style:italic;opacity:.68;">' + (ic.once || "①") + ' Dibuka</div>';

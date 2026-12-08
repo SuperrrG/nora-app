@@ -194,7 +194,8 @@ window.NORA_CHAT_MOD.syncPesan = async (u, peer, pairId) => {
     const typ = rt ? ((Date.now() - Number((await rt.json()) || 0)) < 3500) : false;
       const act = rp ? (await rp.json()) : null; if (sub && !isH) { const dSec = act ? Math.floor((Date.now() - Number(act)) / 1000) : 999999; const isOn = dSec < 55; const jamSt = act ? new Date(Number(act)).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : ""; sub.textContent = isOn ? "● Online" : (act ? "Terakhir dilihat pukul " + jamSt : "Offline"); sub.style.color = isOn ? "#34d399" : "#94a3b8"; }
     if (tRow) tRow.innerHTML = typ ? `<div style="display:inline-flex;align-items:center;gap:8px;"><div class="nora-typing-dots"><span></span><span></span><span></span></div><span style="font-size:13px;color:#f472b6;font-weight:800;">${peer.nama} sedang mengetik...</span></div>` : "";
-      if (!isH) { const unreadFromPeer = msgs.filter(m => m.from === peer.id && !m.read); if (unreadFromPeer.length) { const patchObj = {}; unreadFromPeer.forEach(m => { patchObj[m.id + "/read"] = true; }); fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify(patchObj) }).catch(() => {}); } }
+      fetch(`${FB_CHAT}/dm_inbox/${u.id}/${peer.id}/unread.json`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: "0" }).catch(() => {}); localStorage.removeItem("nora_chat_cache_" + u.id);
+    if (!isH) { const unreadFromPeer = msgs.filter(m => m.from === peer.id && !m.read); if (unreadFromPeer.length) { const patchObj = {}; unreadFromPeer.forEach(m => { patchObj[m.id + "/read"] = true; }); fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify(patchObj) }).catch(() => {}); } }
       const qb = document.getElementById("dm-qbar"); if (qb) qb.style.display = msgs.length >= 10 ? "none" : "flex";
       const sig = msgs.map(m => m.id + "_" + (m.claimed ? 1 : 0) + "_" + (m.read ? 1 : 0) + "_" + (m.pulled ? 1 : 0) + "_" + (m.voOpened ? 1 : 0) + "_" + Object.values(m.reactions || {}).join("")).join(",");
       if (box.dataset.sig === sig) return;
@@ -319,7 +320,7 @@ setInterval(async () => {
 }, 1200);
 const _origBukaChat = window.NORA_CHAT_MOD.bukaRuangChat;
 window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => { if (peer && window._noraIsVipHidden(peer.id)) return NORA_APP.noraAlert("Privat", "Warga ini tidak dapat dihubungi.", "🔒");
-  fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + "/unread.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: "0" }).catch(() => {});
+  localStorage.removeItem("nora_chat_cache_" + u.id); fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + "/unread.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: "0" }).catch(() => {});
   _origBukaChat(u, peer);
 };
 Object.assign(window.NORA_APP, window.NORA_CHAT_MOD);
