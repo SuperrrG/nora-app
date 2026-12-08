@@ -27,7 +27,7 @@
       await simpanUser(ownerObj);
       if (!activeRoomId && !minimizedRoom) setInterval(() => {
   const cu = getUser();
-  if (cu && cu.id) fetch(`${FB_URL}/users/${cu.id}/lastActive.json`, {
+    if (cu && cu.id) fetch(`${FB_URL}/users/${cu.id}/lastActive.json`, {
     method: "PUT", headers: {"Content-Type":"application/json"},
     body: JSON.stringify(Date.now())
   }).catch(() => {});
@@ -936,6 +936,10 @@
   document.querySelectorAll(".nav-item").forEach(btn => { btn.onclick = () => renderTab(btn.dataset.tab); });
 })();
 
-setInterval(() => { try { const u = window.NORA_APP && NORA_APP.getUser(); if (u && u.id) fetch("https://firebasedatabase.app" + u.id + "/lastActive.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(Date.now()) }).catch(() => {}); } catch (e) {} }, 20000); window._nora_hb_iv = true;
 
-const _noraPingOnline = () => { try { const u = window.NORA_APP && NORA_APP.getUser(); if (u && u.id) fetch("https://firebasedatabase.app" + u.id + "/lastActive.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(Date.now()) }).catch(() => {}); } catch (e) {} }; setTimeout(_noraPingOnline, 1200); setInterval(_noraPingOnline, 18000);
+
+
+const _noraPingOnline = () => { try { const u = window.NORA_APP && NORA_APP.getUser(); if (u && u.id) fetch(FB_CHAT + "/users/" + u.id + "/lastActive.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(Date.now()) }).catch(() => {}); } catch (e) {} };
+setTimeout(_noraPingOnline, 800);
+setInterval(_noraPingOnline, 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) _noraPingOnline(); });
