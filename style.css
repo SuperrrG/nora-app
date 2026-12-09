@@ -230,3 +230,5 @@ body.in-clean-tab #nora-main{padding-top:10px!important}
 .nora-msg-pulled-anim{animation:noraPullVapor .36s cubic-bezier(.22,1,.36,1)}
 
 .nora-chat-screen{position:fixed!important;top:0!important;bottom:0!important;height:auto!important;background:#13111e!important}
+
+@keyframes noraSpin{to{transform:rotate(360deg)}}

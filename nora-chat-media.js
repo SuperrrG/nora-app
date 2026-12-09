@@ -214,10 +214,10 @@ window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer, isVoOnce) => {
         const mid = "img_" + Date.now(), nowTs = Date.now();
         const payload = isVoOnce
           ? { id: mid, from: u.id, text: "① Foto Sekali Lihat", isImg: true, isVo: true, voOpened: false, imgData: b64, ts: nowTs }
-          : { id: mid, from: u.id, text: "🖼️ Foto", isImg: true, imgData: b64, ts: nowTs };
+          : { id: mid, from: u.id, text: "Foto", isImg: true, imgData: b64, ts: nowTs };
         NORA_PROFILE_MOD?._toastIkuti?.("Mengirim foto...");
         window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload; await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }); delete window._noraPendingMsgs[mid];
-        const pv = isVoOnce ? "① Foto Sekali Lihat" : "🖼️ Foto";
+        const pv = isVoOnce ? "① Foto Sekali Lihat" : "Foto";
         await Promise.all([
           fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, lastFrom: u.id, lastRead: false, ts: nowTs }) }),
           window._noraBumpInbox(peer.id, u.id, u.nama, pv, nowTs)
@@ -313,10 +313,10 @@ window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer) => {
           const mid = "img_" + Date.now(), nowTs = Date.now();
           const payload = isVo
             ? { id: mid, from: u.id, text: "① Foto Sekali Lihat", isImg: true, isVo: true, voOpened: false, imgData: b64, ts: nowTs }
-            : { id: mid, from: u.id, text: cap || "🖼️ Foto", caption: cap, isImg: true, imgData: b64, ts: nowTs };
+            : { id: mid, from: u.id, text: cap || "Foto", caption: cap, isImg: true, imgData: b64, ts: nowTs };
           NORA_PROFILE_MOD?._toastIkuti?.("Mengirim foto...");
           window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload; await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }); delete window._noraPendingMsgs[mid];
-          const pv = isVo ? "① Foto Sekali Lihat" : (cap ? "🖼️ " + cap : "🖼️ Foto"); if (window._noraSyncLobbyRow) window._noraSyncLobbyRow(u, peer.id, pv, nowTs, "sent");
+          const pv = isVo ? "① Foto Sekali Lihat" : (cap ? "Foto: " + cap : "Foto"); if (window._noraSyncLobbyRow) window._noraSyncLobbyRow(u, peer.id, pv, nowTs, "sent");
           await Promise.all([
             fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, lastFrom: u.id, lastRead: false, ts: nowTs }) }),
             window._noraBumpInbox(peer.id, u.id, u.nama, pv, nowTs)
@@ -364,7 +364,7 @@ window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer) => {
         document.getElementById("fp-send").onclick = async () => {
           const cap = document.getElementById("fp-cap").value.trim(); scr.remove();
           const mid = "img_" + Date.now(), nowTs = Date.now(), jamNow = new Date(nowTs).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-          const payload = isVo ? { id: mid, from: u.id, text: "① Foto Sekali Lihat", isImg: true, isVo: true, voOpened: false, imgData: b64, ts: nowTs } : { id: mid, from: u.id, text: cap || "🖼️ Foto", caption: cap, isImg: true, imgData: b64, ts: nowTs };
+          const payload = isVo ? { id: mid, from: u.id, text: "① Foto Sekali Lihat", isImg: true, isVo: true, voOpened: false, imgData: b64, ts: nowTs } : { id: mid, from: u.id, text: cap || "Foto", caption: cap, isImg: true, imgData: b64, ts: nowTs };
           const box = document.getElementById("dm-box");
           if (box) {
             if (box.innerHTML.includes("Mulai obrolan hangat")) box.innerHTML = "";
@@ -372,7 +372,7 @@ window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer) => {
             box.scrollTop = box.scrollHeight; box.dataset.sig = (box.dataset.sig ? box.dataset.sig + "," : "") + mid + "_0_0_0_0_"; const lastRow = box.lastElementChild; if (lastRow && window.NORA_CHAT_ACT) NORA_CHAT_ACT._bindHold(lastRow, () => NORA_CHAT_ACT.bukaMenuBubble(pairId, payload, peer.nama, lastRow));
           }
           window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload; await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }); delete window._noraPendingMsgs[mid];
-          const pv = isVo ? "① Foto Sekali Lihat" : (cap ? "🖼️ " + cap : "🖼️ Foto"); if (window._noraSyncLobbyRow) window._noraSyncLobbyRow(u, peer.id, pv, nowTs, "sent");
+          const pv = isVo ? "① Foto Sekali Lihat" : (cap ? "Foto: " + cap : "Foto"); if (window._noraSyncLobbyRow) window._noraSyncLobbyRow(u, peer.id, pv, nowTs, "sent");
           await Promise.all([fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, lastFrom: u.id, lastRead: false, ts: nowTs }) }), window._noraBumpInbox(peer.id, u.id, u.nama, pv, nowTs)]);
         };
       };
@@ -419,4 +419,85 @@ window.NORA_CHAT_MEDIA.renderIsiPesan = (m, mine, pairId, peerNama) => {
     return '<div class="vn-player-box" style="display:flex;align-items:center;gap:9px;min-width:195px;"><button class="vn-play-btn" type="button" onclick="event.stopPropagation();NORA_CHAT_MEDIA.playVn(this,\'' + (m.vnData || "") + '\',\'' + pairId + '\',\'' + m.id + '\',false)" style="width:36px;height:36px;border-radius:50%;border:none;background:rgba(255,255,255,.24);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">' + (ic.play || "▶") + '</button><div onclick="NORA_CHAT_MEDIA.seekVn(event,this,\'' + m.id + '\',\'' + (m.vnData || "") + '\')" onmousemove="NORA_CHAT_MEDIA.seekVn(event,this,\'' + m.id + '\',\'' + (m.vnData || "") + '\')" ontouchmove="NORA_CHAT_MEDIA.seekVn(event,this,\'' + m.id + '\',\'' + (m.vnData || "") + '\')" style="flex:1;height:22px;display:flex;align-items:center;cursor:pointer;touch-action:none;"><div style="width:100%;height:5px;background:rgba(255,255,255,.28);border-radius:99px;position:relative;"><div class="vn-fill" style="width:0%;height:100%;background:#fff;border-radius:99px;position:relative;"><span style="position:absolute;right:-6px;top:-4.5px;width:14px;height:14px;border-radius:50%;background:#fff;"></span></div></div></div><span class="vn-dur-txt" style="font-size:11.5px;font-weight:800;min-width:30px;text-align:right;">' + (m.vnDur || "0:03") + '</span></div>';
   }
   return '<div style="' + (m.pulled ? 'font-style:italic;opacity:.65;' : '') + '">' + (m.text || "") + '</div>';
+};
+
+window.NORA_MEDIA_DB = {
+  _db: null,
+  open: () => new Promise(res => {
+    if (NORA_MEDIA_DB._db) return res(NORA_MEDIA_DB._db);
+    const req = indexedDB.open("nora_media_vault", 1);
+    req.onupgradeneeded = (e) => e.target.result.createObjectStore("files");
+    req.onsuccess = (e) => { NORA_MEDIA_DB._db = e.target.result; res(NORA_MEDIA_DB._db); };
+    req.onerror = () => res(null);
+  }),
+  save: async (mid, b64) => {
+    const db = await NORA_MEDIA_DB.open(); if (!db) return;
+    const tx = db.transaction("files", "readwrite"); tx.objectStore("files").put(b64, mid);
+  },
+  get: async (mid) => {
+    const db = await NORA_MEDIA_DB.open(); if (!db) return null;
+    return new Promise(res => {
+      const rq = db.transaction("files", "readonly").objectStore("files").get(mid);
+      rq.onsuccess = () => res(rq.result || null); rq.onerror = () => res(null);
+    });
+  },
+  del: async (mid) => {
+    const db = await NORA_MEDIA_DB.open(); if (!db) return;
+    const tx = db.transaction("files", "readwrite"); tx.objectStore("files").delete(mid);
+  }
+};
+
+window.NORA_CHAT_MEDIA._localImgs = window.NORA_CHAT_MEDIA._localImgs || {};
+
+window.NORA_CHAT_MEDIA.unduhFotoManual = async (btn, pairId, mid, isVoOnce, senderName) => {
+  if (btn.dataset.loading === "1") return;
+  btn.dataset.loading = "1";
+  btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" style="animation:noraSpin .75s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+  try {
+    let b64 = NORA_CHAT_MEDIA._localImgs[mid] || await NORA_MEDIA_DB.get(mid);
+    if (!b64) {
+      const r = await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + "/imgData.json?t=" + Date.now(), { cache: "no-store" });
+      b64 = await r.json();
+    }
+    if (!b64) { btn.dataset.loading = "0"; NORA_APP.noraAlert("Tidak Tersedia", "Foto ini sudah tidak tersedia atau telah dibuka.", "①"); return; }
+    if (isVoOnce) {
+      btn.dataset.loading = "0";
+      NORA_CHAT_MEDIA._tampilVoModal(pairId, mid, b64, senderName);
+    } else {
+      NORA_CHAT_MEDIA._localImgs[mid] = b64;
+      await NORA_MEDIA_DB.save(mid, b64);
+      const wrap = btn.closest(".nora-img-slot");
+      if (wrap) wrap.outerHTML = '<img onclick="event.stopPropagation();NORA_CHAT_MEDIA.lihatFotoPenuh(this.src)" src="' + b64 + '" style="display:block;max-width:215px;max-height:245px;border-radius:12px;cursor:pointer;">';
+    }
+  } catch (e) { btn.dataset.loading = "0"; }
+};
+
+window.NORA_CHAT_MEDIA._tampilVoModal = async (pairId, mid, b64, senderName) => {
+  const u = NORA_APP.getUser(); if (!u) return;
+  const ov = NORA_APP.buatModalBase(); ov.style.userSelect = "none";
+  ov.innerHTML = '<div id="vo-img-wrap" style="position:relative;width:100%;max-width:390px;text-align:center;"><div style="display:inline-flex;align-items:center;gap:6px;background:rgba(244,114,182,.2);color:#fbcfe8;font-size:11.5px;font-weight:900;padding:4px 12px;border-radius:99px;margin-bottom:10px;">' + NORA_MEDIA_IC.once + ' FOTO SEKALI LIHAT • ' + senderName + '</div><div style="position:relative;overflow:hidden;border-radius:16px;"><img src="' + b64 + '" style="display:block;width:100%;max-height:72vh;object-fit:contain;pointer-events:none;"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:13px;font-weight:900;color:rgba(255,255,255,.16);transform:rotate(-24deg);">NORA • ' + (u.nama || "") + '</div></div><button id="vo-img-cls" class="btn-soft" style="width:100%;margin-top:12px;padding:11px;">Tutup & Hapus Foto</button></div>';
+  await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ voOpened: true, imgData: "", text: "Foto sekali lihat telah dibuka" }) }).catch(() => {});
+  const onBlur = () => { const w = document.getElementById("vo-img-wrap"); if (w) w.style.filter = "blur(24px)"; };
+  window.addEventListener("blur", onBlur);
+  document.getElementById("vo-img-cls").onclick = () => { window.removeEventListener("blur", onBlur); ov.remove(); const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = ""; };
+};
+
+const _prevR2 = window.NORA_CHAT_MEDIA.renderIsiPesan;
+window.NORA_CHAT_MEDIA.renderIsiPesan = (m, mine, pairId, peerNama) => {
+  const ic = window.NORA_MEDIA_IC || {}, sn = String(peerNama || "").replace(/'/g, "");
+  if (m.pulled) return '<div style="display:inline-flex;align-items:center;gap:6px;font-style:italic;opacity:.72;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg> Pesan ini telah ditarik</div>';
+  if (m.isImg) {
+    if (m.isVo) {
+      if (m.voOpened) return '<div style="display:inline-flex;align-items:center;gap:6px;font-style:italic;opacity:.68;">' + (ic.once || "①") + ' Dibuka</div>';
+      if (mine) return '<div style="display:inline-flex;align-items:center;gap:6px;font-weight:800;">' + (ic.once || "①") + ' Foto Sekali Lihat</div>';
+      return '<div onclick="event.stopPropagation();NORA_CHAT_MEDIA.unduhFotoManual(this,\'' + pairId + '\',\'' + m.id + '\',true,\'' + sn + '\')" style="display:inline-flex;align-items:center;gap:7px;font-weight:900;color:#fde68a;cursor:pointer;">' + (ic.once || "①") + ' Foto Sekali Lihat <span style="font-size:11px;opacity:.85;">(Unduh)</span></div>';
+    }
+    const cached = NORA_CHAT_MEDIA._localImgs[m.id] || (mine ? m.imgData : null);
+    if (cached && mine && !NORA_CHAT_MEDIA._localImgs[m.id]) { NORA_CHAT_MEDIA._localImgs[m.id] = cached; NORA_MEDIA_DB.save(m.id, cached); }
+    const capHtml = m.caption ? '<div style="margin-top:6px;font-size:14px;">' + m.caption + '</div>' : '';
+    if (cached) return '<img onclick="event.stopPropagation();NORA_CHAT_MEDIA.lihatFotoPenuh(this.src)" src="' + cached + '" style="display:block;max-width:215px;max-height:245px;border-radius:12px;cursor:pointer;">' + capHtml;
+    NORA_MEDIA_DB.get(m.id).then(b => { if (b) { NORA_CHAT_MEDIA._localImgs[m.id] = b; const el = document.getElementById("img-slot-" + m.id); if (el) el.outerHTML = '<img onclick="event.stopPropagation();NORA_CHAT_MEDIA.lihatFotoPenuh(this.src)" src="' + b + '" style="display:block;max-width:215px;max-height:245px;border-radius:12px;cursor:pointer;">'; } });
+    return '<div id="img-slot-' + m.id + '" class="nora-img-slot" style="width:190px;height:140px;border-radius:12px;background:rgba(15,13,24,.55);border:1px dashed rgba(167,139,250,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;"><button type="button" onclick="event.stopPropagation();NORA_CHAT_MEDIA.unduhFotoManual(this,\'' + pairId + '\',\'' + m.id + '\',false,\'' + sn + '\')" style="width:44px;height:44px;border-radius:50%;background:rgba(139,92,246,.35);border:1px solid rgba(167,139,250,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button><span style="font-size:11.5px;font-weight:800;color:#e9d5ff;">Ketuk untuk Unduh</span></div>' + capHtml;
+  }
+  return _prevR2(m, mine, pairId, peerNama);
 };
