@@ -467,19 +467,23 @@ window.NORA_CHAT_MEDIA.unduhFotoManual = async (btn, pairId, mid, isVoOnce, send
       NORA_CHAT_MEDIA._localImgs[mid] = b64;
       await NORA_MEDIA_DB.save(mid, b64);
       const wrap = btn.closest(".nora-img-slot");
-      if (wrap) wrap.outerHTML = '<img onclick="event.stopPropagation();NORA_CHAT_MEDIA.lihatFotoPenuh(this.src)" src="' + b64 + '" style="display:block;max-width:215px;max-height:245px;border-radius:12px;cursor:pointer;">';
+      if (wrap) { wrap.outerHTML = '<img onclick="event.stopPropagation();NORA_CHAT_MEDIA.lihatFotoPenuh(this.src)" src="' + b64 + '" style="display:block;max-width:215px;max-height:245px;border-radius:12px;cursor:pointer;">'; const bx = document.getElementById("dm-box"); if (bx && window._noraRoomHtmlCache) { window._noraRoomHtmlCache[pairId] = bx.innerHTML.replace(/nora-msg-pop-[rl]/g, ""); try { localStorage.setItem("nora_dm_room_" + pairId, window._noraRoomHtmlCache[pairId]); } catch (e) {} } }
     }
   } catch (e) { btn.dataset.loading = "0"; }
 };
 
 window.NORA_CHAT_MEDIA._tampilVoModal = async (pairId, mid, b64, senderName) => {
   const u = NORA_APP.getUser(); if (!u) return;
-  const ov = NORA_APP.buatModalBase(); ov.style.userSelect = "none";
-  ov.innerHTML = '<div id="vo-img-wrap" style="position:relative;width:100%;max-width:390px;text-align:center;"><div style="display:inline-flex;align-items:center;gap:6px;background:rgba(244,114,182,.2);color:#fbcfe8;font-size:11.5px;font-weight:900;padding:4px 12px;border-radius:99px;margin-bottom:10px;">' + NORA_MEDIA_IC.once + ' FOTO SEKALI LIHAT • ' + senderName + '</div><div style="position:relative;overflow:hidden;border-radius:16px;"><img src="' + b64 + '" style="display:block;width:100%;max-height:72vh;object-fit:contain;pointer-events:none;"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:13px;font-weight:900;color:rgba(255,255,255,.16);transform:rotate(-24deg);">NORA • ' + (u.nama || "") + '</div></div><button id="vo-img-cls" class="btn-soft" style="width:100%;margin-top:12px;padding:11px;">Tutup & Hapus Foto</button></div>';
+  const ov = NORA_APP.buatModalBase(); ov.style.userSelect = "none"; ov.style.touchAction = "none";
+  ov.innerHTML = '<div id="vo-img-wrap" style="position:relative;width:100%;max-width:390px;text-align:center;"><div style="display:inline-flex;align-items:center;gap:6px;background:rgba(244,114,182,.2);color:#fbcfe8;font-size:11.5px;font-weight:900;padding:4px 12px;border-radius:99px;margin-bottom:10px;">' + NORA_MEDIA_IC.once + ' FOTO SEKALI LIHAT • ' + senderName + '</div><div id="vo-peek-box" style="position:relative;overflow:hidden;border-radius:16px;background:#09080f;cursor:pointer;"><img id="vo-sec-img" src="' + b64 + '" style="display:block;width:100%;max-height:70vh;object-fit:contain;pointer-events:none;filter:blur(32px) brightness(0.08);transition:filter .06s;"><div id="vo-hold-hint" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#f4f1fa;font-weight:900;font-size:14px;pointer-events:none;"><span>👆 Tekan & Tahan untuk Mengintip</span><span style="font-size:11px;color:#fda4af;font-weight:700;">Otomatis tertutup saat jari dilepas</span></div><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font-size:13px;font-weight:900;color:rgba(255,255,255,.16);transform:rotate(-24deg);">NORA • ' + (u.nama || "") + '</div></div><button id="vo-img-cls" class="btn-soft" style="width:100%;margin-top:12px;padding:11px;">Tutup & Hapus Foto</button></div>';
   await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ voOpened: true, imgData: "", text: "Foto sekali lihat telah dibuka" }) }).catch(() => {});
-  const onBlur = () => { const w = document.getElementById("vo-img-wrap"); if (w) w.style.filter = "blur(24px)"; };
-  window.addEventListener("blur", onBlur);
-  document.getElementById("vo-img-cls").onclick = () => { window.removeEventListener("blur", onBlur); ov.remove(); const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = ""; };
+  const pb = document.getElementById("vo-peek-box"), im = document.getElementById("vo-sec-img"), ht = document.getElementById("vo-hold-hint");
+  const bukaIntip = () => { if (im) im.style.filter = "none"; if (ht) ht.style.opacity = "0"; };
+  const tutupIntip = () => { if (im) im.style.filter = "blur(32px) brightness(0.08)"; if (ht) ht.style.opacity = "1"; };
+  pb.onpointerdown = (e) => { e.preventDefault(); bukaIntip(); };
+  window.addEventListener("pointerup", tutupIntip); window.addEventListener("pointercancel", tutupIntip);
+  window.addEventListener("blur", tutupIntip); document.addEventListener("visibilitychange", tutupIntip);
+  document.getElementById("vo-img-cls").onclick = () => { window.removeEventListener("pointerup", tutupIntip); window.removeEventListener("pointercancel", tutupIntip); window.removeEventListener("blur", tutupIntip); document.removeEventListener("visibilitychange", tutupIntip); ov.remove(); const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = ""; };
 };
 
 const _prevR2 = window.NORA_CHAT_MEDIA.renderIsiPesan;
