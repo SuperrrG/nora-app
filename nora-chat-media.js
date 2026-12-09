@@ -225,9 +225,7 @@ window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer, isVoOnce) => {
         const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = "";
         NORA_CHAT_MOD.syncPesan(u, peer, pairId);
       };
-      im.src = rd.result;
-    };
-    rd.readAsDataURL(file);
+    im.src = rd.result; }; rd.readAsDataURL(file);
   };
   fi.click();
 };
@@ -271,94 +269,22 @@ window.NORA_CHAT_MEDIA.renderIsiPesan = (m, mine, pairId, peerNama) => {
 
 window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer) => {
   const u = NORA_APP.getUser(); if (!u) return;
-  const fi = document.createElement("input");
-  fi.type = "file"; fi.accept = "image/*";
-  fi.onchange = () => {
-    const file = fi.files && fi.files[0]; if (!file) return;
-    const rd = new FileReader();
-    rd.onload = () => {
-      const im = new Image();
-      im.onload = () => {
-        const maxW = 720, sc = im.width > maxW ? maxW / im.width : 1;
-        const cv = document.createElement("canvas");
-        cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
-        cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-        const b64 = cv.toDataURL("image/jpeg", 0.78);
-
-        let isVo = false;
-        const scr = document.createElement("div");
-        scr.style.cssText = "position:fixed;inset:0;z-index:9999;background:#0f0d18;display:flex;flex-direction:column;max-width:440px;margin:0 auto;";
-        scr.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:rgba(22,20,34,.96);border-bottom:1px solid rgba(167,139,250,.16);">' +
-          '<button id="fp-close" type="button" style="background:rgba(255,255,255,.08);border:none;color:#fff;width:38px;height:38px;border-radius:12px;font-size:20px;cursor:pointer;">✕</button>' +
-          '<span style="font-weight:900;font-size:15px;color:#f4f1fa;">Kirim ke ' + (peer.nama || "Teman") + '</span><span style="width:38px;"></span></div>' +
-          '<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:14px;overflow:hidden;"><img src="' + b64 + '" style="max-width:100%;max-height:100%;border-radius:16px;object-fit:contain;border:1px solid rgba(167,139,250,.28);"></div>' +
-          '<div style="display:flex;align-items:center;gap:8px;padding:10px 12px 14px;background:#161422;border-top:1px solid rgba(167,139,250,.14);">' +
-          '<div style="flex:1;display:flex;align-items:center;background:#201d30;border:1px solid rgba(167,139,250,.28);border-radius:99px;padding:6px 8px 6px 14px;">' +
-          '<input id="fp-cap" type="text" placeholder="Tambah keterangan..." style="flex:1;min-width:0;background:transparent;border:none;padding:6px 4px;color:#fff;font-size:15px;outline:none;">' +
-          '<button id="fp-vo" type="button" title="Foto Sekali Lihat" style="width:36px;height:36px;border-radius:50%;border:none;background:transparent;color:#94a3b8;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">' + (NORA_MEDIA_IC.once || "①") + '</button></div>' +
-          '<button id="fp-send" type="button" class="btn-soft" style="width:48px;height:48px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">' + (NORA_MEDIA_IC.send || "➤") + '</button></div>';
-        document.body.appendChild(scr);
-
-        document.getElementById("fp-close").onclick = () => scr.remove();
-        document.getElementById("fp-vo").onclick = () => {
-          isVo = !isVo;
-          const b = document.getElementById("fp-vo");
-          b.style.color = isVo ? "#f472b6" : "#94a3b8";
-          b.style.background = isVo ? "rgba(244,114,182,.2)" : "transparent";
-          NORA_PROFILE_MOD?._toastIkuti?.(isVo ? "① Foto Sekali Lihat aktif" : "Foto biasa");
-        };
-        document.getElementById("fp-send").onclick = async () => {
-          const cap = document.getElementById("fp-cap").value.trim();
-          scr.remove();
-          const mid = "img_" + Date.now(), nowTs = Date.now();
-          const payload = isVo
-            ? { id: mid, from: u.id, text: "① Foto Sekali Lihat", isImg: true, isVo: true, voOpened: false, imgData: b64, ts: nowTs }
-            : { id: mid, from: u.id, text: cap || "Foto", caption: cap, isImg: true, imgData: b64, ts: nowTs };
-          NORA_PROFILE_MOD?._toastIkuti?.("Mengirim foto...");
-          window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload; await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }); delete window._noraPendingMsgs[mid];
-          const pv = isVo ? "① Foto Sekali Lihat" : (cap ? "Foto: " + cap : "Foto"); if (window._noraSyncLobbyRow) window._noraSyncLobbyRow(u, peer.id, pv, nowTs, "sent");
-          await Promise.all([
-            fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, lastFrom: u.id, lastRead: false, ts: nowTs }) }),
-            window._noraBumpInbox(peer.id, u.id, u.nama, pv, nowTs)
-          ]);
-          const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = "";
-          NORA_CHAT_MOD.syncPesan(u, peer, pairId);
-        };
-      };
-      im.src = rd.result;
-    };
-    rd.readAsDataURL(file);
-  };
-  fi.click();
-};
-
-const _prevImgCap = window.NORA_CHAT_MEDIA.renderIsiPesan;
-window.NORA_CHAT_MEDIA.renderIsiPesan = (m, mine, pairId, peerNama) => {
-  if (m.isImg && !m.isVo) {
-    const capHtml = m.caption ? '<div style="margin-top:6px;font-size:14px;line-height:1.4;">' + m.caption + '</div>' : '';
-    return '<img onclick="event.stopPropagation();NORA_CHAT_MEDIA.lihatFotoPenuh(this.src)" src="' + (m.imgData || "") + '" style="display:block;max-width:215px;max-height:245px;border-radius:12px;cursor:pointer;">' + capHtml;
-  }
-  return _prevImgCap(m, mine, pairId, peerNama);
-};
-
-window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer) => {
-  const u = NORA_APP.getUser(); if (!u) return;
   const fi = document.createElement("input"); fi.type = "file"; fi.accept = "image/*";
   fi.onchange = () => {
     const file = fi.files && fi.files[0]; if (!file) return;
-    const rd = new FileReader();
-    rd.onload = () => {
-      const im = new Image();
-      im.onload = () => {
+    const objUrl = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = () => {
+      URL.revokeObjectURL(objUrl);
         const maxW = 640, sc = im.width > maxW ? maxW / im.width : 1, cv = document.createElement("canvas");
         cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
         cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
         const b64 = cv.toDataURL("image/jpeg", 0.72);
         let isVo = false;
         const scr = document.createElement("div");
-        scr.style.cssText = "position:fixed;inset:0;z-index:9999;background:#0f0d18;display:flex;flex-direction:column;max-width:440px;margin:0 auto;";
+        scr.style.cssText = "position:fixed;inset:0;z-index:9999;background:#0f0d18;display:flex;flex-direction:column;max-width:440px;margin:0 auto;opacity:0;transition:opacity .16s ease;";
         scr.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#161422;border-bottom:1px solid rgba(167,139,250,.16);"><button id="fp-close" type="button" style="background:rgba(255,255,255,.08);border:none;color:#fff;width:38px;height:38px;border-radius:12px;font-size:20px;">✕</button><b style="font-size:15px;color:#f4f1fa;">Kirim ke ' + (peer.nama || "Teman") + '</b><span style="width:38px;"></span></div><div style="flex:1;display:flex;align-items:center;justify-content:center;padding:14px;overflow:hidden;"><img src="' + b64 + '" style="max-width:100%;max-height:100%;border-radius:16px;object-fit:contain;"></div><div style="display:flex;align-items:center;gap:8px;padding:10px 12px 14px;background:#161422;"><div style="flex:1;display:flex;align-items:center;background:#201d30;border:1px solid rgba(167,139,250,.28);border-radius:99px;padding:6px 8px 6px 14px;"><input id="fp-cap" type="text" placeholder="Tambah keterangan..." style="flex:1;min-width:0;background:transparent;border:none;padding:6px 4px;color:#fff;font-size:15px;outline:none;"><button id="fp-vo" type="button" style="width:36px;height:36px;border-radius:50%;border:none;background:transparent;color:#94a3b8;display:flex;align-items:center;justify-content:center;">' + (NORA_MEDIA_IC.once || "①") + '</button></div><button id="fp-send" type="button" class="btn-soft" style="width:48px;height:48px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;">' + (NORA_MEDIA_IC.send || "➤") + '</button></div>';
-        document.body.appendChild(scr);
+        document.body.appendChild(scr); requestAnimationFrame(() => { scr.style.opacity = "1"; });
         document.getElementById("fp-close").onclick = () => scr.remove();
         document.getElementById("fp-vo").onclick = () => { isVo = !isVo; const b = document.getElementById("fp-vo"); b.style.color = isVo ? "#f472b6" : "#94a3b8"; b.style.background = isVo ? "rgba(244,114,182,.2)" : "transparent"; NORA_PROFILE_MOD?._toastIkuti?.(isVo ? "① Foto Sekali Lihat aktif" : "Foto biasa"); };
         document.getElementById("fp-send").onclick = async () => {
@@ -376,10 +302,7 @@ window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer) => {
           const pv = isVo ? "① Foto Sekali Lihat" : (cap ? "Foto: " + cap : "Foto"); if (window._noraSyncLobbyRow) window._noraSyncLobbyRow(u, peer.id, pv, nowTs, "sent");
           await Promise.all([fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, lastFrom: u.id, lastRead: false, ts: nowTs }) }), window._noraBumpInbox(peer.id, u.id, u.nama, pv, nowTs)]);
         };
-      };
-      im.src = rd.result;
-    };
-    rd.readAsDataURL(file);
+    }; im.src = objUrl;
   };
   fi.click();
 };
