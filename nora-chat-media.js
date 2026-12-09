@@ -378,11 +378,12 @@ window.NORA_CHAT_MEDIA._localImgs = window.NORA_CHAT_MEDIA._localImgs || {};
 window.NORA_CHAT_MEDIA.unduhFotoManual = async (btn, pairId, mid, isVoOnce, senderName) => {
   if (btn.dataset.loading === "1") return;
   btn.dataset.loading = "1";
-  btn.innerHTML = '<span style="display:inline-flex;align-items:center;justify-content:center;animation:noraSpin .75s linear infinite;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>';
+  if (!document.getElementById("nora-spin-css")) { const st = document.createElement("style"); st.id = "nora-spin-css"; st.textContent = "@keyframes noraSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}"; document.head.appendChild(st); }
+  btn.innerHTML = '<span style="display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;animation:noraSpin .7s linear infinite;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>';
   try {
     let b64 = NORA_CHAT_MEDIA._localImgs[mid] || await NORA_MEDIA_DB.get(mid);
     if (!b64) {
-      const r = await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + "/imgData.json?t=" + Date.now(), { cache: "no-store" });
+      const [r] = await Promise.all([fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + "/imgData.json?t=" + Date.now(), { cache: "no-store" }), new Promise(z => setTimeout(z, 420))]);
       b64 = await r.json();
     }
     if (!b64) { btn.dataset.loading = "0"; NORA_APP.noraAlert("Tidak Tersedia", "Foto ini sudah tidak tersedia atau telah dibuka.", "①"); return; }
