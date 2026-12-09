@@ -372,11 +372,13 @@ window.NORA_MEDIA_DB = {
 };
 
 window.NORA_CHAT_MEDIA._localImgs = window.NORA_CHAT_MEDIA._localImgs || {};
+(async()=>{try{const db=await NORA_MEDIA_DB.open();if(!db)return;const tx=db.transaction("files","readonly"),st=tx.objectStore("files");const ks=await new Promise(r=>{const q=st.getAllKeys();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([]);});for(const k of ks){const v=await NORA_MEDIA_DB.get(k);if(v)NORA_CHAT_MEDIA._localImgs[k]=v;}}catch(e){}})();
+
 
 window.NORA_CHAT_MEDIA.unduhFotoManual = async (btn, pairId, mid, isVoOnce, senderName) => {
   if (btn.dataset.loading === "1") return;
   btn.dataset.loading = "1";
-  btn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" style="animation:noraSpin .75s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+  btn.innerHTML = '<span style="display:inline-flex;align-items:center;justify-content:center;animation:noraSpin .75s linear infinite;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></span>';
   try {
     let b64 = NORA_CHAT_MEDIA._localImgs[mid] || await NORA_MEDIA_DB.get(mid);
     if (!b64) {
