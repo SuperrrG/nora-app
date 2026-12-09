@@ -47,7 +47,7 @@ window.NORA_CHAT_MOD.renderChatHub = async (u) => {
       <button id="ch-sclr" style="background:rgba(244,114,182,.2);border:1px solid #f472b6;color:#fbcfe8;border-radius:12px;padding:0 12px;font-weight:800;font-size:13px;">Tutup</button>
     </div>
     <div id="ch-strip" style="display:${window._noraPreviewOpen ? "flex" : "none"};gap:10px;overflow-x:auto;padding:10px 2px 4px;"></div>
-  </div><div id="ch-list" style="display:flex;flex-direction:column;gap:4px;"><div style="text-align:center;padding:20px;color:#a59ec2;font-size:14px;">Memuat obrolan...</div></div>`;
+  </div><div id="ch-list" style="display:flex;flex-direction:column;gap:4px;">${localStorage.getItem("nora_chat_cache_" + u.id) || '<div style="text-align:center;padding:20px;color:#a59ec2;font-size:14px;">Memuat obrolan...</div>'}</div>`;
   const pop = document.getElementById("ch-pop");
   document.getElementById("ch-menu-btn").onclick = (e) => { e.stopPropagation(); pop.style.display = pop.style.display === "none" ? "block" : "none"; };
   document.addEventListener("click", () => { if (pop) pop.style.display = "none"; }, { once: true });
@@ -74,7 +74,9 @@ window.NORA_CHAT_MOD.muatStrip = async () => {
 window.NORA_CHAT_MOD.muatList = async (u) => {
   const wrap = document.getElementById("ch-list"); if (!wrap) return;
   const cKey = "nora_chat_cache_" + u.id;
-  if (localStorage.getItem(cKey)) { wrap.innerHTML = localStorage.getItem(cKey); if (window.NORA_CHAT_ACT) wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(row => NORA_CHAT_ACT._bindHold(row, () => NORA_CHAT_ACT.bukaOpsiLobi(row.dataset.pid, row.dataset.pnama, row))); }
+  if (localStorage.getItem(cKey) && wrap.innerHTML.includes("Memuat obrolan...")) { wrap.innerHTML = localStorage.getItem(cKey); }
+  if (window.NORA_CHAT_ACT && !wrap.dataset.heldBound) { wrap.dataset.heldBound = "1"; wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(row => NORA_CHAT_ACT._bindHold(row, () => NORA_CHAT_ACT.bukaOpsiLobi(row.dataset.pid, row.dataset.pnama, row))); }
+  if (window._noraLoadingList) return; window._noraLoadingList = true;
   const isOwn = new URLSearchParams(location.search).get("owner") === "0904";
   const selfIds = new Set([u.id, ...(isOwn ? ["u_1796200208597"] : []), ...(window._noraIsVipHidden("u_1796213310520") ? ["u_1796213310520"] : [])]);
   let users = {}, inbox = {};
@@ -105,6 +107,7 @@ window.NORA_CHAT_MOD.muatList = async (u) => {
   });
   const archBar = archCnt ? `<div onclick="const b=document.getElementById('ch-arch-box');if(b)b.style.display=b.style.display==='none'?'flex':'none';" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.26);border-radius:14px;margin-bottom:4px;cursor:pointer;"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:13.5px;color:#e9d5ff;">${window.NORA_CHAT_IC?.arch || ""} Obrolan Diarsipkan (${archCnt})</span><span style="font-size:12px;color:#a59ec2;font-weight:800;">▾</span></div><div id="ch-arch-box" style="display:none;flex-direction:column;gap:4px;padding-bottom:6px;border-bottom:1px dashed rgba(167,139,250,.2);margin-bottom:4px;">${archRows}</div>` : "";
   const finalHtml = archBar + herald + (rows || `<div style="text-align:center;padding:24px 12px;color:#a59ec2;font-size:14.5px;">Belum ada rekomendasi lawan jenis. Ketuk ikon <b>≡</b> di kiri atas untuk menambah teman lewat ID!</div>`);
+  window._noraLoadingList = false;
   if (wrap.innerHTML !== finalHtml) {
     const oldPos = {};
     wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(el => { oldPos[el.dataset.pid] = el.getBoundingClientRect().top; });
@@ -306,7 +309,6 @@ setInterval(async () => {
       if (tot > 0) { if (!b) { b = document.createElement("span"); b.className = "nora-nav-badge"; nav.appendChild(b); } b.textContent = tot > 99 ? "99+" : tot; }
       else if (b) b.remove();
     }
-    if (document.getElementById("ch-list") && !document.querySelector(".nora-chat-screen")) NORA_CHAT_MOD.muatList(u);
     if (document.getElementById("ch-list") && !document.querySelector(".nora-chat-screen")) NORA_CHAT_MOD.muatList(u);
     const sp = document.getElementById("nora-splash"), pl = document.getElementById("nora-pin-lock");
     const locked = (sp && !sp.classList.contains("hide")) || (pl && pl.style.display !== "none");
