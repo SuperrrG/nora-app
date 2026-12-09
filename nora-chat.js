@@ -110,7 +110,15 @@ window.NORA_CHAT_MOD.muatList = async (u) => {
   const archBar = archCnt ? `<div onclick="const b=document.getElementById('ch-arch-box');if(b)b.style.display=b.style.display==='none'?'flex':'none';" style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.26);border-radius:14px;margin-bottom:4px;cursor:pointer;"><span style="display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:13.5px;color:#e9d5ff;">${window.NORA_CHAT_IC?.arch || ""} Obrolan Diarsipkan (${archCnt})</span><span style="font-size:12px;color:#a59ec2;font-weight:800;">▾</span></div><div id="ch-arch-box" style="display:none;flex-direction:column;gap:4px;padding-bottom:6px;border-bottom:1px dashed rgba(167,139,250,.2);margin-bottom:4px;">${archRows}</div>` : "";
   const finalHtml = archBar + herald + (rows || `<div style="text-align:center;padding:24px 12px;color:#a59ec2;font-size:14.5px;">Belum ada rekomendasi lawan jenis. Ketuk ikon <b>≡</b> di kiri atas untuk menambah teman lewat ID!</div>`);
   window._noraLoadingList = false;
-  if (wrap.innerHTML !== finalHtml) {
+  const tmpDiv = document.createElement("div"); tmpDiv.innerHTML = finalHtml;
+  const oldRows = [...wrap.querySelectorAll(".chat-row-item[data-pid]")], newRows = [...tmpDiv.querySelectorAll(".chat-row-item[data-pid]")];
+  const sameOrder = oldRows.length > 0 && oldRows.length === newRows.length && oldRows.every((el, idx) => el.dataset.pid === newRows[idx].dataset.pid) && wrap.children.length === tmpDiv.children.length;
+  if (sameOrder) {
+    newRows.forEach((nr, idx) => {
+      const or = oldRows[idx];
+      if (or.innerHTML !== nr.innerHTML) or.innerHTML = nr.innerHTML;
+    });
+  } else if (wrap.innerHTML !== finalHtml) {
     const oldPos = {};
     wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(el => { oldPos[el.dataset.pid] = el.getBoundingClientRect().top; });
     wrap.innerHTML = finalHtml;
@@ -197,7 +205,8 @@ window.NORA_CHAT_MOD.syncPesan = async (u, peer, pairId) => {
     const typ = rt ? ((Date.now() - Number((await rt.json()) || 0)) < 3500) : false;
       const act = rp ? (await rp.json()) : null; if (sub && !isH) { const dSec = act ? Math.floor((Date.now() - Number(act)) / 1000) : 999999; const isOn = dSec < 55; window._noraPeerOn = window._noraPeerOn || {}; window._noraPeerOn[peer.id] = isOn; const jamSt = act ? new Date(Number(act)).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : ""; sub.textContent = isOn ? "● Online" : (act ? "Terakhir dilihat pukul " + jamSt : "Offline"); sub.style.color = isOn ? "#34d399" : "#94a3b8"; }
     if (tRow) tRow.innerHTML = typ ? `<div style="display:inline-flex;align-items:center;gap:8px;"><div class="nora-typing-dots"><span></span><span></span><span></span></div><span style="font-size:13px;color:#f472b6;font-weight:800;">${peer.nama} sedang mengetik...</span></div>` : "";
-      fetch(`${FB_CHAT}/dm_inbox/${u.id}/${peer.id}/unread.json`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: "0" }).catch(() => {}); if (!isH) { const unreadFromPeer = msgs.filter(m => m.from === peer.id && !m.read); if (unreadFromPeer.length) { const patchObj = {}; unreadFromPeer.forEach(m => { patchObj[m.id + "/read"] = true; }); fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify(patchObj) }).catch(() => {}); fetch(FB_CHAT + "/dm_inbox/" + peer.id + "/" + u.id + "/lastRead.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: "true" }).catch(() => {}); } }
+      fetch(`${FB_CHAT}/dm_inbox/${u.id}/${peer.id}/unread.json`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: "0" }).catch(() => {}); if (msgs.length) { const lm = msgs[msgs.length - 1]; if (lm && lm.pulled) { fetch(`${FB_CHAT}/dm_inbox/${u.id}/${peer.id}/lastText.json`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify("Pesan ini telah ditarik") }).catch(() => {}); } }
+    if (!isH) { const unreadFromPeer = msgs.filter(m => m.from === peer.id && !m.read); if (unreadFromPeer.length) { const patchObj = {}; unreadFromPeer.forEach(m => { patchObj[m.id + "/read"] = true; }); fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify(patchObj) }).catch(() => {}); fetch(FB_CHAT + "/dm_inbox/" + peer.id + "/" + u.id + "/lastRead.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: "true" }).catch(() => {}); } }
       const qb = document.getElementById("dm-qbar"); if (qb) qb.style.display = msgs.length >= 10 ? "none" : "flex";
       const sig = msgs.map(m => m.id + "_" + (m.claimed ? 1 : 0) + "_" + (m.read ? 1 : 0) + "_" + (m.pulled ? 1 : 0) + "_" + (m.voOpened ? 1 : 0) + "_" + Object.values(m.reactions || {}).join("")).join(",");
       if (box.dataset.sig === sig) return;
