@@ -169,7 +169,7 @@ window.NORA_CHAT_MEDIA.bindMicButton = (btn, u, peer, pairId) => {
           }
           window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload; await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }); delete window._noraPendingMsgs[mid];
           const pv = voVn ? "① VN Sekali Dengar" : "🎤 Pesan Suara (" + durStr + ")";
-          await Promise.all([fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, ts: nowTs }) }), window._noraBumpInbox(peer.id, u.id, u.nama, pv, nowTs)]);
+          await Promise.all([fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, lastFrom: u.id, lastRead: false, ts: nowTs }) }), window._noraBumpInbox(peer.id, u.id, u.nama, pv, nowTs)]);
         };
         rd.readAsDataURL(blob);
       };
@@ -219,7 +219,7 @@ window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer, isVoOnce) => {
         window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload; await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }); delete window._noraPendingMsgs[mid];
         const pv = isVoOnce ? "① Foto Sekali Lihat" : "🖼️ Foto";
         await Promise.all([
-          fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, ts: nowTs }) }),
+          fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, lastFrom: u.id, lastRead: false, ts: nowTs }) }),
           window._noraBumpInbox(peer.id, u.id, u.nama, pv, nowTs)
         ]);
         const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = "";
@@ -318,7 +318,7 @@ window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer) => {
           window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload; await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }); delete window._noraPendingMsgs[mid];
           const pv = isVo ? "① Foto Sekali Lihat" : (cap ? "🖼️ " + cap : "🖼️ Foto");
           await Promise.all([
-            fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, ts: nowTs }) }),
+            fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, lastFrom: u.id, lastRead: false, ts: nowTs }) }),
             window._noraBumpInbox(peer.id, u.id, u.nama, pv, nowTs)
           ]);
           const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = "";
@@ -373,7 +373,7 @@ window.NORA_CHAT_MEDIA.pilihFoto = (pairId, peer) => {
           }
           window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload; await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }); delete window._noraPendingMsgs[mid];
           const pv = isVo ? "① Foto Sekali Lihat" : (cap ? "🖼️ " + cap : "🖼️ Foto");
-          await Promise.all([fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, ts: nowTs }) }), window._noraBumpInbox(peer.id, u.id, u.nama, pv, nowTs)]);
+          await Promise.all([fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, lastFrom: u.id, lastRead: false, ts: nowTs }) }), window._noraBumpInbox(peer.id, u.id, u.nama, pv, nowTs)]);
         };
       };
       im.src = rd.result;
