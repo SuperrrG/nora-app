@@ -128,16 +128,21 @@ window.NORA_CHAT_ACT.hapusLobi2Step = (peerId, peerNama) => {
       document.getElementById("h2-go").textContent = "Ya, Hapus Permanen";
       return;
     }
-    const delKey = "nora_del_chat_" + u.id;
-    const dels = JSON.parse(localStorage.getItem(delKey) || "[]");
-    if (!dels.includes(peerId)) { dels.push(peerId); localStorage.setItem(delKey, JSON.stringify(dels)); }
     const pairId = [u.id, peerId].sort().join("_");
     ov.remove();
-    localStorage.removeItem("nora_chat_cache_" + u.id); localStorage.removeItem("nora_dm_room_" + pairId); localStorage.removeItem("nora_dm_sig_" + pairId); if (window._noraRoomHtmlCache) delete window._noraRoomHtmlCache[pairId]; await fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peerId + ".json", { method: "DELETE" }).catch(() => {}); try { const r0 = await fetch(FB_CHAT + "/dm_chats/" + pairId + ".json?t=" + Date.now(), { cache: "no-store" }); const d0 = (await r0.json()) || {}; const pt = {}; Object.keys(d0).forEach(k => { pt[k + "/hidden/" + u.id] = true; }); if (Object.keys(pt).length) await fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify(pt) }); } catch (e) {}
     const lobiRow = document.querySelector('.chat-row-item[data-pid="' + peerId + '"]');
-    if (lobiRow) { lobiRow.style.transition = "all .26s cubic-bezier(.4,0,.2,1)"; lobiRow.style.opacity = "0"; lobiRow.style.transform = "translateX(-48px) scale(.95)"; setTimeout(() => { if (window.NORA_CHAT_MOD) NORA_CHAT_MOD.muatList(u); }, 250); } else if (window.NORA_CHAT_MOD) { NORA_CHAT_MOD.muatList(u); }
-    NORA_PROFILE_MOD?._toastIkuti?.("✓ Obrolan dengan " + peerNama + " dihapus");
-    await Promise.all([fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peerId + ".json", { method: "DELETE" }), fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "DELETE" })]).catch(() => {});
+    if (lobiRow) lobiRow.style.display = "none";
+    NORA_CHAT_ACT.tampilUndo("Obrolan dengan " + peerNama + " dihapus", () => {
+      if (lobiRow) lobiRow.style.display = "flex";
+    }, async () => {
+      const delKey = "nora_del_chat_" + u.id, dels = JSON.parse(localStorage.getItem(delKey) || "[]");
+      if (!dels.includes(peerId)) { dels.push(peerId); localStorage.setItem(delKey, JSON.stringify(dels)); }
+      localStorage.removeItem("nora_chat_cache_" + u.id); localStorage.removeItem("nora_dm_room_" + pairId); localStorage.removeItem("nora_dm_sig_" + pairId);
+      if (window._noraRoomHtmlCache) delete window._noraRoomHtmlCache[pairId];
+      await fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peerId + ".json", { method: "DELETE" }).catch(() => {});
+      try { const r0 = await fetch(FB_CHAT + "/dm_chats/" + pairId + ".json?t=" + Date.now(), { cache: "no-store" }); const d0 = (await r0.json()) || {}; const pt = {}; Object.keys(d0).forEach(k => { pt[k + "/hidden/" + u.id] = true; }); if (Object.keys(pt).length) await fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify(pt) }); } catch (e) {}
+      if (window.NORA_CHAT_MOD && document.getElementById("ch-list")) NORA_CHAT_MOD.muatList(u);
+    });
   };
 };
 
@@ -169,15 +174,20 @@ window.NORA_CHAT_ACT.bukaMenuHeaderChat = (pairId, peer) => {
   document.getElementById("hc-prof").onclick = () => { tutup(); if (window.NORA_PROFILE_MOD) NORA_PROFILE_MOD.bukaProfilWarga(peer.id); };
   document.getElementById("hc-blk").onclick = () => { tutup(); NORA_APP.noraAlert("Blokir Pengguna", "Fitur pemblokiran warga terhadap <b>" + peer.nama + "</b> saat ini sedang <b>Dalam Pengembangan</b>.", "🚫"); };
   document.getElementById("hc-rep").onclick = () => { tutup(); NORA_APP.noraAlert("Laporkan Pengguna", "Fitur pelaporan akun <b>" + peer.nama + "</b> ke tim moderasi Nora saat ini sedang <b>Dalam Pengembangan</b>.", "⚠️"); };
-  document.getElementById("hc-clr").onclick = async () => {
+  document.getElementById("hc-clr").onclick = () => {
     tutup();
-    const r = await fetch(FB_CHAT + "/dm_chats/" + pairId + ".json?t=" + Date.now(), { cache: "no-store" });
-    const data = (await r.json()) || {};
-    const patch = {};
-    Object.keys(data).forEach(mid => { patch[mid + "/hidden/" + u.id] = true; });
-    if (Object.keys(patch).length) await fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify(patch) }).catch(() => {});
-    localStorage.removeItem("nora_chat_cache_" + u.id); localStorage.removeItem("nora_dm_room_" + pairId); localStorage.removeItem("nora_dm_sig_" + pairId); if (window._noraRoomHtmlCache) delete window._noraRoomHtmlCache[pairId]; await fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peerId + ".json", { method: "DELETE" }).catch(() => {}); try { const r0 = await fetch(FB_CHAT + "/dm_chats/" + pairId + ".json?t=" + Date.now(), { cache: "no-store" }); const d0 = (await r0.json()) || {}; const pt = {}; Object.keys(d0).forEach(k => { pt[k + "/hidden/" + u.id] = true; }); if (Object.keys(pt).length) await fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify(pt) }); } catch (e) {}
-    const bx = document.getElementById("dm-box"); if (bx) { bx.innerHTML = '<div style="text-align:center;color:#a59ec2;font-size:14px;margin-top:40px;">Riwayat chat telah dibersihkan untukmu 🧹</div>'; bx.dataset.sig = ""; }
-    NORA_PROFILE_MOD?._toastIkuti?.("✓ Chat dibersihkan untukmu saja");
+    const bx = document.getElementById("dm-box"), snapHtml = bx ? bx.innerHTML : "", snapSig = bx ? bx.dataset.sig : "";
+    if (bx) { bx.innerHTML = '<div style="text-align:center;color:#a59ec2;font-size:14px;margin-top:40px;">Riwayat chat telah dibersihkan untukmu 🧹</div>'; bx.dataset.sig = ""; }
+    NORA_CHAT_ACT.tampilUndo("Seluruh riwayat chat dibersihkan", () => {
+      if (bx) { bx.innerHTML = snapHtml; bx.dataset.sig = snapSig; }
+    }, async () => {
+      const r = await fetch(FB_CHAT + "/dm_chats/" + pairId + ".json?t=" + Date.now(), { cache: "no-store" });
+      const data = (await r.json()) || {}, patch = {};
+      Object.keys(data).forEach(mid => { patch[mid + "/hidden/" + u.id] = true; });
+      if (Object.keys(patch).length) await fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify(patch) }).catch(() => {});
+      localStorage.removeItem("nora_dm_room_" + pairId); localStorage.removeItem("nora_dm_sig_" + pairId); localStorage.removeItem("nora_chat_cache_" + u.id);
+      if (window._noraRoomHtmlCache) delete window._noraRoomHtmlCache[pairId];
+      await fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "DELETE" }).catch(() => {});
+    });
   };
 };
