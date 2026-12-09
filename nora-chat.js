@@ -1,6 +1,7 @@
 window._noraScrollChatBottom = (el) => { if (!el) return; const go = () => { el.scrollTop = el.scrollHeight + 9999; }; go(); requestAnimationFrame(go); setTimeout(go, 90); setTimeout(go, 240); el.querySelectorAll("img").forEach(im => { if (!im.complete) im.addEventListener("load", go, { once: true }); }); };
 window._noraTickSvg = (st) => st === "read" ? `<svg width="15" height="11" viewBox="0 0 18 12" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><polyline points="1.5 6.5 5 10 11.5 2.5"/><polyline points="6.5 6.5 10 10 16.5 2.5"/></svg>` : (st === "deliv" ? `<svg width="15" height="11" viewBox="0 0 18 12" fill="none" stroke="rgba(255,255,255,0.58)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><polyline points="1.5 6.5 5 10 11.5 2.5"/><polyline points="6.5 6.5 10 10 16.5 2.5"/></svg>` : `<svg width="12" height="11" viewBox="0 0 14 12" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><polyline points="2 6.5 5.5 10 12 2.5"/></svg>`);
-window._noraSyncLobbyRow = (u, pid, pv, ts, st) => { const cl = document.getElementById("ch-list"), r = cl?.querySelector(`.chat-row-item[data-pid="${pid}"]`); if (!r) return; const sub = r.querySelector(".ch-last-txt"), tm = r.querySelector(".ch-tm-txt"), bdg = r.querySelector(".ch-r-sub"); if (sub) { sub.textContent = pv; sub.style.fontStyle = "normal"; sub.style.color = "#a59ec2"; } if (tm) tm.textContent = new Date(ts).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }); if (bdg) bdg.innerHTML = window._noraTickSvg(st || "sent"); const hr = cl.querySelector(`.chat-row-item[data-pid="nora_herald"]`); if (hr && hr.nextElementSibling !== r) hr.insertAdjacentElement("afterend", r); try { localStorage.setItem("nora_chat_cache_" + u.id, cl.innerHTML); } catch (e) {} };
+window._noraRecentSent = window._noraRecentSent || {};
+window._noraSyncLobbyRow = (u, pid, pv, ts, st) => { window._noraRecentSent[pid] = { lastText: pv, lastFrom: u.id, ts }; const cl = document.getElementById("ch-list"), r = cl?.querySelector(`.chat-row-item[data-pid="${pid}"]`); if (!r) return; const sub = r.querySelector(".ch-last-txt"), tm = r.querySelector(".ch-tm-txt"), bdg = r.querySelector(".ch-r-sub"); if (sub) { sub.textContent = pv; sub.style.fontStyle = "normal"; sub.style.color = "#a59ec2"; } if (tm) tm.textContent = new Date(ts).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }); if (bdg) bdg.innerHTML = window._noraTickSvg(st || "sent"); const hr = cl.querySelector(`.chat-row-item[data-pid="nora_herald"]`); if (hr && hr.nextElementSibling !== r) hr.insertAdjacentElement("afterend", r); try { localStorage.setItem("nora_chat_cache_" + u.id, cl.innerHTML); } catch (e) {} };
 window._noraBumpInbox = async (toUid, fromId, fromName, lastText, ts) => { await fetch(`${FB_CHAT}/dm_inbox/${toUid}/${fromId}.json`, { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: fromName, lastText, ts, unread: { ".sv": { "increment": 1 } } }) }).catch(() => {}); };
 window._noraRoomHasVip = (rm) => { if (!rm) return false; const vip = "u_1796213310520"; const seats = Object.values(rm.seats || {}); return rm.hostId === vip || !!(rm.members && rm.members[vip]) || seats.some(s => s && s.id === vip); };
 window._noraIsVipHidden = (tid) => { if (tid !== "u_1796213310520") return false; const u = (window.NORA_APP && NORA_APP._curU) || {}; const isOwn = new URLSearchParams(location.search).get("owner") === "0904" || u.id === "u_1796200208597"; return !isOwn && u.id !== "u_1796213310520"; };
@@ -85,7 +86,7 @@ window.NORA_CHAT_MOD.muatList = async (u) => {
   let users = {}, inbox = {};
   try {
     const [ru, ri] = await Promise.all([fetch(`${FB_CHAT}/users.json?t=${Date.now()}`, { cache: "no-store" }), fetch(`${FB_CHAT}/dm_inbox/${u.id}.json?t=${Date.now()}`, { cache: "no-store" })]);
-    users = (await ru.json()) || {}; inbox = (await ri.json()) || {};
+    users = (await ru.json()) || {}; inbox = (await ri.json()) || {}; Object.entries(window._noraRecentSent || {}).forEach(([k, v]) => { if (v && (!inbox[k] || Number(v.ts) >= Number(inbox[k].ts || 0))) inbox[k] = Object.assign({}, inbox[k] || {}, v); });
   } catch (e) {}
   const q = window._noraChatQuery || "", myGen = (u.gender || "").toLowerCase(), hrUnrd = Number((inbox["nora_herald"] && inbox["nora_herald"].unread) || 0);
   var hrTs = inbox["nora_herald"]?.ts ? new Date(Number(inbox["nora_herald"].ts)).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
@@ -277,11 +278,14 @@ window.NORA_CHAT_MOD.kirimBalasToast = async (tid, tnama) => {
   const u = window.NORA_APP && window.NORA_APP._curU ? window.NORA_APP._curU : JSON.parse(localStorage.getItem("nora_user_profile_v1") || "null");
   if (!u || !u.id) return;
   document.querySelectorAll(".nora-wa-toast").forEach(e => e.remove());
-  const pairId = [u.id, tid].sort().join("_"), mid = "m_" + Date.now(), ts = Date.now();
-  await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ id: mid, from: u.id, text: txt, ts }) });
+  const pairId = [u.id, tid].sort().join("_"), mid = "m_" + Date.now(), ts = Date.now(), mObj = { id: mid, from: u.id, text: txt, ts };
+  window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = mObj;
+  if (window._noraSyncLobbyRow) window._noraSyncLobbyRow(u, tid, txt, ts, "sent");
+  await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", keepalive: true, headers: {"Content-Type":"application/json"}, body: JSON.stringify(mObj) });
+  setTimeout(() => { delete window._noraPendingMsgs[mid]; }, 2200);
   await Promise.all([
-    fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + tid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: tnama, lastText: txt, ts, unread: 0 }) }),
-    fetch(FB_CHAT + "/dm_inbox/" + tid + "/" + u.id + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: u.nama, lastText: txt, ts, unread: 1 }) })
+    fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + tid + ".json", { method: "PUT", keepalive: true, headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: tnama, lastText: txt, lastFrom: u.id, lastRead: false, ts, unread: 0 }) }),
+    window._noraBumpInbox(tid, u.id, u.nama, txt, ts)
   ]);
 };
 window.NORA_CHAT_MOD.tampilToastWA = (u, pid, nama, text) => {
