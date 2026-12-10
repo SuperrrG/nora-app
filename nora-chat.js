@@ -1,3 +1,14 @@
+window._noraRenderPeerSub = (peerId, act) => {
+  const sub = document.getElementById("dm-sub");
+  if (!sub || peerId === "nora_herald") return;
+  const dSec = act ? Math.floor((Date.now() - Number(act)) / 1000) : 999999;
+  const isOn = dSec < 55;
+  window._noraPeerOn = window._noraPeerOn || {};
+  window._noraPeerOn[peerId] = isOn;
+  const jamSt = act ? new Date(Number(act)).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
+  sub.textContent = isOn ? "● Online" : (act ? "Terakhir dilihat pukul " + jamSt : "Offline");
+  sub.style.color = isOn ? "#34d399" : "#94a3b8";
+};
 if (localStorage.getItem("nora_cache_v") !== "277") { Object.keys(localStorage).forEach(k => { if (k.startsWith("nora_dm_room_") || k.startsWith("nora_dm_sig_")) localStorage.removeItem(k); }); localStorage.setItem("nora_cache_v", "277"); }
 window._noraScrollChatBottom = (el) => { if (!el) return; const go = () => { el.scrollTop = el.scrollHeight + 9999; }; go(); requestAnimationFrame(go); setTimeout(go, 90); setTimeout(go, 240); el.querySelectorAll("img").forEach(im => { if (!im.complete) im.addEventListener("load", go, { once: true }); }); };
 window._noraTickSvg = (st) => st === "read" ? `<svg width="15" height="11" viewBox="0 0 18 12" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><polyline points="1.5 6.5 5 10 11.5 2.5"/><polyline points="6.5 6.5 10 10 16.5 2.5"/></svg>` : (st === "deliv" ? `<svg width="15" height="11" viewBox="0 0 18 12" fill="none" stroke="rgba(255,255,255,0.58)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><polyline points="1.5 6.5 5 10 11.5 2.5"/><polyline points="6.5 6.5 10 10 16.5 2.5"/></svg>` : `<svg width="12" height="11" viewBox="0 0 14 12" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><polyline points="2 6.5 5.5 10 12 2.5"/></svg>`);
@@ -29,7 +40,7 @@ window.NORA_CHAT_MOD = {
   }
 };
 window.NORA_CHAT_MOD.renderChatHub = async (u) => {
-  if (window._noraChatPoll) { clearInterval(window._noraChatPoll); window._noraChatPoll = null; } if (window._noraChatStream) { try { window._noraChatStream.close(); } catch (e) {} window._noraChatStream = null; }
+  if (window._noraChatPoll) { clearInterval(window._noraChatPoll); window._noraChatPoll = null; } if (window._noraChatStream) { try { window._noraChatStream.close(); } catch (e) {} window._noraChatStream = null; } if (window._noraStatusStream) { try { window._noraStatusStream.close(); } catch (e) {} window._noraStatusStream = null; }
   document.querySelectorAll(".nora-chat-screen").forEach(e => e.remove());
   window.NORA_APP._curU = u;
   const mainEl = document.getElementById("nora-main");
@@ -136,7 +147,7 @@ window.NORA_CHAT_MOD.muatList = async (u) => {
   if (window.NORA_CHAT_ACT) { wrap.querySelectorAll(".chat-row-item[data-pid]").forEach(row => { NORA_CHAT_ACT._bindHold(row, () => NORA_CHAT_ACT.bukaOpsiLobi(row.dataset.pid, row.dataset.pnama, row)); }); }
 };
 window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => { if (peer && window._noraIsVipHidden(peer.id)) return NORA_APP.noraAlert("Privat", "Warga ini tidak dapat dihubungi.", "🔒");
-  if (window._noraChatPoll) { clearInterval(window._noraChatPoll); window._noraChatPoll = null; } if (window._noraChatStream) { try { window._noraChatStream.close(); } catch (e) {} window._noraChatStream = null; }
+  if (window._noraChatPoll) { clearInterval(window._noraChatPoll); window._noraChatPoll = null; } if (window._noraChatStream) { try { window._noraChatStream.close(); } catch (e) {} window._noraChatStream = null; } if (window._noraStatusStream) { try { window._noraStatusStream.close(); } catch (e) {} window._noraStatusStream = null; }
   document.querySelectorAll(".nora-chat-screen").forEach(e => e.remove());
   const isH = peer.id === "nora_herald" || peer.isHerald;
   const isOwn = new URLSearchParams(location.search).get("owner") === "0904" || u.id === "u_1796200208597";
@@ -161,7 +172,7 @@ window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => { if (peer && window._noraIsVi
   document.body.appendChild(scr);
   const syncVV = () => { if (window.visualViewport && document.body.contains(scr)) { const btm = Math.max(0, window.innerHeight - window.visualViewport.height - window.visualViewport.offsetTop); scr.style.setProperty("bottom", (btm > 50 ? btm : 0) + "px", "important"); const bx = document.getElementById("dm-box"); if (bx) bx.scrollTop = bx.scrollHeight; } };
   if (window.visualViewport) { window.visualViewport.addEventListener("resize", syncVV); } const b0 = document.getElementById("dm-box"); if (b0) { if (window.NORA_MEDIA_DB) { b0.querySelectorAll(".nora-img-slot").forEach(sl => { const mid = sl.id.replace("img-slot-", ""); const hit = window.NORA_CHAT_MEDIA?._localImgs?.[mid]; if (hit) { sl.outerHTML = '<img onclick="event.stopPropagation();NORA_CHAT_MEDIA.lihatFotoPenuh(this.src)" src="' + hit + '" style="display:block;max-width:215px;max-height:245px;border-radius:12px;cursor:pointer;">'; } else { NORA_MEDIA_DB.get(mid).then(b => { if (b) { if (window.NORA_CHAT_MEDIA) NORA_CHAT_MEDIA._localImgs[mid] = b; const el = document.getElementById("img-slot-" + mid); if (el) el.outerHTML = '<img onclick="event.stopPropagation();NORA_CHAT_MEDIA.lihatFotoPenuh(this.src)" src="' + b + '" style="display:block;max-width:215px;max-height:245px;border-radius:12px;cursor:pointer;">'; } }); } }); } window._noraScrollChatBottom(b0); const qb0 = document.getElementById("dm-qbar"); if (qb0) qb0.style.display = b0.querySelectorAll(".dm-msg-row").length >= 10 ? "none" : "flex"; b0.dataset.sig = localStorage.getItem("nora_dm_sig_" + pairId) || ""; if (window.NORA_CHAT_ACT) b0.querySelectorAll(".dm-msg-row").forEach(el => { const txtEl = el.querySelector("div > div"); NORA_CHAT_ACT._bindHold(el, () => NORA_CHAT_ACT.bukaMenuBubble(pairId, { id: el.dataset.mid, from: el.style.justifyContent === "flex-end" ? u.id : peer.id, text: txtEl ? txtEl.textContent : "", ts: Date.now() }, peer.nama, el)); }); } void scr.offsetWidth; scr.classList.add("is-open");
-  document.getElementById("dm-bk").onclick = () => { window._noraActivePeerId = null; if (window._noraChatPoll) { clearInterval(window._noraChatPoll); window._noraChatPoll = null; } if (window._noraChatStream) { try { window._noraChatStream.close(); } catch (e) {} window._noraChatStream = null; } scr.classList.remove("is-open"); if (window.visualViewport) { window.visualViewport.removeEventListener("resize", syncVV); } setTimeout(() => { scr.remove(); if (fromChatHub && document.getElementById("ch-list")) NORA_CHAT_MOD.muatList(u); }, 190); };
+  document.getElementById("dm-bk").onclick = () => { window._noraActivePeerId = null; if (window._noraChatPoll) { clearInterval(window._noraChatPoll); window._noraChatPoll = null; } if (window._noraChatStream) { try { window._noraChatStream.close(); } catch (e) {} window._noraChatStream = null; } if (window._noraStatusStream) { try { window._noraStatusStream.close(); } catch (e) {} window._noraStatusStream = null; } scr.classList.remove("is-open"); if (window.visualViewport) { window.visualViewport.removeEventListener("resize", syncVV); } setTimeout(() => { scr.remove(); if (fromChatHub && document.getElementById("ch-list")) NORA_CHAT_MOD.muatList(u); }, 190); };
   const kirimTeks = async (txt) => {
     if (!txt) return; const mid = "m_" + Date.now() + "_" + Math.floor(Math.random() * 999);
     fetch(`${FB_CHAT}/dm_typing/${pairId}/${u.id}.json`, { method: "DELETE" }).catch(() => {});
@@ -198,9 +209,11 @@ window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => { if (peer && window._noraIsVi
     inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); const t = inp.value.trim(); inp.value = ""; if (!isH && window.NORA_CHAT_MEDIA) NORA_CHAT_MEDIA.syncInputMode(); inp.focus(); kirimTeks(t); } };
     const dmBoxEl = document.getElementById("dm-box"); if (dmBoxEl) dmBoxEl.onclick = () => { if (document.activeElement === inp) inp.blur(); };
   }
+  if (!isH) { fetch(`${FB_CHAT}/users/${peer.id}/lastActive.json?t=${Date.now()}`, { cache: "no-store" }).then(r => r.json()).then(act => window._noraRenderPeerSub(peer.id, act)).catch(() => {}); }
   NORA_CHAT_MOD.syncPesan(u, peer, pairId);
   window._noraChatPoll = setInterval(() => NORA_CHAT_MOD.syncPesan(u, peer, pairId), 2800);
   try { const es = new EventSource(`${FB_CHAT}/dm_chats/${pairId}.json`); es.addEventListener("put", () => NORA_CHAT_MOD.syncPesan(u, peer, pairId)); es.addEventListener("patch", () => NORA_CHAT_MOD.syncPesan(u, peer, pairId)); window._noraChatStream = es; } catch (e) {}
+  if (!isH) { try { const esSt = new EventSource(`${FB_CHAT}/users/${peer.id}/lastActive.json`); esSt.addEventListener("put", (ev) => { try { const d = JSON.parse(ev.data); window._noraRenderPeerSub(peer.id, d.data); } catch (e) {} }); window._noraStatusStream = esSt; } catch (e) {} }
 };
 window.NORA_CHAT_MOD.syncPesan = async (u, peer, pairId) => {
   const box = document.getElementById("dm-box"), tRow = document.getElementById("dm-typ"), sub = document.getElementById("dm-sub");
@@ -210,7 +223,7 @@ window.NORA_CHAT_MOD.syncPesan = async (u, peer, pairId) => {
     const [rm, rt, rp] = await Promise.all([fetch(`${FB_CHAT}/dm_chats/${pairId}.json?t=${Date.now()}`, { cache: "no-store" }), isH ? Promise.resolve(null) : fetch(`${FB_CHAT}/dm_typing/${pairId}/${peer.id}.json?t=${Date.now()}`, { cache: "no-store" }), isH ? Promise.resolve(null) : fetch(`${FB_CHAT}/users/${peer.id}/lastActive.json?t=${Date.now()}`, { cache: "no-store" })]);
     const rawMap = (await rm.json()) || {}; Object.values(window._noraPendingMsgs || {}).forEach(pm => { if (pm && pm._pairId === pairId && !rawMap[pm.id]) rawMap[pm.id] = pm; }); const msgs = Object.values(rawMap).filter(x => !(x && x.hidden && x.hidden[u.id])).sort((a, b) => (a.ts || 0) - (b.ts || 0));
     const typ = rt ? ((Date.now() - Number((await rt.json()) || 0)) < 3500) : false;
-      const act = rp ? (await rp.json()) : null; if (sub && !isH) { const dSec = act ? Math.floor((Date.now() - Number(act)) / 1000) : 999999; const isOn = dSec < 55; window._noraPeerOn = window._noraPeerOn || {}; window._noraPeerOn[peer.id] = isOn; const jamSt = act ? new Date(Number(act)).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : ""; sub.textContent = isOn ? "● Online" : (act ? "Terakhir dilihat pukul " + jamSt : "Offline"); sub.style.color = isOn ? "#34d399" : "#94a3b8"; }
+      const act = rp ? (await rp.json()) : null; if (!isH) window._noraRenderPeerSub(peer.id, act);
     if (tRow) tRow.innerHTML = typ ? `<div style="display:inline-flex;align-items:center;gap:8px;"><div class="nora-typing-dots"><span></span><span></span><span></span></div><span style="font-size:13px;color:#f472b6;font-weight:800;">${peer.nama} sedang mengetik...</span></div>` : "";
       if (isH || msgs.some(m => m.from === peer.id && !m.read)) fetch(`${FB_CHAT}/dm_inbox/${u.id}/${peer.id}/unread.json`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: "0" }).catch(() => {}); if (msgs.length && !isH) { const lm = msgs[msgs.length - 1]; const exactLast = lm.pulled ? "Pesan ini telah ditarik" : (lm.text === "WAVE" ? "👋 Melambaikan tangan" : (lm.text || "Pesan")); const curRowTxt = document.querySelector(`.chat-row-item[data-pid="${peer.id}"] .ch-last-txt`)?.textContent || ""; if (curRowTxt !== exactLast) { if (window._noraSyncLobbyRow) window._noraSyncLobbyRow(u, peer.id, exactLast, lm.ts || Date.now(), lm.from === u.id ? (lm.read ? "read" : "sent") : ""); fetch(`${FB_CHAT}/dm_inbox/${u.id}/${peer.id}.json`, { method: "PATCH", keepalive: true, headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: exactLast, lastFrom: lm.from, ts: lm.ts || Date.now() }) }).catch(() => {}); } }
     if (!isH) { const unreadFromPeer = msgs.filter(m => m.from === peer.id && !m.read); if (unreadFromPeer.length) { const patchObj = {}; unreadFromPeer.forEach(m => { patchObj[m.id + "/read"] = true; }); fetch(FB_CHAT + "/dm_chats/" + pairId + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify(patchObj) }).catch(() => {}); fetch(FB_CHAT + "/dm_inbox/" + peer.id + "/" + u.id + "/lastRead.json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: "true" }).catch(() => {}); } }
