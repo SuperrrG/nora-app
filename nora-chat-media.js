@@ -232,8 +232,12 @@ window.NORA_CHAT_MEDIA = {
       cancelAnimationFrame(waveRaf);
       if (actx) { try { actx.close(); } catch (e) {} actx = null; analyser = null; }
       document.getElementById("dm-vn-bar")?.remove(); document.getElementById("dm-vn-lock-pill")?.remove();
-      const ib = document.getElementById("dm-inbar"); if (ib) ib.style.visibility = "visible";
-      btn.style.transform = ""; btn.style.background = ""; btn.style.zIndex = ""; btn.style.animation = ""; btn.style.visibility = "visible";
+      const ib = document.getElementById("dm-inbar");
+      if (ib) { ib.style.visibility = "visible"; ib.style.zIndex = "20"; ib.style.background = "#161422"; ib.style.borderTopColor = "rgba(167,139,250,.12)"; }
+      const plb = document.getElementById("dm-plus-btn"), pbx = document.getElementById("dm-pill-box");
+      if (plb) plb.style.display = "flex";
+      if (pbx) pbx.style.display = "flex";
+      btn.style.transform = ""; btn.style.background = ""; btn.style.zIndex = ""; btn.style.animation = ""; btn.style.visibility = "visible"; btn.style.display = "flex";
     };
     const stopStream = () => { if (iv) { clearInterval(iv); iv = null; } if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } };
     const stopAll = (batal) => { cancelled = !!batal; holding = false; locked = false; paused = false; if (rec && rec.state !== "inactive") { try { rec.stop(); } catch (e) {} } else { stopStream(); hapusBar(); } };
@@ -263,7 +267,11 @@ window.NORA_CHAT_MEDIA = {
       document.getElementById("dm-vn-bar")?.remove(); document.getElementById("dm-vn-lock-pill")?.remove();
       const bar = document.createElement("div"); bar.id = "dm-vn-bar";
       if (!locked) {
-        btn.style.visibility = "visible"; btn.style.position = "relative"; btn.style.zIndex = "35";
+        ib.style.visibility = "visible"; ib.style.zIndex = "35"; ib.style.background = "transparent"; ib.style.borderTopColor = "transparent";
+        const plb = document.getElementById("dm-plus-btn"), pbx = document.getElementById("dm-pill-box");
+        if (plb) plb.style.display = "none";
+        if (pbx) pbx.style.display = "none";
+        btn.style.display = "flex"; btn.style.visibility = "visible"; btn.style.position = "relative"; btn.style.zIndex = "40";
         btn.style.transition = "transform .14s cubic-bezier(.22,1,.36,1), background .15s";
         btn.style.background = "linear-gradient(135deg,#e11d48,#ec4899)";
         btn.style.animation = "noraMicPulse 1.1s infinite";
