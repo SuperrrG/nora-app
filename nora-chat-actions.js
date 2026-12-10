@@ -61,10 +61,16 @@ window.NORA_CHAT_ACT.bukaMenuBubble = (pairId, m, peerName, rowEl) => {
   pill.innerHTML = emoBar + '<div style="display:flex;align-items:center;justify-content:center;gap:4px;">' + (!isPulled ? item("ca-rep", ic.reply, "Balas") + item("ca-cpy", ic.copy, "Salin") : "") + item("ca-sts", ic.info, "Status") + item("ca-del", ic.trash, "Hapus", "#fda4af") + (mine && !isPulled ? item("ca-pul", ic.undo, "Tarik", "#fde68a") : "") + '</div>';
   document.body.appendChild(bg); document.body.appendChild(pill); pill.querySelectorAll(".ca-emo").forEach(b => { b.onclick = () => { tutup(); NORA_CHAT_ACT.beriReaksi(pairId, m.id, b.dataset.e); }; }); if (document.getElementById("ca-emo-more")) document.getElementById("ca-emo-more").onclick = () => { tutup(); NORA_CHAT_ACT.pilihEmotBebas(pairId, m.id); };
   if (document.getElementById("ca-rep")) document.getElementById("ca-rep").onclick = () => {
-    tutup(); NORA_CHAT_ACT._replyData = { nama: mine ? u.nama : peerName, text: m.text };
-    let bar = document.getElementById("dm-reply-bar"); const inp = document.getElementById("dm-inp");
-    if (!bar && inp) { bar = document.createElement("div"); bar.id = "dm-reply-bar"; bar.style.cssText = "display:flex;align-items:center;justify-content:space-between;background:#1e1a2e;border-top:1px solid rgba(56,189,248,.35);padding:7px 14px;font-size:12px;color:#cbd5e1;"; inp.parentElement.parentElement.insertBefore(bar, inp.parentElement); }
-    if (bar) bar.innerHTML = '<div style="min-width:0;flex:1;border-left:3px solid #38bdf8;padding-left:8px;"><div style="font-weight:900;color:#38bdf8;">Membalas ' + NORA_CHAT_ACT._replyData.nama + '</div><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + m.text + '</div></div><button onclick="NORA_CHAT_ACT._replyData=null;this.parentElement.remove();" style="background:none;border:none;color:#a59ec2;font-size:16px;padding:4px;">✕</button>';
+    tutup(); const lblNama = mine ? "Anda" : peerName; NORA_CHAT_ACT._replyData = { nama: lblNama, text: m.text };
+    const pillBox = document.getElementById("dm-pill-box"), inp = document.getElementById("dm-inp");
+    if (pillBox) {
+      pillBox.style.borderRadius = "18px"; pillBox.style.paddingTop = "6px";
+      let bar = document.getElementById("dm-reply-bar");
+      if (!bar) { bar = document.createElement("div"); bar.id = "dm-reply-bar"; pillBox.insertBefore(bar, pillBox.firstChild); }
+      const acc = mine ? "#a78bfa" : "#38bdf8";
+      bar.style.cssText = "display:flex;align-items:flex-start;justify-content:space-between;gap:8px;background:rgba(15,13,24,.75);border-left:3.5px solid " + acc + ";border-radius:10px;padding:6px 9px;margin-bottom:4px;margin-left:-6px;margin-right:-2px;";
+      bar.innerHTML = '<div style="min-width:0;flex:1;"><div style="font-weight:900;font-size:12.5px;color:' + acc + ';margin-bottom:1px;">' + lblNama + '</div><div style="font-size:12.5px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + (m.text || "") + '</div></div><button type="button" onclick="NORA_CHAT_ACT._replyData=null;const p=document.getElementById(\'dm-pill-box\');if(p){p.style.borderRadius=\'24px\';p.style.paddingTop=\'4px\';}this.parentElement.remove();" style="background:none;border:none;color:#94a3b8;font-size:15px;line-height:1;padding:0 2px;cursor:pointer;">✕</button>';
+    }
     if (inp) inp.focus();
   };
   if (document.getElementById("ca-cpy")) document.getElementById("ca-cpy").onclick = () => { try { navigator.clipboard.writeText(m.text || ""); } catch (e) {} tutup(); if (window.NORA_PROFILE_MOD?._toastIkuti) NORA_PROFILE_MOD._toastIkuti("✓ Teks disalin"); };
