@@ -161,7 +161,7 @@ window.NORA_CHAT_MEDIA = {
     const fill = barEl.querySelector(".vn-fill"); if (fill) fill.style.width = (pct * 100) + "%";
   },
 
-  playVn: (btn, src, pairId, mid, isVoOnce) => {
+  playVn: async (btn, src, pairId, mid, isVoOnce) => {
     const st = NORA_CHAT_MEDIA._vnState;
     if (st && st.mid === mid) {
       if (st.au.paused) { st.au.play(); btn.innerHTML = NORA_MEDIA_IC.pause; st.tick(); }
@@ -172,23 +172,34 @@ window.NORA_CHAT_MEDIA = {
     const box = btn.closest(".vn-player-box"), fill = box ? box.querySelector(".vn-fill") : null, durEl = box ? box.querySelector(".vn-dur-txt") : null;
     const origDur = durEl ? durEl.textContent.trim() : "0:03";
     const pts = origDur.split(":"); const fallbackDur = pts.length === 2 ? (Number(pts[0]) * 60 + Number(pts[1])) : 3;
+    let exactDur = fallbackDur || 3;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && src && src.startsWith("data:")) {
+        const b64 = src.split(",")[1], bin = atob(b64), u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const cx = new AC();
+        const buf = await cx.decodeAudioData(u8.buffer);
+        if (buf && buf.duration > 0) exactDur = buf.duration;
+        cx.close().catch(() => {});
+      }
+    } catch (e) {}
     const au = new Audio(src);
-    const stateObj = { mid, au, btn, fill, durEl, origDur, totDur: fallbackDur || 3, raf: 0, tick: () => {} };
+    const stateObj = { mid, au, btn, fill, durEl, origDur, totDur: exactDur, raf: 0, tick: () => {} };
     NORA_CHAT_MEDIA._vnState = stateObj;
     btn.innerHTML = NORA_MEDIA_IC.pause;
     stateObj.tick = () => {
       if (au.paused || au.ended) return;
-      if (isFinite(au.duration) && au.duration > 0) stateObj.totDur = au.duration;
       const pct = Math.min(100, (au.currentTime / stateObj.totDur) * 100);
       if (fill) fill.style.width = pct + "%";
-      if (durEl) { const s = Math.min(Math.ceil(stateObj.totDur), Math.floor(au.currentTime)); durEl.textContent = "0:" + String(s).padStart(2, "0"); }
+      if (durEl) { const s = Math.min(Math.round(stateObj.totDur), Math.floor(au.currentTime)); durEl.textContent = "0:" + String(s).padStart(2, "0"); }
       stateObj.raf = requestAnimationFrame(stateObj.tick);
     };
     au.onended = async () => {
       cancelAnimationFrame(stateObj.raf);
       btn.innerHTML = NORA_MEDIA_IC.play;
       if (fill) fill.style.width = "100%";
-      setTimeout(() => { if (fill) fill.style.width = "0%"; if (durEl) durEl.textContent = origDur; }, 260);
+      setTimeout(() => { if (fill) fill.style.width = "0%"; if (durEl) durEl.textContent = origDur; }, 220);
       NORA_CHAT_MEDIA._vnState = null;
       if (isVoOnce && pairId && mid) {
         await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ voOpened: true, vnData: "", text: "VN sekali dengar telah diputar" }) }).catch(() => {});
@@ -197,7 +208,6 @@ window.NORA_CHAT_MEDIA = {
     };
     au.play().then(() => { stateObj.tick(); }).catch(() => { btn.innerHTML = NORA_MEDIA_IC.play; });
   },
-
   bukaVnSekaliDengar: async (pairId, mid, senderName) => {
     const r = await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json?t=" + Date.now(), { cache: "no-store" });
     const m = await r.json();
