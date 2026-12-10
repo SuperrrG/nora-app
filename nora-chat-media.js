@@ -109,10 +109,10 @@ window.NORA_CHAT_MEDIA = {
       const im = new Image();
       im.onload = () => {
         URL.revokeObjectURL(objUrl);
-        const maxW = 640, sc = im.width > maxW ? maxW / im.width : 1, cv = document.createElement("canvas");
+        const maxW = 560, sc = im.width > maxW ? maxW / im.width : 1, cv = document.createElement("canvas");
         cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
         cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
-        const b64 = cv.toDataURL("image/jpeg", 0.72);
+        const b64 = cv.toDataURL("image/jpeg", 0.66);
         let isVo = false;
         const scr = document.createElement("div");
         scr.style.cssText = "position:fixed;inset:0;z-index:9999;background:#0f0d18;display:flex;flex-direction:column;max-width:440px;margin:0 auto;transform:translateX(100%);transition:transform .24s cubic-bezier(.22,1,.36,1);";
@@ -127,7 +127,7 @@ window.NORA_CHAT_MEDIA = {
           const payload = isVo ? { id: mid, from: u.id, text: "① Foto Sekali Lihat", isImg: true, isVo: true, voOpened: false, imgData: b64, ts: nowTs } : { id: mid, from: u.id, text: cap || "Foto", caption: cap, isImg: true, imgData: b64, ts: nowTs };
           const pv = isVo ? "① Foto Sekali Lihat" : (cap ? "Foto: " + cap : "Foto");
           if (!isVo) { NORA_CHAT_MEDIA._localImgs[mid] = b64; NORA_MEDIA_DB.save(mid, b64); }
-          window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload;
+          window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = Object.assign({ _pairId: pairId }, payload);
           if (window._noraSyncLobbyRow) window._noraSyncLobbyRow(u, peer.id, pv, nowTs, "sent");
           const box = document.getElementById("dm-box");
           if (box) {
@@ -244,7 +244,7 @@ window.NORA_CHAT_MEDIA = {
             const b64 = rd.result, mid = "vn_" + Date.now(), nowTs = Date.now(), jamNow = new Date(nowTs).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
             const payload = voVn ? { id: mid, from: u.id, text: "① VN Sekali Dengar", isVn: true, isVo: true, voOpened: false, vnData: b64, vnDur: durStr, ts: nowTs } : { id: mid, from: u.id, text: "🎤 Pesan Suara (" + durStr + ")", isVn: true, vnData: b64, vnDur: durStr, ts: nowTs };
             const pv = voVn ? "① VN Sekali Dengar" : "🎤 Pesan Suara (" + durStr + ")";
-            window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = payload;
+            window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = Object.assign({ _pairId: pairId }, payload);
             if (window._noraSyncLobbyRow) window._noraSyncLobbyRow(u, peer.id, pv, nowTs, "sent");
             const box = document.getElementById("dm-box");
             if (box) {

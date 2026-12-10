@@ -1,3 +1,4 @@
+if (localStorage.getItem("nora_cache_v") !== "277") { Object.keys(localStorage).forEach(k => { if (k.startsWith("nora_dm_room_") || k.startsWith("nora_dm_sig_")) localStorage.removeItem(k); }); localStorage.setItem("nora_cache_v", "277"); }
 window._noraScrollChatBottom = (el) => { if (!el) return; const go = () => { el.scrollTop = el.scrollHeight + 9999; }; go(); requestAnimationFrame(go); setTimeout(go, 90); setTimeout(go, 240); el.querySelectorAll("img").forEach(im => { if (!im.complete) im.addEventListener("load", go, { once: true }); }); };
 window._noraTickSvg = (st) => st === "read" ? `<svg width="15" height="11" viewBox="0 0 18 12" fill="none" stroke="#38bdf8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><polyline points="1.5 6.5 5 10 11.5 2.5"/><polyline points="6.5 6.5 10 10 16.5 2.5"/></svg>` : (st === "deliv" ? `<svg width="15" height="11" viewBox="0 0 18 12" fill="none" stroke="rgba(255,255,255,0.58)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><polyline points="1.5 6.5 5 10 11.5 2.5"/><polyline points="6.5 6.5 10 10 16.5 2.5"/></svg>` : `<svg width="12" height="11" viewBox="0 0 14 12" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><polyline points="2 6.5 5.5 10 12 2.5"/></svg>`);
 window._noraRecentSent = window._noraRecentSent || {};
@@ -172,7 +173,7 @@ window.NORA_CHAT_MOD.bukaRuangChat = (u, peer) => { if (peer && window._noraIsVi
     const repSnap = window.NORA_CHAT_ACT?._replyData || null; if (repSnap) { NORA_CHAT_ACT._replyData = null; document.getElementById("dm-reply-bar")?.remove(); const pb = document.getElementById("dm-pill-box"); if (pb) { pb.style.borderRadius = "24px"; pb.style.paddingTop = "4px"; } }
     const wasVo = !!(window.NORA_CHAT_MEDIA?._viewOnce && !isH); if (wasVo) { NORA_CHAT_MEDIA._viewOnce = false; const vb = document.getElementById("dm-vo-btn"); if (vb) { vb.style.color = "#94a3b8"; vb.style.background = "transparent"; } }
     const msgObj = wasVo ? { id: mid, from: u.id, text: "① Pesan Sekali Lihat", voText: txt, isVo: true, voOpened: false, ts: nowTs } : { id: mid, from: isH ? "nora_herald" : u.id, text: txt, replyTo: repSnap, ts: nowTs };
-    window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = msgObj;
+    window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = Object.assign({ _pairId: pairId }, msgObj);
     await Promise.all([
       fetch(`${FB_CHAT}/dm_chats/${pairId}/${mid}.json`, { method: "PUT", keepalive: true, headers: {"Content-Type":"application/json"}, body: JSON.stringify(msgObj) }),
       !isH ? fetch(`${FB_CHAT}/dm_inbox/${u.id}/${peer.id}.json`, { method: "PUT", keepalive: true, headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, lastFrom: u.id, lastRead: false, ts: nowTs }) }) : Promise.resolve(),
@@ -200,7 +201,7 @@ window.NORA_CHAT_MOD.syncPesan = async (u, peer, pairId) => {
   const isH = peer.id === "nora_herald" || peer.isHerald;
   try {
     const [rm, rt, rp] = await Promise.all([fetch(`${FB_CHAT}/dm_chats/${pairId}.json?t=${Date.now()}`, { cache: "no-store" }), isH ? Promise.resolve(null) : fetch(`${FB_CHAT}/dm_typing/${pairId}/${peer.id}.json?t=${Date.now()}`, { cache: "no-store" }), isH ? Promise.resolve(null) : fetch(`${FB_CHAT}/users/${peer.id}/lastActive.json?t=${Date.now()}`, { cache: "no-store" })]);
-    const rawMap = (await rm.json()) || {}; Object.values(window._noraPendingMsgs || {}).forEach(pm => { if (pm && !rawMap[pm.id]) rawMap[pm.id] = pm; }); const msgs = Object.values(rawMap).filter(x => !(x && x.hidden && x.hidden[u.id])).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+    const rawMap = (await rm.json()) || {}; Object.values(window._noraPendingMsgs || {}).forEach(pm => { if (pm && pm._pairId === pairId && !rawMap[pm.id]) rawMap[pm.id] = pm; }); const msgs = Object.values(rawMap).filter(x => !(x && x.hidden && x.hidden[u.id])).sort((a, b) => (a.ts || 0) - (b.ts || 0));
     const typ = rt ? ((Date.now() - Number((await rt.json()) || 0)) < 3500) : false;
       const act = rp ? (await rp.json()) : null; if (sub && !isH) { const dSec = act ? Math.floor((Date.now() - Number(act)) / 1000) : 999999; const isOn = dSec < 55; window._noraPeerOn = window._noraPeerOn || {}; window._noraPeerOn[peer.id] = isOn; const jamSt = act ? new Date(Number(act)).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : ""; sub.textContent = isOn ? "● Online" : (act ? "Terakhir dilihat pukul " + jamSt : "Offline"); sub.style.color = isOn ? "#34d399" : "#94a3b8"; }
     if (tRow) tRow.innerHTML = typ ? `<div style="display:inline-flex;align-items:center;gap:8px;"><div class="nora-typing-dots"><span></span><span></span><span></span></div><span style="font-size:13px;color:#f472b6;font-weight:800;">${peer.nama} sedang mengetik...</span></div>` : "";
@@ -276,7 +277,7 @@ window.NORA_CHAT_MOD.kirimBalasToast = async (tid, tnama) => {
   if (!u || !u.id) return;
   document.querySelectorAll(".nora-wa-toast").forEach(e => e.remove());
   const pairId = [u.id, tid].sort().join("_"), mid = "m_" + Date.now(), ts = Date.now(), mObj = { id: mid, from: u.id, text: txt, ts };
-  window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = mObj;
+  window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = Object.assign({ _pairId: pairId }, mObj);
   if (window._noraSyncLobbyRow) window._noraSyncLobbyRow(u, tid, txt, ts, "sent");
   await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", keepalive: true, headers: {"Content-Type":"application/json"}, body: JSON.stringify(mObj) });
   setTimeout(() => { delete window._noraPendingMsgs[mid]; }, 2200);
