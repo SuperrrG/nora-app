@@ -154,35 +154,48 @@ window.NORA_CHAT_MEDIA = {
 
   seekVn: (e, barEl, mid) => {
     const st = NORA_CHAT_MEDIA._vnState;
-    if (!st || st.mid !== mid || !st.au.duration) return;
+    if (!st || st.mid !== mid || !st.totDur) return;
     const rect = barEl.getBoundingClientRect(), x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
     const pct = Math.max(0, Math.min(1, x / rect.width));
-    st.au.currentTime = pct * st.au.duration;
+    st.au.currentTime = pct * st.totDur;
     const fill = barEl.querySelector(".vn-fill"); if (fill) fill.style.width = (pct * 100) + "%";
   },
 
   playVn: (btn, src, pairId, mid, isVoOnce) => {
     const st = NORA_CHAT_MEDIA._vnState;
     if (st && st.mid === mid) {
-      if (st.au.paused) { st.au.play(); btn.innerHTML = NORA_MEDIA_IC.pause; }
+      if (st.au.paused) { st.au.play(); btn.innerHTML = NORA_MEDIA_IC.pause; st.tick(); }
       else { st.au.pause(); btn.innerHTML = NORA_MEDIA_IC.play; }
       return;
     }
-    if (st) { st.au.pause(); if (st.btn) st.btn.innerHTML = NORA_MEDIA_IC.play; if (st.fill) st.fill.style.width = "0%"; }
+    if (st) { st.au.pause(); cancelAnimationFrame(st.raf); if (st.btn) st.btn.innerHTML = NORA_MEDIA_IC.play; if (st.fill) st.fill.style.width = "0%"; if (st.durEl && st.origDur) st.durEl.textContent = st.origDur; }
     const box = btn.closest(".vn-player-box"), fill = box ? box.querySelector(".vn-fill") : null, durEl = box ? box.querySelector(".vn-dur-txt") : null;
-    const au = new Audio(src); NORA_CHAT_MEDIA._vnState = { mid, au, btn, fill }; btn.innerHTML = NORA_MEDIA_IC.pause;
-    au.ontimeupdate = () => {
-      if (fill && au.duration) fill.style.width = Math.min(100, (au.currentTime / au.duration) * 100) + "%";
-      if (durEl && !isNaN(au.currentTime)) { const s = Math.floor(au.currentTime); durEl.textContent = "0:" + String(s).padStart(2, "0"); }
+    const origDur = durEl ? durEl.textContent.trim() : "0:03";
+    const pts = origDur.split(":"); const fallbackDur = pts.length === 2 ? (Number(pts[0]) * 60 + Number(pts[1])) : 3;
+    const au = new Audio(src);
+    const stateObj = { mid, au, btn, fill, durEl, origDur, totDur: fallbackDur || 3, raf: 0, tick: () => {} };
+    NORA_CHAT_MEDIA._vnState = stateObj;
+    btn.innerHTML = NORA_MEDIA_IC.pause;
+    stateObj.tick = () => {
+      if (au.paused || au.ended) return;
+      if (isFinite(au.duration) && au.duration > 0) stateObj.totDur = au.duration;
+      const pct = Math.min(100, (au.currentTime / stateObj.totDur) * 100);
+      if (fill) fill.style.width = pct + "%";
+      if (durEl) { const s = Math.min(Math.ceil(stateObj.totDur), Math.floor(au.currentTime)); durEl.textContent = "0:" + String(s).padStart(2, "0"); }
+      stateObj.raf = requestAnimationFrame(stateObj.tick);
     };
     au.onended = async () => {
-      btn.innerHTML = NORA_MEDIA_IC.play; if (fill) fill.style.width = "0%"; NORA_CHAT_MEDIA._vnState = null;
+      cancelAnimationFrame(stateObj.raf);
+      btn.innerHTML = NORA_MEDIA_IC.play;
+      if (fill) fill.style.width = "100%";
+      setTimeout(() => { if (fill) fill.style.width = "0%"; if (durEl) durEl.textContent = origDur; }, 260);
+      NORA_CHAT_MEDIA._vnState = null;
       if (isVoOnce && pairId && mid) {
         await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ voOpened: true, vnData: "", text: "VN sekali dengar telah diputar" }) }).catch(() => {});
         const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = "";
       }
     };
-    au.play();
+    au.play().then(() => { stateObj.tick(); }).catch(() => { btn.innerHTML = NORA_MEDIA_IC.play; });
   },
 
   bukaVnSekaliDengar: async (pairId, mid, senderName) => {
@@ -199,80 +212,134 @@ window.NORA_CHAT_MEDIA = {
 
   bindMicButton: (btn, u, peer, pairId) => {
     if (!btn) return;
-    let rec = null, stream = null, chunks = [], iv = null, sec = 0, holding = false, locked = false, cancelled = false, voVn = false, sx = 0, sy = 0;
-    const hapusBar = () => { document.getElementById("dm-vn-bar")?.remove(); document.getElementById("dm-vn-lock-pill")?.remove(); const ib = document.getElementById("dm-inbar"); if (ib) ib.style.visibility = "visible"; btn.style.transform = ""; btn.style.background = ""; };
+    if (!document.getElementById("nora-vn-anim-css")) {
+      const st = document.createElement("style"); st.id = "nora-vn-anim-css";
+      st.textContent = "@keyframes noraSlideHint{0%,100%{transform:translateX(0);opacity:.95}50%{transform:translateX(-7px);opacity:.6}}@keyframes noraBounceUp{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes noraMicPulse{0%,100%{box-shadow:0 0 0 0 rgba(236,72,153,.55)}50%{box-shadow:0 0 0 10px rgba(236,72,153,0)}}";
+      document.head.appendChild(st);
+    }
+    let rec = null, stream = null, chunks = [], iv = null, sec = 0, holding = false, locked = false, paused = false, cancelled = false, voVn = false, sx = 0, sy = 0, actx = null, analyser = null, waveRaf = 0;
+    const hapusBar = () => {
+      cancelAnimationFrame(waveRaf);
+      if (actx) { try { actx.close(); } catch (e) {} actx = null; analyser = null; }
+      document.getElementById("dm-vn-bar")?.remove(); document.getElementById("dm-vn-lock-pill")?.remove();
+      const ib = document.getElementById("dm-inbar"); if (ib) ib.style.visibility = "visible";
+      btn.style.transform = ""; btn.style.background = ""; btn.style.zIndex = ""; btn.style.animation = ""; btn.style.visibility = "visible";
+    };
     const stopStream = () => { if (iv) { clearInterval(iv); iv = null; } if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } };
-    const stopAll = (batal) => { cancelled = !!batal; holding = false; locked = false; if (rec && rec.state !== "inactive") { try { rec.stop(); } catch (e) {} } else { stopStream(); hapusBar(); } };
+    const stopAll = (batal) => { cancelled = !!batal; holding = false; locked = false; paused = false; if (rec && rec.state !== "inactive") { try { rec.stop(); } catch (e) {} } else { stopStream(); hapusBar(); } };
+    const startWave = () => {
+      cancelAnimationFrame(waveRaf);
+      const bars = document.querySelectorAll("#vn-wave-bars span");
+      if (!bars.length) return;
+      const arr = analyser ? new Uint8Array(analyser.frequencyBinCount) : null;
+      const loop = () => {
+        if (!locked) return;
+        if (analyser && arr && !paused) {
+          analyser.getByteFrequencyData(arr);
+          bars.forEach((b, idx) => {
+            const v = arr[(idx * 3) % arr.length] || 0;
+            const h = paused ? 4 : Math.max(4, Math.min(24, Math.round((v / 255) * 24)));
+            b.style.height = h + "px";
+          });
+        } else {
+          bars.forEach(b => { b.style.height = "4px"; });
+        }
+        waveRaf = requestAnimationFrame(loop);
+      };
+      loop();
+    };
     const renderBar = () => {
       const ib = document.getElementById("dm-inbar"); if (!ib) return;
       document.getElementById("dm-vn-bar")?.remove(); document.getElementById("dm-vn-lock-pill")?.remove();
       const bar = document.createElement("div"); bar.id = "dm-vn-bar";
       if (!locked) {
         ib.style.visibility = "hidden";
-        bar.style.cssText = "position:absolute;left:0;right:0;bottom:0;height:68px;box-sizing:border-box;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 82px 0 16px;background:#161422;border-top:1px solid rgba(251,113,133,.35);";
-        bar.innerHTML = '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block;"></span><b id="vn-tm" style="color:#fff;font-size:15px;font-variant-numeric:tabular-nums;">0:' + String(sec).padStart(2, "0") + '</b></div><div id="vn-cancel-zone" style="padding:6px 13px;border-radius:99px;background:rgba(251,113,133,.14);color:#fda4af;font-size:12.5px;font-weight:900;white-space:nowrap;transition:all .15s;">‹ Geser Batal</div>';
+        btn.style.visibility = "visible"; btn.style.position = "relative"; btn.style.zIndex = "35";
+        btn.style.transition = "transform .14s cubic-bezier(.22,1,.36,1), background .15s";
+        btn.style.background = "linear-gradient(135deg,#e11d48,#ec4899)";
+        btn.style.animation = "noraMicPulse 1.1s infinite";
+        bar.style.cssText = "position:absolute;left:0;right:0;bottom:0;height:68px;box-sizing:border-box;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 88px 0 16px;background:#161422;border-top:1px solid rgba(251,113,133,.35);";
+        bar.innerHTML = '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block;"></span><b id="vn-tm" style="color:#fff;font-size:15.5px;font-variant-numeric:tabular-nums;">0:' + String(sec).padStart(2, "0") + '</b></div><div id="vn-cancel-zone" style="padding:6px 13px;border-radius:99px;background:rgba(251,113,133,.14);color:#fda4af;font-size:12.5px;font-weight:900;white-space:nowrap;animation:noraSlideHint 1.4s ease-in-out infinite;">‹ Geser untuk membatalkan</div>';
         ib.parentElement.appendChild(bar);
         const lp = document.createElement("div"); lp.id = "dm-vn-lock-pill";
-        lp.style.cssText = "position:absolute;right:14px;bottom:78px;z-index:26;background:rgba(28,24,44,.96);border:1px solid rgba(253,230,138,.45);border-radius:99px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 8px 20px rgba(0,0,0,.5);transition:all .15s;";
-        lp.innerHTML = NORA_MEDIA_IC.lock + '<span style="font-size:9px;font-weight:900;color:#fde68a;">↑ Kunci</span>';
-        ib.parentElement.appendChild(lp); btn.style.visibility = "visible";
+        lp.style.cssText = "position:absolute;right:15px;bottom:82px;z-index:26;background:rgba(28,24,44,.96);border:1px solid rgba(253,230,138,.45);border-radius:99px;padding:9px 11px;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:0 8px 20px rgba(0,0,0,.55);animation:noraBounceUp 1.1s ease-in-out infinite;";
+        lp.innerHTML = NORA_MEDIA_IC.lock + '<span style="font-size:10px;font-weight:900;color:#fde68a;">^</span>';
+        ib.parentElement.appendChild(lp);
       } else {
-        ib.style.visibility = "visible";
-        bar.style.cssText = "position:absolute;left:0;right:0;bottom:0;height:68px;box-sizing:border-box;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:#161422;border-top:1px solid rgba(253,230,138,.35);";
-        bar.innerHTML = '<button id="vn-del" type="button" style="background:rgba(251,113,133,.16);border:1px solid rgba(251,113,133,.35);color:#fda4af;border-radius:99px;padding:8px 14px;font-weight:900;font-size:13px;cursor:pointer;flex-shrink:0;">✕ Batal</button><div style="display:flex;align-items:center;gap:8px;"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444;"></span><b id="vn-tm" style="color:#fff;font-size:15px;font-variant-numeric:tabular-nums;">0:' + String(sec).padStart(2, "0") + '</b></div><div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><button id="vn-vo" type="button" style="width:38px;height:38px;border-radius:50%;border:1px solid rgba(244,114,182,.45);background:' + (voVn ? "rgba(244,114,182,.25)" : "transparent") + ';color:' + (voVn ? "#f472b6" : "#94a3b8") + ';display:flex;align-items:center;justify-content:center;cursor:pointer;">' + NORA_MEDIA_IC.once + '</button><button id="vn-ok" type="button" class="btn-soft" style="width:46px;height:46px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;">' + NORA_MEDIA_IC.send + '</button></div>';
-        ib.parentElement.appendChild(bar);
-        document.getElementById("vn-del").onclick = () => stopAll(true);
-        document.getElementById("vn-ok").onclick = () => stopAll(false);
-        document.getElementById("vn-vo").onclick = () => { voVn = !voVn; const b = document.getElementById("vn-vo"); b.style.color = voVn ? "#f472b6" : "#94a3b8"; b.style.background = voVn ? "rgba(244,114,182,.25)" : "transparent"; NORA_PROFILE_MOD?._toastIkuti?.(voVn ? "① VN Sekali Dengar aktif" : "VN biasa"); };
-      }
-    };
-    const mulai = async (x, y) => {
-      if (holding || locked) return;
-      holding = true; locked = false; cancelled = false; voVn = false; sec = 0; chunks = []; sx = x; sy = y;
-      btn.style.background = "linear-gradient(135deg,#e11d48,#ec4899)"; btn.style.transform = "scale(1.16)"; renderBar();
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        if (!holding && !locked) { stopStream(); hapusBar(); return; }
-        const opts = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 };
-        rec = new MediaRecorder(stream, opts);
-        rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
-        rec.onstop = () => {
-          stopStream(); hapusBar();
-          if (cancelled || !chunks.length || sec < 1) return;
-          const durStr = "0:" + String(sec).padStart(2, "0"), blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" }), rd = new FileReader();
-          rd.onloadend = async () => {
-            const b64 = rd.result, mid = "vn_" + Date.now(), nowTs = Date.now(), jamNow = new Date(nowTs).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
-            const payload = voVn ? { id: mid, from: u.id, text: "① VN Sekali Dengar", isVn: true, isVo: true, voOpened: false, vnData: b64, vnDur: durStr, ts: nowTs } : { id: mid, from: u.id, text: "🎤 Pesan Suara (" + durStr + ")", isVn: true, vnData: b64, vnDur: durStr, ts: nowTs };
-            const pv = voVn ? "① VN Sekali Dengar" : "🎤 Pesan Suara (" + durStr + ")";
-            window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = Object.assign({ _pairId: pairId }, payload);
-            if (window._noraSyncLobbyRow) window._noraSyncLobbyRow(u, peer.id, pv, nowTs, "sent");
-            const box = document.getElementById("dm-box");
-            if (box) {
-              if (box.innerHTML.includes("Mulai obrolan hangat")) box.innerHTML = "";
-              box.insertAdjacentHTML("beforeend", '<div class="dm-msg-row nora-msg-pop-r" data-mid="' + mid + '" style="display:flex;align-items:flex-end;gap:8px;justify-content:flex-end;"><div style="max-width:78%;padding:9px 13px 7px;border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,#7c3aed,#db2777);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:14.5px;">' + NORA_CHAT_MEDIA.renderIsiPesan(payload, true, pairId, peer.nama) + '<div style="display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:10px;color:rgba(255,255,255,.72);margin-top:3px;"><span>' + jamNow + '</span><svg id="sp-' + mid + '" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" style="animation:noraSpin .75s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div></div></div>');
-              box.scrollTop = box.scrollHeight; box.dataset.sig = (box.dataset.sig ? box.dataset.sig + "," : "") + mid + "_0_0_0_0_";
-              const clH = box.innerHTML.replace(/nora-msg-pop-[rl]/g, "");
-              if (window._noraRoomHtmlCache) { window._noraRoomHtmlCache[pairId] = clH; window._noraRoomSigCache[pairId] = box.dataset.sig; }
-              const lastRow = box.lastElementChild; if (lastRow && window.NORA_CHAT_ACT) NORA_CHAT_ACT._bindHold(lastRow, () => NORA_CHAT_ACT.bukaMenuBubble(pairId, payload, peer.nama, lastRow));
-            }
-            await Promise.all([
-              fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", keepalive: true, headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }),
-              fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", keepalive: true, headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, lastFrom: u.id, lastRead: false, ts: nowTs }) }),
-              window._noraBumpInbox(peer.id, u.id, u.nama, pv, nowTs)
-            ]);
-            setTimeout(() => { delete window._noraPendingMsgs[mid]; }, 2200);
-            const spEl = document.getElementById("sp-" + mid); if (spEl && window._noraTickSvg) spEl.outerHTML = window._noraTickSvg(window._noraPeerOn?.[peer.id] ? "deliv" : "sent");
-          };
-          rd.readAsDataURL(blob);
-        };
-        rec.start(250);
-        iv = setInterval(() => { sec++; const tm = document.getElementById("vn-tm"); if (tm) tm.textContent = "0:" + String(sec).padStart(2, "0"); if (sec >= 30) stopAll(false); }, 1000);
-      } catch (e) { holding = false; hapusBar(); NORA_APP.noraAlert("Izin Mikrofon", "Aktifkan izin mikrofon di browser HP.", "🎤"); }
-    };
-    btn.onpointerdown = (e) => { if (btn.dataset.mode !== "mic") return; e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch (err) {} mulai(e.clientX, e.clientY); };
-    btn.onpointermove = (e) => { if (!holding || locked) return; const dx = e.clientX - sx, dy = e.clientY - sy, cz = document.getElementById("vn-cancel-zone"), lp = document.getElementById("dm-vn-lock-pill"); btn.style.transform = "translate(" + Math.max(-68, Math.min(0, dx * 0.6)) + "px," + Math.max(-52, Math.min(0, dy * 0.6)) + "px) scale(1.16)"; if (cz) { const activeC = dx < -35; cz.style.background = activeC ? "#e11d48" : "rgba(251,113,133,.14)"; cz.style.color = activeC ? "#fff" : "#fda4af"; cz.style.transform = activeC ? "scale(1.1)" : ""; } if (lp) { const activeL = dy < -30; lp.style.background = activeL ? "rgba(245,158,11,.35)" : "rgba(28,24,44,.96)"; lp.style.transform = activeL ? "scale(1.15)" : ""; } if (dx < -65) { stopAll(true); NORA_PROFILE_MOD?._toastIkuti?.("Rekaman VN dibatalkan"); } else if (dy < -50) { locked = true; renderBar(); NORA_PROFILE_MOD?._toastIkuti?.("🔒 Rekaman dikunci — ketuk Kirim saat selesai"); } };
-    btn.onpointerup = btn.onpointercancel = () => { if (holding && !locked) stopAll(false); };
-  },
+        btn.style.transform = ""; btn.style.animation = ""; btn.style.visibility = "hidden";
+        ib.style.visibility = "hidden";
+        const waveHtml = Array.from({ length: 22 }, () => '<span style="width:2.5px;height:4px;border-radius:99px;background:#e9d5ff;transition:height .08s ease;"></span>').join("");
+        bar.style.cssText = "position:absolute;left:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column;gap:10px;padding:12px 14px 14px;background:#161422;border-top:1px solid rgba(167,139,250,.28);box-shadow:0 -8px 24px rgba(0,0,0,.45);";
+bar.innerHTML = '0:' + String(sec).padStart(2, "0") + '' + waveHtml + '<button id="vn-vo" type="button" style="width:34px;height:34px;border-radius:50%;border:1px solid rgba(244,114,182,.45);background:' + (voVn ? "rgba(244,114,182,.25)" : "transparent") + ';color:' + (voVn ? "#f472b6" : "#94a3b8") + ';display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">' + NORA_MEDIA_IC.once + '' + (paused ? (NORA_MEDIA_IC.play + ' Lanjut') : (NORA_MEDIA_IC.pause + ' Jeda')) + '' + NORA_MEDIA_IC.send + '';
+ib.parentElement.appendChild(bar);
+startWave();
+document.getElementById("vn-del").onclick = () => stopAll(true);
+document.getElementById("vn-ok").onclick = () => stopAll(false);
+document.getElementById("vn-pause").onclick = () => {
+if (!rec) return;
+if (!paused && rec.state === "recording") { try { rec.pause(); paused = true; } catch (e) {} }
+else if (paused && rec.state === "paused") { try { rec.resume(); paused = false; } catch (e) {} }
+const pb = document.getElementById("vn-pause");if (pb) pb.innerHTML = paused ? (NORA_MEDIA_IC.play + ' Lanjut') : (NORA_MEDIA_IC.pause + ' Jeda');
+};
+document.getElementById("vn-vo").onclick = () => { voVn = !voVn; const b = document.getElementById("vn-vo"); b.style.color = voVn ? "#f472b6" : "#94a3b8"; b.style.background = voVn ? "rgba(244,114,182,.25)" : "transparent"; NORA_PROFILE_MOD?.toastIkuti?.(voVn ? "① VN Sekali Dengar aktif" : "VN biasa"); };
+}};
+const mulai = async (x, y) => {
+if (holding || locked) return;
+holding = true; locked = false; paused = false; cancelled = false; voVn = false; sec = 0; chunks = []; sx = x; sy = y;
+btn.style.transform = "scale(1.28)"; renderBar();
+try {
+stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+if (!holding && !locked) { stopStream(); hapusBar(); return; }
+try {
+const AC = window.AudioContext || window.webkitAudioContext;
+if (AC) { actx = new AC(); const srcNode = actx.createMediaStreamSource(stream); analyser = actx.createAnalyser(); analyser.fftSize = 64; srcNode.connect(analyser); }
+} catch (e) {}
+const opts = MediaRecorder.isTypeSupported("audio/webm;codecs=opus") ? { mimeType: "audio/webm;codecs=opus", audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 };rec = new MediaRecorder(stream, opts);
+rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+rec.onstop = () => {
+stopStream(); hapusBar();
+if (cancelled || !chunks.length || sec < 1) return;
+const durStr = "0:" + String(sec).padStart(2, "0"), blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" }), rd = new FileReader();
+rd.onloadend = async () => {
+const b64 = rd.result, mid = "vn" + Date.now(), nowTs = Date.now(), jamNow = new Date(nowTs).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+const payload = voVn ? { id: mid, from: u.id, text: "① VN Sekali Dengar", isVn: true, isVo: true, voOpened: false, vnData: b64, vnDur: durStr, ts: nowTs } : { id: mid, from: u.id, text: "🎤 Pesan Suara (" + durStr + ")", isVn: true, vnData: b64, vnDur: durStr, ts: nowTs };
+const pv = voVn ? "① VN Sekali Dengar" : "🎤 Pesan Suara (" + durStr + ")";
+window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs[mid] = Object.assign({ _pairId: pairId }, payload);
+if (window._noraSyncLobbyRow) window._noraSyncLobbyRow(u, peer.id, pv, nowTs, "sent");
+const box = document.getElementById("dm-box");
+if (box) {
+if (box.innerHTML.includes("Mulai obrolan hangat")) box.innerHTML = "";box.insertAdjacentHTML("beforeend", '' + NORA_CHAT_MEDIA.renderIsiPesan(payload, true, pairId, peer.nama) + '' + jamNow + '');
+box.scrollTop = box.scrollHeight; box.dataset.sig = (box.dataset.sig ? box.dataset.sig + "," : "") + mid + "0_0_0_0";
+const clH = box.innerHTML.replace(/nora-msg-pop-[rl]/g, "");
+if (window._noraRoomHtmlCache) { window._noraRoomHtmlCache[pairId] = clH; window._noraRoomSigCache[pairId] = box.dataset.sig; }
+const lastRow = box.lastElementChild; if (lastRow && window.NORA_CHAT_ACT) NORA_CHAT_ACT._bindHold(lastRow, () => NORA_CHAT_ACT.bukaMenuBubble(pairId, payload, peer.nama, lastRow));
+}
+await Promise.all([
+fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", keepalive: true, headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }),
+fetch(FB_CHAT + "/dm_inbox/" + u.id + "/" + peer.id + ".json", { method: "PUT", keepalive: true, headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peer.nama, lastText: pv, lastFrom: u.id, lastRead: false, ts: nowTs }) }),
+window._noraBumpInbox(peer.id, u.id, u.nama, pv, nowTs)]);
+setTimeout(() => { delete window._noraPendingMsgs[mid]; }, 2200);
+const spEl = document.getElementById("sp-" + mid); if (spEl && window._noraTickSvg) spEl.outerHTML = window._noraTickSvg(window._noraPeerOn?.[peer.id] ? "deliv" : "sent");
+};
+rd.readAsDataURL(blob);
+};
+rec.start(250);
+iv = setInterval(() => { if (paused) return; sec++; const tm = document.getElementById("vn-tm"); if (tm) tm.textContent = "0:" + String(sec).padStart(2, "0"); if (sec >= 30) stopAll(false); }, 1000);
+} catch (e) { holding = false; hapusBar(); NORA_APP.noraAlert("Izin Mikrofon", "Aktifkan izin mikrofon di browser HP.", "🎤"); }
+};
+const onMove = (cx, cy) => {
+if (!holding || locked) return;
+const dx = cx - sx, dy = cy - sy, cz = document.getElementById("vn-cancel-zone"), lp = document.getElementById("dm-vn-lock-pill");
+btn.style.transition = "none";
+btn.style.transform = "translate(" + Math.max(-72, Math.min(0, dx * 0.65)) + "px," + Math.max(-56, Math.min(0, dy * 0.65)) + "px) scale(1.28)";
+if (cz) { const ac = dx < -35; cz.style.background = ac ? "#e11d48" : "rgba(251,113,133,.14)"; cz.style.color = ac ? "#fff" : "#fda4af"; }
+if (lp) { const al = dy < -30; lp.style.background = al ? "rgba(245,158,11,.35)" : "rgba(28,24,44,.96)"; lp.style.transform = al ? "scale(1.15)" : ""; }
+if (dx < -68) { stopAll(true); NORA_PROFILE_MOD?._toastIkuti?.("Rekaman VN dibatalkan"); }else if (dy < -48) { locked = true; renderBar(); NORA_PROFILE_MOD?._toastIkuti?.("🔒 Rekaman dikunci"); }
+};
+btn.onpointerdown = (e) => { if (btn.dataset.mode !== "mic") return; e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch (err) {} mulai(e.clientX, e.clientY); };
+btn.onpointermove = (e) => onMove(e.clientX, e.clientY);
+btn.onpointerup = btn.onpointercancel = () => { if (holding && !locked) stopAll(false); };
+},
 
   renderIsiPesan: (m, mine, pairId, peerNama) => {
     const ic = NORA_MEDIA_IC, sn = String(peerNama || "").replace(/'/g, "");
