@@ -213,11 +213,34 @@ window.NORA_CHAT_MEDIA = {
     const m = await r.json();
     if (!m || m.voOpened || !m.vnData) { NORA_APP.noraAlert("Sudah Diputar", "VN sekali dengar ini sudah diputar dan telah terhapus.", "①"); return; }
     const ov = NORA_APP.buatModalBase();
-    ov.innerHTML = '<div class="card" style="width:100%;max-width:340px;text-align:center;border-color:rgba(244,114,182,.5);padding:20px 16px;"><div style="display:inline-flex;align-items:center;gap:6px;background:rgba(244,114,182,.16);color:#fbcfe8;font-size:11.5px;font-weight:900;padding:4px 12px;border-radius:99px;margin-bottom:10px;">' + NORA_MEDIA_IC.once + ' VN SEKALI DENGAR</div><div style="font-size:12px;color:#a59ec2;margin-bottom:14px;">Dari <b>' + senderName + '</b> (' + (m.vnDur || "0:03") + ') • Terhapus setelah diputar</div><button id="vo-vn-cls" class="btn-soft" style="width:100%;padding:11px;">Tutup & Hapus VN</button></div>';
+    ov.innerHTML = '<div class="card" style="width:100%;max-width:340px;text-align:center;border-color:rgba(244,114,182,.5);padding:20px 16px;">' +
+      '<div style="display:inline-flex;align-items:center;gap:6px;background:rgba(244,114,182,.16);color:#fbcfe8;font-size:11.5px;font-weight:900;padding:4px 12px;border-radius:99px;margin-bottom:10px;">' + NORA_MEDIA_IC.once + ' VN SEKALI DENGAR</div>' +
+      '<div style="font-size:12.5px;color:#cbd5e1;margin-bottom:12px;">Dari <b>' + senderName + '</b> (' + (m.vnDur || "0:03") + ') • Terhapus setelah diputar</div>' +
+      '<div style="display:flex;align-items:center;gap:10px;background:#12101c;border:1px solid rgba(167,139,250,.28);border-radius:99px;padding:8px 14px;margin-bottom:14px;">' +
+        '<button id="vo-vn-play" type="button" style="width:38px;height:38px;border-radius:50%;border:none;background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;">' + NORA_MEDIA_IC.play + '</button>' +
+        '<div style="flex:1;height:5px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden;"><div id="vo-vn-fill" style="width:0%;height:100%;background:#f472b6;border-radius:99px;"></div></div>' +
+        '<span id="vo-vn-tm" style="font-size:12px;font-weight:900;color:#fde68a;min-width:32px;">' + (m.vnDur || "0:03") + '</span>' +
+      '</div>' +
+      '<button id="vo-vn-cls" class="btn-soft" style="width:100%;padding:11px;">Tutup & Hapus VN</button></div>';
     await fetch(FB_CHAT + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PATCH", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ voOpened: true, vnData: "", text: "VN sekali dengar telah diputar" }) }).catch(() => {});
-    const au = new Audio(m.vnData); au.play();
-    const bersih = () => { au.pause(); ov.remove(); const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = ""; };
-    au.onended = bersih; document.getElementById("vo-vn-cls").onclick = bersih;
+    const au = new Audio(m.vnData), pBtn = document.getElementById("vo-vn-play"), fill = document.getElementById("vo-vn-fill"), tm = document.getElementById("vo-vn-tm");
+    const pts = (m.vnDur || "0:03").split(":"); const tot = pts.length === 2 ? (Number(pts[0]) * 60 + Number(pts[1]) || 3) : 3;
+    let raf = 0;
+    const tick = () => {
+      if (au.paused || au.ended) return;
+      const d = (isFinite(au.duration) && au.duration > 0) ? au.duration : tot;
+      if (fill) fill.style.width = Math.min(100, (au.currentTime / d) * 100) + "%";
+      if (tm) tm.textContent = "0:" + String(Math.min(Math.round(d), Math.floor(au.currentTime))).padStart(2, "0");
+      raf = requestAnimationFrame(tick);
+    };
+    const bersih = () => { cancelAnimationFrame(raf); au.pause(); ov.remove(); const bx = document.getElementById("dm-box"); if (bx) bx.dataset.sig = ""; };
+    pBtn.onclick = () => {
+      if (au.paused) { au.play().then(() => { pBtn.innerHTML = NORA_MEDIA_IC.pause; tick(); }).catch(() => {}); }
+      else { au.pause(); cancelAnimationFrame(raf); pBtn.innerHTML = NORA_MEDIA_IC.play; }
+    };
+    au.onended = () => { if (fill) fill.style.width = "100%"; setTimeout(bersih, 280); };
+    document.getElementById("vo-vn-cls").onclick = bersih;
+    au.play().then(() => { pBtn.innerHTML = NORA_MEDIA_IC.pause; tick(); }).catch(() => { pBtn.innerHTML = NORA_MEDIA_IC.play; });
   },
 
   bindMicButton: (btn, u, peer, pairId) => {
@@ -326,7 +349,8 @@ window._noraPendingMsgs = window._noraPendingMsgs || {}; window._noraPendingMsgs
 if (window._noraSyncLobbyRow) window._noraSyncLobbyRow(u, peer.id, pv, nowTs, "sent");
 const box = document.getElementById("dm-box");
 if (box) {
-if (box.innerHTML.includes("Mulai obrolan hangat")) box.innerHTML = "";box.insertAdjacentHTML("beforeend", '' + NORA_CHAT_MEDIA.renderIsiPesan(payload, true, pairId, peer.nama) + '' + jamNow + '');
+if (box.innerHTML.includes("Mulai obrolan hangat")) box.innerHTML = "";
+            box.insertAdjacentHTML("beforeend", '<div class="dm-msg-row nora-msg-pop-r" data-mid="' + mid + '" style="display:flex;align-items:flex-end;gap:8px;justify-content:flex-end;"><div style="max-width:78%;padding:9px 13px 7px;border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,#7c3aed,#db2777);border:1px solid rgba(255,255,255,.14);color:#fff;font-size:14.5px;">' + NORA_CHAT_MEDIA.renderIsiPesan(payload, true, pairId, peer.nama) + '<div style="display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:10px;color:rgba(255,255,255,.72);margin-top:3px;"><span>' + jamNow + '</span><svg id="sp-' + mid + '" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" style="animation:noraSpin .75s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg></div></div></div>');
 box.scrollTop = box.scrollHeight; box.dataset.sig = (box.dataset.sig ? box.dataset.sig + "," : "") + mid + "0_0_0_0";
 const clH = box.innerHTML.replace(/nora-msg-pop-[rl]/g, "");
 if (window._noraRoomHtmlCache) { window._noraRoomHtmlCache[pairId] = clH; window._noraRoomSigCache[pairId] = box.dataset.sig; }
