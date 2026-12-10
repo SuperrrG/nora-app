@@ -92,12 +92,19 @@ window.NORA_CHAT_MOD.muatList = async (u) => {
   const q = window._noraChatQuery || "", myGen = (u.gender || "").toLowerCase(), hrUnrd = Number((inbox["nora_herald"] && inbox["nora_herald"].unread) || 0);
   var hrTs = inbox["nora_herald"]?.ts ? new Date(Number(inbox["nora_herald"].ts)).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
   const herald = `<div class="chat-row-item" data-pid="nora_herald" onclick='NORA_APP.bukaRuangChat(NORA_APP._curU,{id:"nora_herald",nama:"Nora Herald",isHerald:true})' style="background:linear-gradient(90deg,rgba(139,92,246,.16),rgba(245,158,11,.1));border:1px solid rgba(253,230,138,.3);">${nora_svg}<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;"><span style="font-weight:900;font-size:16.5px;color:#fde68a;">Nora Herald</span><span title="Verified" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex-shrink:0;margin-left:1px;"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="#0095F6" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34zm-11.71 4.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/></svg></span></div><div style="font-size:14px;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${(inbox["nora_herald"] && inbox["nora_herald"].lastText) || "Utusan Resmi & Bingkisan Kerajaan Nora"}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0;">${hrTs ? `<span style="font-size:11px;font-weight:700;color:#94a3b8;">${hrTs}</span>` : ""}${hrUnrd > 0 ? `<span class="nora-row-badge">${hrUnrd > 99 ? "99+" : hrUnrd}</span>` : ""}</div></div>`;
-  const pins = JSON.parse(localStorage.getItem("nora_pin_" + u.id) || "[]"), mutes = JSON.parse(localStorage.getItem("nora_mute_" + u.id) || "[]"), archs = JSON.parse(localStorage.getItem("nora_arch_" + u.id) || "[]"), dels = JSON.parse(localStorage.getItem("nora_del_chat_" + u.id) || "[]");
+  const pins = JSON.parse(localStorage.getItem("nora_pin_" + u.id) || "[]"), mutes = JSON.parse(localStorage.getItem("nora_mute_" + u.id) || "[]"), archs = JSON.parse(localStorage.getItem("nora_arch_" + u.id) || "[]"), dels = JSON.parse(localStorage.getItem("nora_del_chat_" + u.id) || "[]"), delMap = JSON.parse(localStorage.getItem("nora_del_map_" + u.id) || "{}");
+  let delChanged = false;
+  [...dels, ...Object.keys(delMap)].forEach(dp => {
+    const dTs = Number(delMap[dp] || 0);
+    if (inbox[dp] && dTs > 0 && Number(inbox[dp].ts || 0) > dTs) { delete delMap[dp]; delChanged = true; }
+    else if (inbox[dp]) { delete inbox[dp]; fetch(`${FB_CHAT}/dm_inbox/${u.id}/${dp}.json`, { method: "DELETE", keepalive: true }).catch(() => {}); }
+  });
+  if (delChanged) try { localStorage.setItem("nora_del_map_" + u.id, JSON.stringify(delMap)); } catch (e) {}
   const validInbKeys = Object.keys(inbox).filter(k => k !== "nora_herald" && !selfIds.has(k) && inbox[k] && (inbox[k].lastText || inbox[k].ts)); const ids = [...new Set([...validInbKeys, ...Object.keys(users).filter(k => !selfIds.has(k))])].sort((a, b) => ((pins.includes(b) ? 1 : 0) - (pins.includes(a) ? 1 : 0)) || (Number(inbox[b]?.ts || 0) - Number(inbox[a]?.ts || 0)));
   let rows = "", archRows = "", archCnt = 0;
   ids.forEach(pid => {
     if (!pid || pid === "u" || pid.length < 4) { if (inbox[pid]) fetch(`${FB_CHAT}/dm_inbox/${u.id}/${pid}.json`, { method: "DELETE" }).catch(() => {}); return; }
-    if (selfIds.has(pid) || window._noraPendingDelPeers?.[pid] || (dels.includes(pid) && !inbox[pid] && !q)) return;
+    if (selfIds.has(pid) || window._noraPendingDelPeers?.[pid] || ((dels.includes(pid) || delMap[pid]) && !inbox[pid] && !q)) return;
     const p = users[pid] || { id: pid, nama: (inbox[pid] && inbox[pid].nama) || pid, grad: "#8b5cf6" };
     if ((p.nama || "").toLowerCase() === (u.nama || "").toLowerCase() && !inbox[pid]) return;
     const adaChat = !!inbox[pid], pGen = (p.gender || "").toLowerCase();

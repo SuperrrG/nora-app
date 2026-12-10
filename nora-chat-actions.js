@@ -155,13 +155,15 @@ window.NORA_CHAT_ACT.hapusLobi2Step = (peerId, peerNama) => {
     ov.remove();
     window._noraPendingDelPeers = window._noraPendingDelPeers || {}; window._noraPendingDelPeers[peerId] = true;
     if (window._noraRecentSent) delete window._noraRecentSent[peerId];
+    const dmKey = "nora_del_map_" + u.id, dMap0 = JSON.parse(localStorage.getItem(dmKey) || "{}");
+    dMap0[peerId] = Date.now(); localStorage.setItem(dmKey, JSON.stringify(dMap0));
+    localStorage.removeItem("nora_chat_cache_" + u.id);
     const lobiRow = document.querySelector('.chat-row-item[data-pid="' + peerId + '"]');
     if (lobiRow) lobiRow.style.display = "none";
-    const cl0 = document.getElementById("ch-list"); if (cl0) { try { localStorage.setItem("nora_chat_cache_" + u.id, cl0.innerHTML); } catch (e) {} }
     NORA_CHAT_ACT.tampilUndo("Obrolan dengan " + peerNama + " dihapus", () => {
       delete window._noraPendingDelPeers[peerId];
+      const dMapU = JSON.parse(localStorage.getItem(dmKey) || "{}"); delete dMapU[peerId]; localStorage.setItem(dmKey, JSON.stringify(dMapU));
       if (lobiRow) lobiRow.style.display = "flex";
-      const cl1 = document.getElementById("ch-list"); if (cl1) { try { localStorage.setItem("nora_chat_cache_" + u.id, cl1.innerHTML); } catch (e) {} }
     }, async () => {
       const delKey = "nora_del_chat_" + u.id, dels = JSON.parse(localStorage.getItem(delKey) || "[]");
       if (!dels.includes(peerId)) { dels.push(peerId); localStorage.setItem(delKey, JSON.stringify(dels)); }
