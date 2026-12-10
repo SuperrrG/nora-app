@@ -12,17 +12,34 @@ window.NORA_CHAT_IC = {
 window.NORA_CHAT_ACT = {
   _replyData: null,
   _bindHold: (el, fn) => {
-    if (!el || el.dataset.holdBound === "1") return;
-    el.dataset.holdBound = "1";
-    let tm = null, fired = false;
-    const start = (e) => { if (e.button && e.button !== 0) return; fired = false; tm = setTimeout(() => { tm = null; fired = true; fn(); }, 450); };
+    if (!el || el._noraHoldBound) return;
+    el._noraHoldBound = true;
+    el.style.userSelect = "none";
+    el.style.webkitUserSelect = "none";
+    el.style.webkitTouchCallout = "none";
+    let tm = null, fired = false, sx = 0, sy = 0;
+    const start = (e) => {
+      if (e.button && e.button !== 0) return;
+      fired = false;
+      const t = e.touches ? e.touches[0] : e;
+      sx = t.clientX || 0; sy = t.clientY || 0;
+      if (tm) clearTimeout(tm);
+      tm = setTimeout(() => { tm = null; fired = true; try { navigator.vibrate?.(18); } catch (err) {} fn(); }, 380);
+    };
+    const move = (e) => {
+      if (!tm) return;
+      const t = e.touches ? e.touches[0] : e;
+      if (Math.abs((t.clientX || 0) - sx) > 14 || Math.abs((t.clientY || 0) - sy) > 14) { clearTimeout(tm); tm = null; }
+    };
     const cancel = () => { if (tm) { clearTimeout(tm); tm = null; } };
     el.addEventListener("touchstart", start, { passive: true });
-    ["touchend", "touchcancel"].forEach(ev => el.addEventListener(ev, cancel, { passive: true }));
+    el.addEventListener("touchmove", move, { passive: true });
+    el.addEventListener("touchend", cancel, { passive: true });
     el.addEventListener("mousedown", start);
+    el.addEventListener("mousemove", move);
     ["mouseup", "mouseleave"].forEach(ev => el.addEventListener(ev, cancel));
     el.addEventListener("click", (e) => { if (fired) { e.preventDefault(); e.stopImmediatePropagation(); fired = false; } }, true);
-    el.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); fn(); };
+    el.oncontextmenu = (e) => { e.preventDefault(); e.stopPropagation(); if (!fired) { fired = true; fn(); } };
   }
 };
 window.NORA_CHAT_ACT.beriReaksi = async (pairId, mid, emo) => {
