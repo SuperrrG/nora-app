@@ -314,7 +314,7 @@ window.NORA_CHAT_MEDIA = {
         btn.style.transition = "transform .14s cubic-bezier(.22,1,.36,1), background .15s";
         btn.style.background = "linear-gradient(135deg,#e11d48,#ec4899)";
         btn.style.animation = "noraMicPulse 1.1s infinite";
-        bar.style.cssText = "position:absolute;left:0;right:0;bottom:0;height:68px;box-sizing:border-box;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 88px 0 16px;background:#161422;border-top:1px solid rgba(251,113,133,.35);";
+        bar.style.cssText = "position:absolute;left:0;right:0;bottom:0;height:62px;box-sizing:border-box;z-index:25;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 88px 0 16px;background:#161422;border-top:1px solid rgba(251,113,133,.35);";
         bar.innerHTML = '<div style="display:flex;align-items:center;gap:8px;flex-shrink:0;"><span style="width:10px;height:10px;border-radius:50%;background:#ef4444;display:inline-block;"></span><b id="vn-tm" style="color:#fff;font-size:15.5px;font-variant-numeric:tabular-nums;">0:' + String(sec).padStart(2, "0") + '</b></div><div id="vn-cancel-zone" style="padding:6px 13px;border-radius:99px;background:rgba(251,113,133,.14);color:#fda4af;font-size:12.5px;font-weight:900;white-space:nowrap;animation:noraSlideHint 1.4s ease-in-out infinite;">‹ Geser untuk membatalkan</div>';
         ib.parentElement.appendChild(bar);
         const lp = document.createElement("div"); lp.id = "dm-vn-lock-pill";
