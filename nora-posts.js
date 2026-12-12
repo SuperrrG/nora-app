@@ -59,7 +59,7 @@ window.NORA_POSTS_MOD = {
 window.NORA_POSTS_MOD._renderCard = (pt, u) => {
   const mine = pt.uid === u.id, isW = pt.gender === "Wanita";
   const likesObj = pt.likes || {}, lCnt = Object.keys(likesObj).length, liked = !!likesObj[u.id];
-  const cmtsObj = pt.comments || {}, cCnt = Object.keys(cmtsObj).length;
+  const cmtsObj = pt.comments || {}; let cCnt = Object.keys(cmtsObj).length; Object.values(cmtsObj).forEach(c => { if (c && c.replies) cCnt += Object.keys(c.replies).length; });
   const pMap = { publik: NORA_SVG_IC.globe + " Publik", teman: NORA_SVG_IC.friends + " Teman", pribadi: NORA_SVG_IC.lock + " Pribadi" };
   const pTag = '<span style="font-size:10.5px;color:#a59ec2;background:rgba(255,255,255,.06);padding:2px 7px;border-radius:99px;">' + (pMap[pt.privacy || "publik"] || "🌍 Publik") + '</span>';
   const jam = new Date(pt.ts || Date.now()).toLocaleString("id-ID", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -271,3 +271,22 @@ window.NORA_POSTS_MOD.renderFeed = async (u) => {
     if (el) el.innerHTML = list.length ? list.map(pt => NORA_POSTS_MOD._renderCard(pt, u)).join("") : '<div class="card" style="text-align:center;padding:28px 16px;color:#a59ec2;">Belum ada postingan terbaru. Yuk buat postingan pertamamu! ✨</div>';
   } catch (e) {}
 };
+
+window._noraSyncCardCounts = async () => {
+  const btns = [...document.querySelectorAll("[id^=np-cmt-]")];
+  if (!btns.length) return;
+  try {
+    const r = await fetch(FB_POST + "/posts.json?t=" + Date.now(), { cache: "no-store" });
+    const all = (await r.json()) || {};
+    btns.forEach(b => {
+      const pid = b.id.replace("np-cmt-", ""), pt = all[pid];
+      if (!pt) return;
+      const cm = pt.comments || {}; let tot = Object.keys(cm).length;
+      Object.values(cm).forEach(c => { if (c && c.replies) tot += Object.keys(c.replies).length; });
+      const cEl = b.querySelector(".np-ccnt"); if (cEl) cEl.textContent = NORA_POSTS_MOD._fmtNum(tot);
+      const lCnt = Object.keys(pt.likes || {}).length;
+      const lEl = document.getElementById("np-lcnt-" + pid); if (lEl) lEl.textContent = NORA_POSTS_MOD._fmtNum(lCnt);
+    });
+  } catch (e) {}
+};
+if (!window._noraCardCountIv) window._noraCardCountIv = setInterval(() => { if (!document.hidden) window._noraSyncCardCounts(); }, 3500);
