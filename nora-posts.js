@@ -70,13 +70,16 @@ window.NORA_POSTS_MOD._renderCard = (pt, u) => {
       '<div style="flex:1;min-width:0;"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-weight:900;font-size:15px;color:#f4f1fa;">' + pt.nama + '</span>' + gBadge + pTag + '</div><div style="font-size:11.5px;color:#8e87ad;">' + jam + '</div></div>' +
       (mine ? '<button onclick="NORA_POSTS_MOD.menuPost(\'' + pt.id + '\')" style="background:rgba(255,255,255,.07);border:none;color:#cbd5e1;width:30px;height:30px;border-radius:10px;font-weight:900;cursor:pointer;">⋯</button>' : '') +
     '</div>' +
-    (pt.text ? '<div style="font-size:14.5px;color:#f4f1fa;line-height:1.45;margin-bottom:' + (pt.img ? "9px" : "4px") + ';white-space:pre-line;">' + pt.text + '</div>' : '') +
+    (pt.repostOf ? '<div style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;color:#6ee7b7;margin-bottom:6px;">' + NORA_IC.repost + ' Memposting ulang</div>' : '') +
+    (pt.text ? '<div style="font-size:14.5px;color:#f4f1fa;line-height:1.45;margin-bottom:' + ((pt.img || pt.repostOf) ? "9px" : "4px") + ';white-space:pre-line;">' + pt.text + '</div>' : '') +
+    (pt.repostOf ? '<div style="background:#13111f;border:1px solid rgba(167,139,250,.28);border-radius:14px;padding:10px;margin-bottom:6px;"><div onclick="if(window.NORA_PROFILE_MOD)NORA_PROFILE_MOD.bukaProfilWarga(\'' + (pt.repostOf.uid || "") + '\')" style="cursor:pointer;display:flex;align-items:center;gap:7px;margin-bottom:5px;"><div style="width:24px;height:24px;border-radius:50%;background:' + (pt.repostOf.grad || "#8b5cf6") + ';display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:#fff;">' + (pt.repostOf.nama || "W")[0] + '</div><span style="font-weight:900;font-size:12.5px;color:#f4f1fa;">' + (pt.repostOf.nama || "Warga") + '</span></div>' + (pt.repostOf.text ? '<div style="font-size:13.5px;color:#cbd5e1;line-height:1.4;margin-bottom:' + (pt.repostOf.img ? "7px" : "0") + ';white-space:pre-line;">' + pt.repostOf.text + '</div>' : '') + (pt.repostOf.img ? '<img src="' + pt.repostOf.img + '" style="width:100%;max-height:220px;object-fit:cover;border-radius:10px;">' : '') + '</div>' : '') +
     (pt.img ? '<img src="' + pt.img + '" style="width:100%;max-height:290px;object-fit:cover;border-radius:14px;margin-bottom:6px;">' : '') +
-    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-top:8px;margin-top:6px;border-top:1px solid rgba(167,139,250,.12);text-align:center;">' +
+    '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding-top:8px;margin-top:6px;border-top:1px solid rgba(167,139,250,.12);text-align:center;">' +
       '<div style="display:inline-flex;align-items:center;justify-content:center;gap:2px;"><button id="np-like-' + pt.id + '" data-liked="' + (liked ? "1" : "0") + '" data-cnt="' + lCnt + '" onclick="NORA_POSTS_MOD.toggleLike(\'' + pt.id + '\')" style="display:inline-flex;align-items:center;justify-content:center;background:none;border:none;color:' + (liked ? "#f472b6" : "#a59ec2") + ';padding:4px 3px;cursor:pointer;transition:transform .14s ease;">' + (liked ? NORA_SVG_IC.heartOn : NORA_SVG_IC.heartOff) + '</button><span id="np-lcnt-' + pt.id + '" onclick="event.stopPropagation();NORA_POSTS_MOD.bukaDaftarLike(\'' + pt.id + '\')" style="font-size:12.5px;font-weight:800;color:' + (liked ? "#f472b6" : "#a59ec2") + ';padding:4px 4px;cursor:pointer;">' + NORA_POSTS_MOD._fmtNum(lCnt) + '</span></div>' +
       '<button id="np-cmt-' + pt.id + '" onclick="NORA_POSTS_MOD.bukaKomentar(\'' + pt.id + '\')" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:none;color:#cbd5e1;font-size:12.5px;font-weight:800;cursor:pointer;">' + NORA_SVG_IC.cmt + ' <span class="np-ccnt">' + NORA_POSTS_MOD._fmtNum(cCnt) + '</span></button>' +
       '<button onclick="NORA_POSTS_MOD.kirimGiftPost(\'' + pt.uid + '\',\'' + (pt.nama || "").replace(/'/g, "") + '\')" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:none;color:#fde68a;font-size:12.5px;font-weight:800;cursor:pointer;">' + NORA_SVG_IC.gift + ' Gift</button>' +
-      '<button onclick="NORA_POSTS_MOD.bagikanPost(\'' + (pt.nama || "").replace(/'/g, "") + '\',\'' + (pt.text || "Foto di Nora").replace(/'/g, "").slice(0, 60) + '\',\'' + pt.id + '\')" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:none;color:#7dd3fc;font-size:12.5px;font-weight:800;cursor:pointer;">' + NORA_SVG_IC.share + ' Bagikan</button>' +
+      '<button id="np-bm-' + pt.id + '" data-cnt="' + Object.keys(pt.saves || {}).length + '" onclick="NORA_POSTS_MOD.toggleTandaiPost(\'' + pt.id + '\',' + (NORA_POSTS_MOD._getSaved(u.id).includes(pt.id) ? "true" : "false") + ')" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;background:none;border:none;color:' + (NORA_POSTS_MOD._getSaved(u.id).includes(pt.id) ? "#fbbf24" : "#a59ec2") + ';font-size:12px;font-weight:800;cursor:pointer;">' + (NORA_POSTS_MOD._getSaved(u.id).includes(pt.id) ? NORA_IC.bookmarkOn : NORA_IC.bookmarkOff) + (Object.keys(pt.saves || {}).length > 0 ? ' <span>' + NORA_POSTS_MOD._fmtNum(Object.keys(pt.saves || {}).length) + '</span>' : '') + '</button>' +
+    '<button onclick="NORA_POSTS_MOD.bagikanPost(\'' + (pt.nama || "").replace(/'/g, "") + '\',\'' + (pt.text || pt.repostOf?.text || "Foto di Nora").replace(/'/g, "").slice(0, 60) + '\',\'' + pt.id + '\')" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;background:none;border:none;color:#7dd3fc;font-size:12px;font-weight:800;cursor:pointer;">' + NORA_IC.share + ' Bagikan</button>' +
     '</div></div>';
 };
 window._noraPostLikeBusy = window._noraPostLikeBusy || {};
@@ -127,16 +130,24 @@ window.NORA_POSTS_MOD.bukaDaftarLike = async (pid) => {
   } catch (e) {}
 };
 window.NORA_POSTS_MOD._getSaved = (uid) => { try { return JSON.parse(localStorage.getItem("nora_saved_posts_" + uid) || "[]"); } catch (e) { return []; } };
-window.NORA_POSTS_MOD.toggleTandaiPost = (pid) => {
+window.NORA_POSTS_MOD.toggleTandaiPost = async (pid, hasServerSave) => {
   const u = NORA_APP.getUser(); if (!u || !pid) return;
   let arr = NORA_POSTS_MOD._getSaved(u.id);
-  const has = arr.includes(pid);
-  arr = has ? arr.filter(x => x !== pid) : [pid, ...arr];
+  const was = arr.includes(pid) || !!hasServerSave;
+  arr = was ? arr.filter(x => x !== pid) : [pid, ...arr];
   try { localStorage.setItem("nora_saved_posts_" + u.id, JSON.stringify(arr)); } catch (e) {}
+  const nxt = !was;
+  document.querySelectorAll("#np-bm-" + pid).forEach(b => {
+    const cnt = Math.max(0, Number(b.dataset.cnt || 0) + (nxt ? 1 : -1));
+    b.dataset.cnt = String(cnt);
+    b.style.color = nxt ? "#fbbf24" : "#a59ec2";
+    b.innerHTML = (nxt ? NORA_IC.bookmarkOn : NORA_IC.bookmarkOff) + (cnt > 0 ? " <span>" + NORA_POSTS_MOD._fmtNum(cnt) + "</span>" : "");
+  });
   const icEl = document.getElementById("sh-bm-ic"), txEl = document.getElementById("sh-bm-tx");
-  if (icEl) icEl.innerHTML = !has ? NORA_IC.bookmarkOn : NORA_IC.bookmarkOff;
-  if (txEl) txEl.textContent = !has ? "Ditandai" : "Tandai";
-  NORA_PROFILE_MOD?._toastIkuti?.(!has ? "🔖 Postingan ditandai & disimpan" : "Dihapus dari daftar ditandai");
+  if (icEl) icEl.innerHTML = nxt ? NORA_IC.bookmarkOn : NORA_IC.bookmarkOff;
+  if (txEl) txEl.textContent = nxt ? "Ditandai" : "Tandai";
+  NORA_PROFILE_MOD?._toastIkuti?.(nxt ? "🔖 Postingan ditandai" : "Dihapus dari daftar ditandai");
+  await fetch(FB_POST + "/posts/" + pid + "/saves/" + u.id + ".json", nxt ? { method: "PUT", headers: {"Content-Type":"application/json"}, body: "true" } : { method: "DELETE" }).catch(() => {});
   if (document.getElementById("prof-my-posts")) NORA_POSTS_MOD.renderProfilSlot(u);
 };
 window.NORA_POSTS_MOD.kirimShareKeChat = async (peerId, peerNama, pid, authorNama, teks) => {
@@ -153,16 +164,39 @@ window.NORA_POSTS_MOD.kirimShareKeChat = async (peerId, peerNama, pid, authorNam
 };
 window.NORA_POSTS_MOD.repostPost = async (pid) => {
   const u = NORA_APP.getUser(); if (!u || !pid) return;
+  document.getElementById("nora-share-sheet-bg")?.remove();
   try {
     const r = await fetch(FB_POST + "/posts/" + pid + ".json?t=" + Date.now(), { cache: "no-store" });
     const orig = await r.json(); if (!orig) return;
-    const newId = "p_" + Date.now();
-    const payload = { id: newId, uid: u.id, nama: u.nama, grad: u.grad, gender: u.gender || "", umur: u.umur || "", text: "🔁 Repost dari @" + (orig.nama || "Warga") + (orig.text ? ":\n" + orig.text : ""), img: orig.img || "", privacy: "publik", likes: {}, comments: {}, ts: Date.now() };
-    await fetch(FB_POST + "/posts/" + newId + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) });
-    document.getElementById("nora-share-sheet-bg")?.remove();
-    NORA_PROFILE_MOD?._toastIkuti?.("🔁 Berhasil di-repost ke Postingan!");
-    if (document.getElementById("np-feed-list")) NORA_POSTS_MOD.renderFeed(u);
-    if (document.getElementById("prof-my-posts")) NORA_POSTS_MOD.renderProfilSlot(u);
+    const baseOrig = orig.repostOf || { id: orig.id, uid: orig.uid, nama: orig.nama, grad: orig.grad, text: orig.text || "", img: orig.img || "" };
+    let priv = "publik";
+    const ov = NORA_APP.buatModalBase();
+    ov.innerHTML = '<div class="card" style="width:100%;max-width:365px;border-color:rgba(52,211,153,.45);">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:16px;color:#6ee7b7;">' + NORA_IC.repost + ' Posting Ulang</span><button onclick="document.getElementById(\'nora-modal\').remove()" style="background:none;border:none;color:#a59ec2;font-size:18px;cursor:pointer;">✕</button></div>' +
+      '<textarea id="rp-cap" rows="2" maxlength="240" placeholder="Tambahkan pemikiran atau captionmu (opsional)..." style="width:100%;background:#12101c;border:1px solid #3b335c;border-radius:12px;padding:9px 11px;color:#fff;font-size:14px;outline:none;resize:none;margin-bottom:8px;"></textarea>' +
+      '<div style="background:#141220;border:1px solid rgba(167,139,250,.28);border-radius:14px;padding:10px;margin-bottom:10px;">' +
+        '<div style="display:flex;align-items:center;gap:7px;margin-bottom:5px;"><div style="width:24px;height:24px;border-radius:50%;background:' + (baseOrig.grad || "#8b5cf6") + ';display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:#fff;">' + (baseOrig.nama || "W")[0] + '</div><span style="font-weight:900;font-size:12.5px;color:#f4f1fa;">' + (baseOrig.nama || "Warga") + '</span></div>' +
+        (baseOrig.text ? '<div style="font-size:13px;color:#cbd5e1;line-height:1.4;margin-bottom:' + (baseOrig.img ? "6px" : "0") + ';">' + baseOrig.text + '</div>' : '') +
+        (baseOrig.img ? '<img src="' + baseOrig.img + '" style="width:100%;max-height:140px;object-fit:cover;border-radius:10px;">' : '') +
+      '</div>' +
+      '<div id="rp-priv-pills" style="display:flex;gap:6px;margin-bottom:12px;">' +
+        '<button type="button" data-v="publik" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:99px;padding:6px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid #34d399;background:rgba(52,211,153,.22);color:#fff;">' + NORA_IC.globe + ' Publik</button>' +
+        '<button type="button" data-v="teman" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:99px;padding:6px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;">' + NORA_IC.friends + ' Teman</button>' +
+        '<button type="button" data-v="pribadi" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:99px;padding:6px;font-size:11.5px;font-weight:800;cursor:pointer;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;">' + NORA_IC.lock + ' Pribadi</button>' +
+      '</div>' +
+      '<button id="rp-go" type="button" class="btn-soft" style="width:100%;padding:11px;border-radius:12px;font-size:14px;">🔁 Terbitkan Posting Ulang</button></div>';
+    document.querySelectorAll("#rp-priv-pills button").forEach(b => {
+      b.onclick = () => { priv = b.dataset.v; document.querySelectorAll("#rp-priv-pills button").forEach(x => { x.style.background = x === b ? "rgba(52,211,153,.22)" : "rgba(255,255,255,.05)"; x.style.borderColor = x === b ? "#34d399" : "rgba(255,255,255,.15)"; }); };
+    });
+    document.getElementById("rp-go").onclick = async () => {
+      const cap = document.getElementById("rp-cap").value.trim(), newId = "p_" + Date.now();
+      const payload = { id: newId, uid: u.id, nama: u.nama, grad: u.grad, gender: u.gender || "", umur: u.umur || "", text: cap, img: "", repostOf: baseOrig, privacy: priv, likes: {}, comments: {}, saves: {}, ts: Date.now() };
+      await fetch(FB_POST + "/posts/" + newId + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+      ov.remove();
+      NORA_PROFILE_MOD?._toastIkuti?.("🔁 Berhasil diposting ulang!");
+      if (document.getElementById("np-feed-list")) NORA_POSTS_MOD.renderFeed(u);
+      if (document.getElementById("prof-my-posts")) NORA_POSTS_MOD.renderProfilSlot(u);
+    };
   } catch (e) {}
 };
 window.NORA_POSTS_MOD.bukaDaftarDitandai = async () => {
