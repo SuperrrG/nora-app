@@ -76,7 +76,7 @@ window.NORA_POSTS_MOD._renderCard = (pt, u) => {
       '<div style="display:inline-flex;align-items:center;justify-content:center;gap:2px;"><button id="np-like-' + pt.id + '" data-liked="' + (liked ? "1" : "0") + '" data-cnt="' + lCnt + '" onclick="NORA_POSTS_MOD.toggleLike(\'' + pt.id + '\')" style="display:inline-flex;align-items:center;justify-content:center;background:none;border:none;color:' + (liked ? "#f472b6" : "#a59ec2") + ';padding:4px 3px;cursor:pointer;transition:transform .14s ease;">' + (liked ? NORA_SVG_IC.heartOn : NORA_SVG_IC.heartOff) + '</button><span id="np-lcnt-' + pt.id + '" onclick="event.stopPropagation();NORA_POSTS_MOD.bukaDaftarLike(\'' + pt.id + '\')" style="font-size:12.5px;font-weight:800;color:' + (liked ? "#f472b6" : "#a59ec2") + ';padding:4px 4px;cursor:pointer;">' + NORA_POSTS_MOD._fmtNum(lCnt) + '</span></div>' +
       '<button id="np-cmt-' + pt.id + '" onclick="NORA_POSTS_MOD.bukaKomentar(\'' + pt.id + '\')" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:none;color:#cbd5e1;font-size:12.5px;font-weight:800;cursor:pointer;">' + NORA_SVG_IC.cmt + ' <span class="np-ccnt">' + NORA_POSTS_MOD._fmtNum(cCnt) + '</span></button>' +
       '<button onclick="NORA_POSTS_MOD.kirimGiftPost(\'' + pt.uid + '\',\'' + (pt.nama || "").replace(/'/g, "") + '\')" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:none;color:#fde68a;font-size:12.5px;font-weight:800;cursor:pointer;">' + NORA_SVG_IC.gift + ' Gift</button>' +
-      '<button onclick="NORA_POSTS_MOD.bagikanPost(\'' + (pt.nama || "").replace(/'/g, "") + '\',\'' + (pt.text || "Foto di Nora").replace(/'/g, "").slice(0, 60) + '\')" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:none;color:#7dd3fc;font-size:12.5px;font-weight:800;cursor:pointer;">' + NORA_SVG_IC.share + ' Bagikan</button>' +
+      '<button onclick="NORA_POSTS_MOD.bagikanPost(\'' + (pt.nama || "").replace(/'/g, "") + '\',\'' + (pt.text || "Foto di Nora").replace(/'/g, "").slice(0, 60) + '\',\'' + pt.id + '\')" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:none;color:#7dd3fc;font-size:12.5px;font-weight:800;cursor:pointer;">' + NORA_SVG_IC.share + ' Bagikan</button>' +
     '</div></div>';
 };
 window._noraPostLikeBusy = window._noraPostLikeBusy || {};
@@ -126,10 +126,95 @@ window.NORA_POSTS_MOD.bukaDaftarLike = async (pid) => {
     }).join("") : '<div style="text-align:center;padding:30px;color:#8e87ad;font-size:13px;">Belum ada yang menyukai postingan ini.</div>';
   } catch (e) {}
 };
-window.NORA_POSTS_MOD.bagikanPost = (nama, teks) => {
-  const str = "✨ Postingan " + nama + " di Nora: \"" + teks + "\" — " + location.origin + location.pathname;
-  try { navigator.clipboard.writeText(str); } catch (e) {}
-  NORA_APP.noraAlert("Tautan Postingan Disalin", "Cuplikan postingan berhasil disalin untuk dibagikan!", "↗️");
+window.NORA_POSTS_MOD._getSaved = (uid) => { try { return JSON.parse(localStorage.getItem("nora_saved_posts_" + uid) || "[]"); } catch (e) { return []; } };
+window.NORA_POSTS_MOD.toggleTandaiPost = (pid) => {
+  const u = NORA_APP.getUser(); if (!u || !pid) return;
+  let arr = NORA_POSTS_MOD._getSaved(u.id);
+  const has = arr.includes(pid);
+  arr = has ? arr.filter(x => x !== pid) : [pid, ...arr];
+  try { localStorage.setItem("nora_saved_posts_" + u.id, JSON.stringify(arr)); } catch (e) {}
+  const icEl = document.getElementById("sh-bm-ic"), txEl = document.getElementById("sh-bm-tx");
+  if (icEl) icEl.innerHTML = !has ? NORA_IC.bookmarkOn : NORA_IC.bookmarkOff;
+  if (txEl) txEl.textContent = !has ? "Ditandai" : "Tandai";
+  NORA_PROFILE_MOD?._toastIkuti?.(!has ? "🔖 Postingan ditandai & disimpan" : "Dihapus dari daftar ditandai");
+  if (document.getElementById("prof-my-posts")) NORA_POSTS_MOD.renderProfilSlot(u);
+};
+window.NORA_POSTS_MOD.kirimShareKeChat = async (peerId, peerNama, pid, authorNama, teks) => {
+  const u = NORA_APP.getUser(); if (!u || !peerId) return;
+  const pairId = [u.id, peerId].sort().join("_"), mid = "sh_" + Date.now(), nowTs = Date.now();
+  const pv = "📌 Postingan dari " + authorNama + ": " + (teks || "Lihat postingan di Nora");
+  const payload = { id: mid, from: u.id, text: pv, sharePid: pid, ts: nowTs };
+  await Promise.all([
+    fetch(FB_POST + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }),
+    fetch(FB_POST + "/dm_inbox/" + u.id + "/" + peerId + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peerNama, lastText: pv, lastFrom: u.id, lastRead: false, ts: nowTs }) }),
+    window._noraBumpInbox ? window._noraBumpInbox(peerId, u.id, u.nama, pv, nowTs) : Promise.resolve()
+  ]).catch(() => {});
+  NORA_PROFILE_MOD?._toastIkuti?.("✈️ Terkirim ke " + peerNama);
+};
+window.NORA_POSTS_MOD.repostPost = async (pid) => {
+  const u = NORA_APP.getUser(); if (!u || !pid) return;
+  try {
+    const r = await fetch(FB_POST + "/posts/" + pid + ".json?t=" + Date.now(), { cache: "no-store" });
+    const orig = await r.json(); if (!orig) return;
+    const newId = "p_" + Date.now();
+    const payload = { id: newId, uid: u.id, nama: u.nama, grad: u.grad, gender: u.gender || "", umur: u.umur || "", text: "🔁 Repost dari @" + (orig.nama || "Warga") + (orig.text ? ":\n" + orig.text : ""), img: orig.img || "", privacy: "publik", likes: {}, comments: {}, ts: Date.now() };
+    await fetch(FB_POST + "/posts/" + newId + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+    document.getElementById("nora-share-sheet-bg")?.remove();
+    NORA_PROFILE_MOD?._toastIkuti?.("🔁 Berhasil di-repost ke Postingan!");
+    if (document.getElementById("np-feed-list")) NORA_POSTS_MOD.renderFeed(u);
+    if (document.getElementById("prof-my-posts")) NORA_POSTS_MOD.renderProfilSlot(u);
+  } catch (e) {}
+};
+window.NORA_POSTS_MOD.bukaDaftarDitandai = async () => {
+  const u = NORA_APP.getUser(); if (!u) return;
+  const savedIds = NORA_POSTS_MOD._getSaved(u.id);
+  const ov = NORA_APP.buatModalBase();
+  ov.innerHTML = '<div class="card" style="width:100%;max-width:375px;max-height:78vh;display:flex;flex-direction:column;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:16px;color:#fde68a;">' + NORA_IC.bookmarkOn + ' Postingan Ditandai (' + savedIds.length + ')</span><button onclick="document.getElementById(\'nora-modal\').remove()" style="background:none;border:none;color:#a59ec2;font-size:18px;cursor:pointer;">✕</button></div><div id="saved-posts-box" style="flex:1;overflow-y:auto;">Memuat...</div></div>';
+  try {
+    const r = await fetch(FB_POST + "/posts.json?t=" + Date.now(), { cache: "no-store" });
+    const all = (await r.json()) || {};
+    const list = savedIds.map(id => all[id]).filter(Boolean);
+    const box = document.getElementById("saved-posts-box");
+    if (box) box.innerHTML = list.length ? list.map(pt => NORA_POSTS_MOD._renderCard(pt, u)).join("") : '<div style="text-align:center;padding:24px;color:#8e87ad;font-size:13px;">Belum ada postingan yang ditandai.<br>Ketuk <b>Bagikan › Tandai</b> pada postingan mana saja untuk menyimpannya di sini!</div>';
+  } catch (e) {}
+};
+window.NORA_POSTS_MOD.bagikanPost = async (nama, teks, pid) => {
+  const u = NORA_APP.getUser(); if (!u) return;
+  document.getElementById("nora-share-sheet-bg")?.remove();
+  const isSaved = pid ? NORA_POSTS_MOD._getSaved(u.id).includes(pid) : false;
+  const bg = document.createElement("div"); bg.id = "nora-share-sheet-bg";
+  bg.style.cssText = "position:fixed;inset:0;z-index:9995;background:rgba(8,7,14,.62);display:flex;flex-direction:column;justify-content:flex-end;max-width:440px;margin:0 auto;opacity:0;transition:opacity .2s ease;";
+  bg.innerHTML = '<div id="nora-share-sheet" style="width:100%;background:#161422;border-top:1px solid rgba(167,139,250,.3);border-radius:22px 22px 0 0;padding:10px 16px calc(16px + env(safe-area-inset-bottom, 0px));transform:translateY(100%);transition:transform .24s cubic-bezier(.22,1,.36,1);box-shadow:0 -12px 36px rgba(0,0,0,.6);">' +
+    '<div style="width:38px;height:4px;border-radius:99px;background:rgba(255,255,255,.22);margin:0 auto 10px;"></div>' +
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><span style="font-weight:900;font-size:15px;color:#f4f1fa;">Bagikan ke Teman</span><button id="sh-cls" type="button" style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.08);border:none;color:#cbd5e1;font-size:14px;cursor:pointer;">✕</button></div>' +
+    '<div id="sh-peers" style="display:flex;gap:12px;overflow-x:auto;padding-bottom:12px;border-bottom:1px solid rgba(167,139,250,.12);margin-bottom:12px;"><div style="font-size:12.5px;color:#8e87ad;">Memuat teman interaksi...</div></div>' +
+    '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">' +
+      '<button id="sh-repost" type="button" style="display:flex;flex-direction:column;align-items:center;gap:6px;background:#1e1b2e;border:1px solid rgba(52,211,153,.28);border-radius:14px;padding:11px 6px;color:#f4f1fa;font-size:12px;font-weight:800;cursor:pointer;">' + NORA_IC.repost + '<span>Repost</span></button>' +
+      '<button id="sh-bm" type="button" style="display:flex;flex-direction:column;align-items:center;gap:6px;background:#1e1b2e;border:1px solid rgba(251,191,36,.28);border-radius:14px;padding:11px 6px;color:#f4f1fa;font-size:12px;font-weight:800;cursor:pointer;"><span id="sh-bm-ic">' + (isSaved ? NORA_IC.bookmarkOn : NORA_IC.bookmarkOff) + '</span><span id="sh-bm-tx">' + (isSaved ? "Ditandai" : "Tandai") + '</span></button>' +
+      '<button id="sh-copy" type="button" style="display:flex;flex-direction:column;align-items:center;gap:6px;background:#1e1b2e;border:1px solid rgba(56,189,248,.28);border-radius:14px;padding:11px 6px;color:#f4f1fa;font-size:12px;font-weight:800;cursor:pointer;">' + NORA_IC.link + '<span>Salin / Share</span></button>' +
+    '</div></div>';
+  document.body.appendChild(bg);
+  const sh = document.getElementById("nora-share-sheet"); void bg.offsetWidth; bg.style.opacity = "1"; if (sh) sh.style.transform = "translateY(0)";
+  const tutup = () => { bg.style.opacity = "0"; if (sh) sh.style.transform = "translateY(100%)"; setTimeout(() => bg.remove(), 220); };
+  bg.onclick = (e) => { if (e.target === bg) tutup(); }; document.getElementById("sh-cls").onclick = tutup;
+  document.getElementById("sh-repost").onclick = () => { if (pid) NORA_POSTS_MOD.repostPost(pid); };
+  document.getElementById("sh-bm").onclick = () => { if (pid) NORA_POSTS_MOD.toggleTandaiPost(pid); };
+  document.getElementById("sh-copy").onclick = () => {
+    const str = "✨ Postingan " + nama + " di Nora: \"" + teks + "\" — " + location.origin + location.pathname;
+    if (navigator.share) { navigator.share({ title: "Postingan Nora", text: str }).catch(() => {}); }
+    else { try { navigator.clipboard.writeText(str); } catch (e) {} NORA_PROFILE_MOD?._toastIkuti?.("🔗 Tautan postingan disalin!"); }
+    tutup();
+  };
+  try {
+    const [ri, ru] = await Promise.all([fetch(FB_POST + "/dm_inbox/" + u.id + ".json?t=" + Date.now(), { cache: "no-store" }), fetch(FB_POST + "/users.json?t=" + Date.now(), { cache: "no-store" })]);
+    const inb = (await ri.json()) || {}, users = (await ru.json()) || {};
+    const sorted = Object.entries(inb).filter(([k, v]) => k !== "nora_herald" && k !== u.id && v && !(window._noraIsVipHidden && window._noraIsVipHidden(k))).sort((a, b) => Number(b[1].ts || 0) - Number(a[1].ts || 0)).slice(0, 10);
+    const pEl = document.getElementById("sh-peers");
+    if (pEl) pEl.innerHTML = sorted.length ? sorted.map(([k, v]) => {
+      const w = users[k] || { nama: v.nama || k, grad: "#8b5cf6" }, nm = (w.nama || v.nama || k).replace(/'/g, "");
+      return '<div onclick="NORA_POSTS_MOD.kirimShareKeChat(\'' + k + '\',\'' + nm + '\',\'' + (pid || "") + '\',\'' + nama.replace(/'/g, "") + '\',\'' + teks.replace(/'/g, "") + '\')" style="display:flex;flex-direction:column;align-items:center;gap:5px;min-width:62px;cursor:pointer;"><div style="width:48px;height:48px;border-radius:50%;background:' + (w.grad || "#8b5cf6") + ';display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;border:2px solid rgba(167,139,250,.35);">' + (nm[0] || "W") + '</div><span style="font-size:11.5px;font-weight:800;color:#e2e8f0;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + nm + '</span></div>';
+    }).join("") : '<div style="font-size:12.5px;color:#8e87ad;">Belum ada riwayat chat teman.</div>';
+  } catch (e) {}
 };
 window._noraCmtCache = window._noraCmtCache || {};
 window._noraCmtLikeBusy = window._noraCmtLikeBusy || {};
@@ -237,8 +322,8 @@ window.NORA_POSTS_MOD.menuPost = async (pid) => {
 };
 window.NORA_POSTS_MOD.renderProfilSlot = async (u) => {
   const slot = document.getElementById("prof-my-posts"); if (!slot) return;
-  const dr = NORA_POSTS_MOD._getDrafts(u.id);
-  slot.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><span style="font-weight:900;font-size:15.5px;color:#f4f1fa;">' + NORA_SVG_IC.spark + ' Postingan Saya</span><div style="display:flex;gap:6px;">' + (dr.length ? '<button onclick="NORA_POSTS_MOD.bukaFolderDraft()" style="background:rgba(244,114,182,.18);border:1px solid #f472b6;color:#f9a8d4;border-radius:99px;padding:7px 11px;font-size:12px;font-weight:900;">' + NORA_SVG_IC.draft + ' Draft (' + dr.length + ')</button>' : '') + '<button onclick="NORA_POSTS_MOD.bukaComposer()" class="btn-soft" style="padding:7px 13px!important;font-size:12px!important;">+ Buat Postingan</button></div></div><div id="prof-posts-list">' + (localStorage.getItem("nora_my_posts_cache_" + u.id) || '<div style="text-align:center;padding:14px;color:#a59ec2;font-size:13px;">Memuat postingan...</div>') + '</div>';
+  const dr = NORA_POSTS_MOD._getDrafts(u.id), sv = NORA_POSTS_MOD._getSaved(u.id);
+  slot.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px;"><span style="font-weight:900;font-size:15.5px;color:#f4f1fa;">' + NORA_IC.spark + ' Postingan Saya</span><div style="display:flex;gap:5px;flex-wrap:wrap;">' + (sv.length ? '<button onclick="NORA_POSTS_MOD.bukaDaftarDitandai()" style="display:inline-flex;align-items:center;gap:4px;background:rgba(251,191,36,.16);border:1px solid rgba(251,191,36,.45);color:#fde68a;border-radius:99px;padding:6px 10px;font-size:11.5px;font-weight:900;">' + NORA_IC.bookmarkOn + ' Ditandai (' + sv.length + ')</button>' : '') + (dr.length ? '<button onclick="NORA_POSTS_MOD.bukaFolderDraft()" style="display:inline-flex;align-items:center;gap:4px;background:rgba(244,114,182,.18);border:1px solid #f472b6;color:#f9a8d4;border-radius:99px;padding:6px 10px;font-size:11.5px;font-weight:900;">' + NORA_IC.draft + ' Draft (' + dr.length + ')</button>' : '') + '<button onclick="NORA_POSTS_MOD.bukaComposer()" class="btn-soft" style="padding:6px 12px!important;font-size:11.5px!important;">+ Posting</button></div></div><div id="prof-posts-list">' + (localStorage.getItem("nora_my_posts_cache_" + u.id) || '<div style="text-align:center;padding:14px;color:#a59ec2;font-size:13px;">Memuat postingan...</div>') + '</div>';
   try {
     const r = await fetch(FB_POST + "/posts.json?t=" + Date.now(), { cache: "no-store" });
     const mine = Object.values((await r.json()) || {}).filter(x => x && x.uid === u.id).sort((a, b) => (b.ts || 0) - (a.ts || 0));
