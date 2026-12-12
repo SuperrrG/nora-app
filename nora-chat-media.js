@@ -429,6 +429,14 @@ btn.onpointerup = btn.onpointercancel = () => { if (holding && !locked) stopAll(
       if (mine) return '<div style="display:inline-flex;align-items:center;gap:6px;font-weight:800;">' + ic.once + ' Pesan Sekali Lihat</div>';
       return '<div onclick="event.stopPropagation();NORA_CHAT_MEDIA.bukaPesanSekaliLihat(\'' + pairId + '\',\'' + m.id + '\',\'' + sn + '\')" style="display:inline-flex;align-items:center;gap:7px;font-weight:900;color:#fde68a;cursor:pointer;">' + ic.once + ' Pesan Sekali Lihat <span style="font-size:11px;opacity:.85;">(Buka)</span></div>';
     }
+    if (m.sharePost) {
+      const sp = m.sharePost, pidSafe = String(sp.pid || "").replace(/[^a-zA-Z0-9_]/g, "");
+      return '<div onclick="event.stopPropagation();if(window.NORA_POSTS_MOD&&NORA_POSTS_MOD.bukaDetailPost)NORA_POSTS_MOD.bukaDetailPost(\'' + pidSafe + '\')" style="width:215px;max-width:100%;background:rgba(15,13,26,.55);border:1px solid rgba(255,255,255,.18);border-radius:12px;overflow:hidden;cursor:pointer;">' +
+        '<div style="padding:7px 9px;background:rgba(255,255,255,.07);font-size:11.5px;font-weight:900;color:#fde68a;display:flex;align-items:center;justify-content:space-between;"><span>📌 ' + (sp.nama || "Postingan") + '</span><span style="font-size:10.5px;color:#e2e8f0;">Buka ›</span></div>' +
+        (sp.img ? '<img src="' + sp.img + '" style="display:block;width:100%;max-height:155px;object-fit:cover;">' : '') +
+        (sp.text ? '<div style="padding:7px 9px;font-size:12.5px;color:#f4f1fa;line-height:1.38;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;">' + sp.text + '</div>' : '') +
+      '</div>';
+    }
     return '<div>' + (m.text || "") + '</div>';
   },
 

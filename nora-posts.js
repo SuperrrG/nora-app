@@ -150,17 +150,46 @@ window.NORA_POSTS_MOD.toggleTandaiPost = async (pid, hasServerSave) => {
   await fetch(FB_POST + "/posts/" + pid + "/saves/" + u.id + ".json", nxt ? { method: "PUT", headers: {"Content-Type":"application/json"}, body: "true" } : { method: "DELETE" }).catch(() => {});
   if (document.getElementById("prof-my-posts")) NORA_POSTS_MOD.renderProfilSlot(u);
 };
-window.NORA_POSTS_MOD.kirimShareKeChat = async (peerId, peerNama, pid, authorNama, teks) => {
+window.NORA_POSTS_MOD.bukaDetailPost = async (pid) => {
+  const u = NORA_APP.getUser(); if (!u || !pid) return;
+  try {
+    const r = await fetch(FB_POST + "/posts/" + pid + ".json?t=" + Date.now(), { cache: "no-store" });
+    const pt = await r.json();
+    if (!pt) return NORA_APP.noraAlert("Tidak Ditemukan", "Postingan ini sudah dihapus oleh pemiliknya.", "📌");
+    const ov = NORA_APP.buatModalBase();
+    ov.innerHTML = '<div style="width:100%;max-width:385px;max-height:84vh;overflow-y:auto;"><div style="display:flex;justify-content:flex-end;margin-bottom:6px;"><button onclick="document.getElementById(\'nora-modal\').remove()" style="background:rgba(22,20,34,.95);border:1px solid rgba(167,139,250,.35);color:#fff;border-radius:99px;padding:5px 12px;font-size:12.5px;font-weight:900;cursor:pointer;">✕ Tutup</button></div>' + NORA_POSTS_MOD._renderCard(pt, u) + '</div>';
+  } catch (e) {}
+};
+window.NORA_POSTS_MOD.kirimShareKeChat = async (peerId, peerNama, pid, authorNama, teks, elAvatar) => {
   const u = NORA_APP.getUser(); if (!u || !peerId) return;
+  if (elAvatar) {
+    if (elAvatar.dataset.sent === "1") return;
+    elAvatar.dataset.sent = "1";
+    const ring = elAvatar.querySelector("div");
+    if (ring) { ring.style.borderColor = "#34d399"; ring.innerHTML = "✓"; ring.style.background = "linear-gradient(135deg,#059669,#10b981)"; }
+    const lbl = elAvatar.querySelector("span");
+    if (lbl) { lbl.textContent = "Terkirim"; lbl.style.color = "#6ee7b7"; }
+  }
+  let postSnap = { pid: pid || "", nama: authorNama || "Warga", text: teks || "", img: "" };
+  if (pid) {
+    try {
+      const rp = await fetch(FB_POST + "/posts/" + pid + ".json?t=" + Date.now(), { cache: "no-store" });
+      const orig = await rp.json();
+      if (orig) {
+        const b = orig.repostOf || orig;
+        postSnap = { pid: orig.id || pid, nama: orig.nama || authorNama, text: orig.text || b.text || "", img: orig.img || b.img || "" };
+      }
+    } catch (e) {}
+  }
   const pairId = [u.id, peerId].sort().join("_"), mid = "sh_" + Date.now(), nowTs = Date.now();
-  const pv = "📌 Postingan dari " + authorNama + ": " + (teks || "Lihat postingan di Nora");
-  const payload = { id: mid, from: u.id, text: pv, sharePid: pid, ts: nowTs };
+  const pv = "📌 Postingan dari " + postSnap.nama + (postSnap.text ? ": " + postSnap.text.slice(0, 45) : "");
+  const payload = { id: mid, from: u.id, text: pv, sharePost: postSnap, ts: nowTs };
   await Promise.all([
     fetch(FB_POST + "/dm_chats/" + pairId + "/" + mid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload) }),
     fetch(FB_POST + "/dm_inbox/" + u.id + "/" + peerId + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ nama: peerNama, lastText: pv, lastFrom: u.id, lastRead: false, ts: nowTs }) }),
     window._noraBumpInbox ? window._noraBumpInbox(peerId, u.id, u.nama, pv, nowTs) : Promise.resolve()
   ]).catch(() => {});
-  NORA_PROFILE_MOD?._toastIkuti?.("✈️ Terkirim ke " + peerNama);
+  NORA_PROFILE_MOD?._toastIkuti?.("✈️ Postingan terkirim ke " + peerNama);
 };
 window.NORA_POSTS_MOD.repostPost = async (pid) => {
   const u = NORA_APP.getUser(); if (!u || !pid) return;
@@ -246,7 +275,7 @@ window.NORA_POSTS_MOD.bagikanPost = async (nama, teks, pid) => {
     const pEl = document.getElementById("sh-peers");
     if (pEl) pEl.innerHTML = sorted.length ? sorted.map(([k, v]) => {
       const w = users[k] || { nama: v.nama || k, grad: "#8b5cf6" }, nm = (w.nama || v.nama || k).replace(/'/g, "");
-      return '<div onclick="NORA_POSTS_MOD.kirimShareKeChat(\'' + k + '\',\'' + nm + '\',\'' + (pid || "") + '\',\'' + nama.replace(/'/g, "") + '\',\'' + teks.replace(/'/g, "") + '\')" style="display:flex;flex-direction:column;align-items:center;gap:5px;min-width:62px;cursor:pointer;"><div style="width:48px;height:48px;border-radius:50%;background:' + (w.grad || "#8b5cf6") + ';display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;border:2px solid rgba(167,139,250,.35);">' + (nm[0] || "W") + '</div><span style="font-size:11.5px;font-weight:800;color:#e2e8f0;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + nm + '</span></div>';
+      return '<div onclick="NORA_POSTS_MOD.kirimShareKeChat(\'' + k + '\',\'' + nm + '\',\'' + (pid || "") + '\',\'' + nama.replace(/'/g, "") + '\',\'' + teks.replace(/'/g, "") + '\',this)" style="display:flex;flex-direction:column;align-items:center;gap:5px;min-width:62px;cursor:pointer;"><div style="width:48px;height:48px;border-radius:50%;background:' + (w.grad || "#8b5cf6") + ';display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;border:2px solid rgba(167,139,250,.35);">' + (nm[0] || "W") + '</div><span style="font-size:11.5px;font-weight:800;color:#e2e8f0;max-width:64px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + nm + '</span></div>';
     }).join("") : '<div style="font-size:12.5px;color:#8e87ad;">Belum ada riwayat chat teman.</div>';
   } catch (e) {}
 };
