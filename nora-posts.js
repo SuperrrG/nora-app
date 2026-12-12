@@ -109,113 +109,75 @@ window.NORA_POSTS_MOD.bagikanPost = (nama, teks) => {
 };
 window._noraCmtCache = window._noraCmtCache || {};
 window._noraCmtLikeBusy = window._noraCmtLikeBusy || {};
-window.NORA_POSTS_MOD.toggleLikeKomentar = async (pid, cid) => {
+window._noraCmtOpenReps = window._noraCmtOpenReps || {};
+window.NORA_POSTS_MOD.toggleLikeKomentar = async (pid, cid, rid) => {
   const u = NORA_APP.getUser(); if (!u || !pid || !cid) return;
-  const lkKey = pid + "_" + cid;
+  const tid = rid || cid, lkKey = pid + "_" + tid;
   if (window._noraCmtLikeBusy[lkKey]) return;
   window._noraCmtLikeBusy[lkKey] = true;
-  const btn = document.getElementById("clike-" + cid);
-  const was = btn ? btn.dataset.liked === "1" : false;
-  const nxt = !was;
+  const btn = document.getElementById("clike-" + tid), was = btn ? btn.dataset.liked === "1" : false, nxt = !was;
   const cnt = Math.max(0, (btn ? Number(btn.dataset.cnt || 0) : 0) + (nxt ? 1 : -1));
-  if (btn) {
-    btn.dataset.liked = nxt ? "1" : "0";
-    btn.dataset.cnt = String(cnt);
-    btn.style.color = nxt ? "#f472b6" : "#8e87ad";
-    btn.innerHTML = (nxt ? NORA_SVG_IC.heartOn : NORA_SVG_IC.heartOff) + (cnt > 0 ? ' <span>' + NORA_POSTS_MOD._fmtNum(cnt) + '</span>' : '');
-  }
-  try {
-    await fetch(FB_POST + "/posts/" + pid + "/comments/" + cid + "/likes/" + u.id + ".json", was ? { method: "DELETE" } : { method: "PUT", headers: {"Content-Type":"application/json"}, body: "true" });
-  } catch (e) {}
+  if (btn) { btn.dataset.liked = nxt ? "1" : "0"; btn.dataset.cnt = String(cnt); btn.style.color = nxt ? "#f472b6" : "#8e87ad"; btn.innerHTML = (nxt ? NORA_SVG_IC.heartOn : NORA_SVG_IC.heartOff) + (cnt > 0 ? " <span>" + NORA_POSTS_MOD._fmtNum(cnt) + "</span>" : ""); }
+  const path = rid ? "/posts/" + pid + "/comments/" + cid + "/replies/" + rid + "/likes/" + u.id + ".json" : "/posts/" + pid + "/comments/" + cid + "/likes/" + u.id + ".json";
+  try { await fetch(FB_POST + path, was ? { method: "DELETE" } : { method: "PUT", headers: {"Content-Type":"application/json"}, body: "true" }); } catch (e) {}
   setTimeout(() => { window._noraCmtLikeBusy[lkKey] = false; }, 320);
+};
+window.NORA_POSTS_MOD.toggleBalasan = (cid) => {
+  window._noraCmtOpenReps[cid] = !window._noraCmtOpenReps[cid];
+  const box = document.getElementById("crep-list-" + cid), lbl = document.getElementById("crep-btn-" + cid);
+  if (box) box.style.display = window._noraCmtOpenReps[cid] ? "flex" : "none";
+  if (lbl) { const c = lbl.dataset.cnt || "1"; lbl.innerHTML = window._noraCmtOpenReps[cid] ? "Sembunyikan balasan ▴" : "── Lihat " + c + " balasan ▾"; }
+};
+window.NORA_POSTS_MOD.setBalasKomentar = (cid, nama) => {
+  window._noraReplyTarget = { cid, nama };
+  const bar = document.getElementById("cmt-rep-bar"), inp = document.getElementById("cmt-inp");
+  if (bar) { bar.style.display = "flex"; bar.innerHTML = '<span>Membalas <b>' + nama + '</b></span><button type="button" onclick="window._noraReplyTarget=null;this.parentElement.style.display=\'none\';" style="background:none;border:none;color:#94a3b8;font-size:14px;cursor:pointer;">✕</button>'; }
+  if (inp) { inp.dataset.ph = "Balas " + nama + "..."; inp.focus(); }
 };
 window.NORA_POSTS_MOD.bukaKomentar = async (pid) => {
   const u = NORA_APP.getUser(); if (!u) return;
+  window._noraReplyTarget = null;
   document.getElementById("nora-cmt-sheet-bg")?.remove();
-  if (!document.getElementById("nora-cmt-ph-css")) {
-    const st = document.createElement("style"); st.id = "nora-cmt-ph-css";
-    st.textContent = "#cmt-inp:empty::before{content:attr(data-ph);color:#8b84a8;pointer-events:none;}";
-    document.head.appendChild(st);
-  }
+  if (!document.getElementById("nora-cmt-ph-css")) { const st = document.createElement("style"); st.id = "nora-cmt-ph-css"; st.textContent = "#cmt-inp:empty::before{content:attr(data-ph);color:#8b84a8;pointer-events:none;}"; document.head.appendChild(st); }
   let esCmt = null;
   const bg = document.createElement("div"); bg.id = "nora-cmt-sheet-bg";
-  bg.style.cssText = "position:fixed;inset:0;z-index:9995;background:rgba(8,7,14,.62);display:flex;flex-direction:column;justify-content:flex-end;max-width:440px;margin:0 auto;opacity:0;transition:opacity .2s ease;will-change:opacity;";
-  bg.innerHTML = '<div id="nora-cmt-sheet" style="width:100%;height:72vh;max-height:560px;background:#161422;border-top:1px solid rgba(167,139,250,.28);border-radius:22px 22px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .24s cubic-bezier(.22,1,.36,1);will-change:transform;box-shadow:0 -12px 36px rgba(0,0,0,.6);">' +
-    '<div style="padding:10px 16px 8px;border-bottom:1px solid rgba(167,139,250,.12);flex-shrink:0;">' +
-      '<div style="width:38px;height:4px;border-radius:99px;background:rgba(255,255,255,.22);margin:0 auto 8px;"></div>' +
-      '<div style="display:flex;align-items:center;justify-content:space-between;"><span style="width:28px;"></span><span id="cmt-sheet-ttl" style="font-weight:900;font-size:14.5px;color:#f4f1fa;">Komentar</span><button id="cmt-sheet-cls" type="button" style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.08);border:none;color:#cbd5e1;font-size:14px;cursor:pointer;">✕</button></div>' +
-    '</div>' +
-    '<div id="cmt-box" style="flex:1;min-height:0;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:10px;"></div>' +
-    '<div style="display:flex;align-items:center;gap:8px;padding:9px 12px calc(10px + env(safe-area-inset-bottom, 0px));background:#12101c;border-top:1px solid rgba(167,139,250,.14);flex-shrink:0;">' +
-      '<div style="width:34px;height:34px;border-radius:50%;background:' + (u.grad || "#8b5cf6") + ';display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#fff;flex-shrink:0;">' + (u.nama || "W")[0] + '</div>' +
-      '<div id="cmt-inp" contenteditable="true" role="textbox" enterkeyhint="send" data-ph="Tambah komentar..." style="flex:1;min-width:0;max-height:84px;overflow-y:auto;background:#201d30;border:1px solid rgba(167,139,250,.28);border-radius:20px;padding:8px 14px;color:#fff;font-size:14px;line-height:1.35;outline:none;word-break:break-word;white-space:pre-wrap;"></div>' +
-      '<button id="cmt-snd" type="button" class="btn-soft" style="padding:0 15px;height:38px;border-radius:99px;font-size:13px;font-weight:900;flex-shrink:0;">Kirim</button>' +
-    '</div></div>';
+  bg.style.cssText = "position:fixed;inset:0;z-index:9995;background:rgba(8,7,14,.62);display:flex;flex-direction:column;justify-content:flex-end;max-width:440px;margin:0 auto;opacity:0;transition:opacity .2s ease;";
+  bg.innerHTML = '<div id="nora-cmt-sheet" style="width:100%;height:74vh;max-height:580px;background:#161422;border-top:1px solid rgba(167,139,250,.28);border-radius:22px 22px 0 0;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .24s cubic-bezier(.22,1,.36,1);box-shadow:0 -12px 36px rgba(0,0,0,.6);">' +
+    '<div style="padding:10px 16px 8px;border-bottom:1px solid rgba(167,139,250,.12);flex-shrink:0;"><div style="width:38px;height:4px;border-radius:99px;background:rgba(255,255,255,.22);margin:0 auto 8px;"></div><div style="display:flex;align-items:center;justify-content:space-between;"><span style="width:28px;"></span><span id="cmt-sheet-ttl" style="font-weight:900;font-size:14.5px;color:#f4f1fa;">Komentar</span><button id="cmt-sheet-cls" type="button" style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.08);border:none;color:#cbd5e1;font-size:14px;cursor:pointer;">✕</button></div></div>' +
+    '<div id="cmt-box" style="flex:1;min-height:0;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:12px;"></div>' +
+    '<div style="background:#12101c;border-top:1px solid rgba(167,139,250,.14);flex-shrink:0;"><div id="cmt-rep-bar" style="display:none;align-items:center;justify-content:space-between;padding:6px 14px;background:rgba(167,139,250,.12);font-size:12px;color:#e9d5ff;"></div><div style="display:flex;align-items:center;gap:8px;padding:9px 12px calc(10px + env(safe-area-inset-bottom, 0px));"><div style="width:34px;height:34px;border-radius:50%;background:' + (u.grad || "#8b5cf6") + ';display:flex;align-items:center;justify-content:center;font-weight:900;font-size:14px;color:#fff;flex-shrink:0;">' + (u.nama || "W")[0] + '</div><div id="cmt-inp" contenteditable="true" role="textbox" enterkeyhint="send" data-ph="Tambah komentar..." style="flex:1;min-width:0;max-height:84px;overflow-y:auto;background:#201d30;border:1px solid rgba(167,139,250,.28);border-radius:20px;padding:8px 14px;color:#fff;font-size:14px;line-height:1.35;outline:none;word-break:break-word;white-space:pre-wrap;"></div><button id="cmt-snd" type="button" class="btn-soft" style="padding:0 15px;height:38px;border-radius:99px;font-size:13px;font-weight:900;flex-shrink:0;">Kirim</button></div></div></div>';
   document.body.appendChild(bg);
   const inpEl = document.getElementById("cmt-inp");
   if (inpEl) Object.defineProperty(inpEl, "value", { get() { return (this.innerText || "").replace(/\u00a0/g, " "); }, set(v) { this.textContent = v || ""; } });
-  const sheet = document.getElementById("nora-cmt-sheet");
-  void bg.offsetWidth;
-  bg.style.opacity = "1";
-  if (sheet) sheet.style.transform = "translateY(0)";
-  const tutup = () => {
-    if (esCmt) { try { esCmt.close(); } catch (e) {} esCmt = null; }
-    bg.style.opacity = "0"; if (sheet) sheet.style.transform = "translateY(100%)";
-    setTimeout(() => bg.remove(), 220);
-  };
-  bg.onclick = (e) => { if (e.target === bg) tutup(); };
-  document.getElementById("cmt-sheet-cls").onclick = tutup;
+  const sheet = document.getElementById("nora-cmt-sheet"); void bg.offsetWidth; bg.style.opacity = "1"; if (sheet) sheet.style.transform = "translateY(0)";
+  const tutup = () => { window._noraReplyTarget = null; if (esCmt) { try { esCmt.close(); } catch (e) {} esCmt = null; } bg.style.opacity = "0"; if (sheet) sheet.style.transform = "translateY(100%)"; setTimeout(() => bg.remove(), 220); };
+  bg.onclick = (e) => { if (e.target === bg) tutup(); }; document.getElementById("cmt-sheet-cls").onclick = tutup;
   const renderList = (arr) => {
-    const box = document.getElementById("cmt-box"), ttl = document.getElementById("cmt-sheet-ttl");
-    if (!box) return;
-    if (ttl) ttl.textContent = NORA_POSTS_MOD._fmtNum(arr.length) + " Komentar";
-    document.querySelectorAll("#np-cmt-" + pid + " .np-ccnt").forEach(el => { el.textContent = NORA_POSTS_MOD._fmtNum(arr.length); });
+    const box = document.getElementById("cmt-box"), ttl = document.getElementById("cmt-sheet-ttl"); if (!box) return;
+    let totalAll = arr.length; arr.forEach(c => { totalAll += Object.keys(c.replies || {}).length; });
+    if (ttl) ttl.textContent = NORA_POSTS_MOD._fmtNum(totalAll) + " Komentar";
+    document.querySelectorAll("#np-cmt-" + pid + " .np-ccnt").forEach(el => { el.textContent = NORA_POSTS_MOD._fmtNum(totalAll); });
     box.innerHTML = arr.length ? arr.map(c => {
-      const jam = c.ts ? new Date(c.ts).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
-      const uidSafe = String(c.uid || "").replace(/[^a-zA-Z0-9_]/g, "");
-      const cidSafe = String(c.id || "").replace(/[^a-zA-Z0-9_]/g, "");
-      const lkObj = c.likes || {}, lkCnt = Object.keys(lkObj).length, lkMe = !!lkObj[u.id];
-      return '<div style="display:flex;align-items:flex-start;gap:9px;">' +
-        '<div onclick="if(window.NORA_PROFILE_MOD)NORA_PROFILE_MOD.bukaProfilWarga(\'' + uidSafe + '\')" style="cursor:pointer;width:32px;height:32px;border-radius:50%;background:#2d2747;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#e9d5ff;flex-shrink:0;">' + (c.nama || "W")[0] + '</div>' +
-        '<div style="flex:1;min-width:0;background:#1e1b2e;border:1px solid rgba(167,139,250,.12);padding:8px 11px;border-radius:14px;">' +
-          '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span style="font-weight:900;font-size:12.5px;color:#f9a8d4;">' + (c.nama || "Warga") + '</span><span style="font-size:10.5px;color:#8e87ad;">' + jam + '</span></div>' +
-          '<div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:2px;">' +
-            '<div style="flex:1;min-width:0;font-size:13.5px;color:#f4f1fa;line-height:1.4;word-break:break-word;">' + (c.text || "") + '</div>' +
-            '<button id="clike-' + cidSafe + '" data-liked="' + (lkMe ? "1" : "0") + '" data-cnt="' + lkCnt + '" type="button" onclick="NORA_POSTS_MOD.toggleLikeKomentar(\'' + pid + '\',\'' + cidSafe + '\')" style="display:inline-flex;align-items:center;gap:3px;background:none;border:none;color:' + (lkMe ? "#f472b6" : "#8e87ad") + ';font-size:11.5px;font-weight:800;padding:2px 4px;cursor:pointer;flex-shrink:0;">' + (lkMe ? NORA_SVG_IC.heartOn : NORA_SVG_IC.heartOff) + (lkCnt > 0 ? ' <span>' + NORA_POSTS_MOD._fmtNum(lkCnt) + '</span>' : '') + '</button>' +
-          '</div>' +
-        '</div></div>';
+      const jam = c.ts ? new Date(c.ts).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "", uidSafe = String(c.uid || "").replace(/[^a-zA-Z0-9_]/g, ""), cidSafe = String(c.id || "").replace(/[^a-zA-Z0-9_]/g, ""), namaSafe = String(c.nama || "Warga").replace(/'/g, "");
+      const lkObj = c.likes || {}, lkCnt = Object.keys(lkObj).length, lkMe = !!lkObj[u.id], reps = Object.values(c.replies || {}).sort((a, b) => (a.ts || 0) - (b.ts || 0)), isOpen = !!window._noraCmtOpenReps[cidSafe], repFmt = NORA_POSTS_MOD._fmtNum(reps.length);
+      const repsHtml = reps.length ? '<div style="margin-top:6px;padding-left:6px;"><button id="crep-btn-' + cidSafe + '" data-cnt="' + repFmt + '" type="button" onclick="NORA_POSTS_MOD.toggleBalasan(\'' + cidSafe + '\')" style="background:none;border:none;color:#a78bfa;font-size:12px;font-weight:900;padding:2px 0;cursor:pointer;">' + (isOpen ? 'Sembunyikan balasan ▴' : '── Lihat ' + repFmt + ' balasan ▾') + '</button><div id="crep-list-' + cidSafe + '" style="display:' + (isOpen ? 'flex' : 'none') + ';flex-direction:column;gap:8px;margin-top:8px;padding-left:10px;border-left:2px solid rgba(167,139,250,.22);">' + reps.map(rp => {
+        const rJam = rp.ts ? new Date(rp.ts).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "", rUid = String(rp.uid || "").replace(/[^a-zA-Z0-9_]/g, ""), ridSafe = String(rp.id || "").replace(/[^a-zA-Z0-9_]/g, ""), rLkObj = rp.likes || {}, rLkCnt = Object.keys(rLkObj).length, rLkMe = !!rLkObj[u.id];
+        return '<div style="display:flex;align-items:flex-start;gap:8px;"><div onclick="if(window.NORA_PROFILE_MOD)NORA_PROFILE_MOD.bukaProfilWarga(\'' + rUid + '\')" style="cursor:pointer;width:26px;height:26px;border-radius:50%;background:#26213d;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;color:#e9d5ff;flex-shrink:0;">' + (rp.nama || "W")[0] + '</div><div style="flex:1;min-width:0;background:#191626;padding:7px 10px;border-radius:12px;"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span style="font-weight:900;font-size:12px;color:#7dd3fc;">' + (rp.nama || "Warga") + '</span><span style="font-size:10px;color:#8e87ad;">' + rJam + '</span></div><div style="display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:2px;"><div style="flex:1;min-width:0;font-size:13px;color:#f4f1fa;line-height:1.38;word-break:break-word;">' + (rp.text || "") + '</div><button id="clike-' + ridSafe + '" data-liked="' + (rLkMe ? "1" : "0") + '" data-cnt="' + rLkCnt + '" type="button" onclick="NORA_POSTS_MOD.toggleLikeKomentar(\'' + pid + '\',\'' + cidSafe + '\',\'' + ridSafe + '\')" style="display:inline-flex;align-items:center;gap:3px;background:none;border:none;color:' + (rLkMe ? "#f472b6" : "#8e87ad") + ';font-size:11px;font-weight:800;padding:1px 3px;cursor:pointer;flex-shrink:0;">' + (rLkMe ? NORA_SVG_IC.heartOn : NORA_SVG_IC.heartOff) + (rLkCnt > 0 ? ' <span>' + NORA_POSTS_MOD._fmtNum(rLkCnt) + '</span>' : '') + '</button></div></div></div>';
+      }).join("") + '</div></div>' : '';
+      return '<div style="display:flex;align-items:flex-start;gap:9px;"><div onclick="if(window.NORA_PROFILE_MOD)NORA_PROFILE_MOD.bukaProfilWarga(\'' + uidSafe + '\')" style="cursor:pointer;width:32px;height:32px;border-radius:50%;background:#2d2747;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#e9d5ff;flex-shrink:0;">' + (c.nama || "W")[0] + '</div><div style="flex:1;min-width:0;"><div style="background:#1e1b2e;border:1px solid rgba(167,139,250,.12);padding:8px 11px;border-radius:14px;"><div style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span style="font-weight:900;font-size:12.5px;color:#f9a8d4;">' + (c.nama || "Warga") + '</span><span style="font-size:10.5px;color:#8e87ad;">' + jam + '</span></div><div style="display:flex;align-items:flex-end;justify-content:space-between;gap:8px;margin-top:2px;"><div style="flex:1;min-width:0;font-size:13.5px;color:#f4f1fa;line-height:1.4;word-break:break-word;">' + (c.text || "") + '</div><button id="clike-' + cidSafe + '" data-liked="' + (lkMe ? "1" : "0") + '" data-cnt="' + lkCnt + '" type="button" onclick="NORA_POSTS_MOD.toggleLikeKomentar(\'' + pid + '\',\'' + cidSafe + '\')" style="display:inline-flex;align-items:center;gap:3px;background:none;border:none;color:' + (lkMe ? "#f472b6" : "#8e87ad") + ';font-size:11.5px;font-weight:800;padding:2px 4px;cursor:pointer;flex-shrink:0;">' + (lkMe ? NORA_SVG_IC.heartOn : NORA_SVG_IC.heartOff) + (lkCnt > 0 ? ' <span>' + NORA_POSTS_MOD._fmtNum(lkCnt) + '</span>' : '') + '</button></div></div><div style="display:flex;align-items:center;gap:12px;padding:3px 6px 0;"><button type="button" onclick="NORA_POSTS_MOD.setBalasKomentar(\'' + cidSafe + '\',\'' + namaSafe + '\')" style="background:none;border:none;color:#94a3b8;font-size:11.5px;font-weight:800;padding:0;cursor:pointer;">Balas</button></div>' + repsHtml + '</div></div>';
     }).join("") : '<div style="text-align:center;padding:34px 16px;color:#8e87ad;font-size:13px;">Belum ada komentar.<br>Jadilah yang pertama berkomentar!</div>';
-    box.scrollTop = box.scrollHeight;
   };
-  let curArr = window._noraCmtCache[pid] || [];
-  if (curArr.length) renderList(curArr);
-  else { const b0 = document.getElementById("cmt-box"); if (b0) b0.innerHTML = '<div style="text-align:center;padding:24px;color:#8e87ad;font-size:13px;">Memuat komentar...</div>'; }
-  const muat = async () => {
-    try {
-      const r = await fetch(FB_POST + "/posts/" + pid + "/comments.json?t=" + Date.now(), { cache: "no-store" });
-      curArr = Object.values((await r.json()) || {}).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-      window._noraCmtCache[pid] = curArr;
-      renderList(curArr);
-    } catch (e) {}
-  };
+  let curArr = window._noraCmtCache[pid] || []; if (curArr.length) renderList(curArr); else { const b0 = document.getElementById("cmt-box"); if (b0) b0.innerHTML = '<div style="text-align:center;padding:24px;color:#8e87ad;font-size:13px;">Memuat komentar...</div>'; }
+  const muat = async () => { try { const r = await fetch(FB_POST + "/posts/" + pid + "/comments.json?t=" + Date.now(), { cache: "no-store" }); curArr = Object.values((await r.json()) || {}).sort((a, b) => (a.ts || 0) - (b.ts || 0)); window._noraCmtCache[pid] = curArr; renderList(curArr); } catch (e) {} };
   await muat();
-  try {
-    esCmt = new EventSource(FB_POST + "/posts/" + pid + "/comments.json");
-    esCmt.addEventListener("put", () => muat());
-    esCmt.addEventListener("patch", () => muat());
-  } catch (e) {}
+  try { esCmt = new EventSource(FB_POST + "/posts/" + pid + "/comments.json"); esCmt.addEventListener("put", () => muat()); esCmt.addEventListener("patch", () => muat()); } catch (e) {}
   const kirimKomentar = async () => {
-    const inp = document.getElementById("cmt-inp");
-    const txt = inp ? inp.value.trim() : ""; if (!txt) return;
-    inp.value = "";
-    const cid = "c_" + Date.now(), item = { id: cid, uid: u.id, nama: u.nama, text: txt, likes: {}, ts: Date.now() };
-    curArr = [...curArr, item];
-    window._noraCmtCache[pid] = curArr;
-    renderList(curArr);
-    await fetch(FB_POST + "/posts/" + pid + "/comments/" + cid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(item) }).catch(() => {});
+    const inp = document.getElementById("cmt-inp"), txt = inp ? inp.value.trim() : ""; if (!txt) return; inp.value = "";
+    const repT = window._noraReplyTarget; window._noraReplyTarget = null; const bar = document.getElementById("cmt-rep-bar"); if (bar) bar.style.display = "none"; if (inp) inp.dataset.ph = "Tambah komentar...";
+    if (repT && repT.cid) { const rid = "r_" + Date.now(), rItem = { id: rid, uid: u.id, nama: u.nama, text: txt, likes: {}, ts: Date.now() }; window._noraCmtOpenReps[repT.cid] = true; curArr = curArr.map(c => c.id === repT.cid ? Object.assign({}, c, { replies: Object.assign({}, c.replies || {}, { [rid]: rItem }) }) : c); window._noraCmtCache[pid] = curArr; renderList(curArr); await fetch(FB_POST + "/posts/" + pid + "/comments/" + repT.cid + "/replies/" + rid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(rItem) }).catch(() => {}); }
+    else { const cid = "c_" + Date.now(), item = { id: cid, uid: u.id, nama: u.nama, text: txt, likes: {}, replies: {}, ts: Date.now() }; curArr = [...curArr, item]; window._noraCmtCache[pid] = curArr; renderList(curArr); const box = document.getElementById("cmt-box"); if (box) box.scrollTop = box.scrollHeight; await fetch(FB_POST + "/posts/" + pid + "/comments/" + cid + ".json", { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify(item) }).catch(() => {}); }
   };
-  document.getElementById("cmt-snd").onclick = kirimKomentar;
-  document.getElementById("cmt-inp").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); kirimKomentar(); } };
+  document.getElementById("cmt-snd").onclick = kirimKomentar; document.getElementById("cmt-inp").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); kirimKomentar(); } };
 };
 window.NORA_POSTS_MOD.kirimGiftPost = (tid, tnama) => {
   const u = NORA_APP.getUser(); if (!u) return;
