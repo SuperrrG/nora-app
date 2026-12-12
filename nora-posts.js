@@ -67,17 +67,34 @@ window.NORA_POSTS_MOD._renderCard = (pt, u) => {
     (pt.text ? '<div style="font-size:14.5px;color:#f4f1fa;line-height:1.45;margin-bottom:' + (pt.img ? "9px" : "4px") + ';white-space:pre-line;">' + pt.text + '</div>' : '') +
     (pt.img ? '<img src="' + pt.img + '" style="width:100%;max-height:290px;object-fit:cover;border-radius:14px;margin-bottom:6px;">' : '') +
     '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding-top:8px;margin-top:6px;border-top:1px solid rgba(167,139,250,.12);text-align:center;">' +
-      '<button onclick="NORA_POSTS_MOD.toggleLike(\'' + pt.id + '\',' + (liked ? "true" : "false") + ')" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:none;color:' + (liked ? "#f472b6" : "#a59ec2") + ';font-size:12.5px;font-weight:800;cursor:pointer;">' + (liked ? NORA_SVG_IC.heartOn : NORA_SVG_IC.heartOff) + ' ' + lCnt + '</button>' +
+      '<button id="np-like-' + pt.id + '" data-liked="' + (liked ? "1" : "0") + '" data-cnt="' + lCnt + '" onclick="NORA_POSTS_MOD.toggleLike(\'' + pt.id + '\')" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:none;color:' + (liked ? "#f472b6" : "#a59ec2") + ';font-size:12.5px;font-weight:800;cursor:pointer;transition:transform .14s ease;">' + (liked ? NORA_SVG_IC.heartOn : NORA_SVG_IC.heartOff) + ' <span class="np-lcnt">' + lCnt + '</span></button>' +
       '<button onclick="NORA_POSTS_MOD.bukaKomentar(\'' + pt.id + '\')" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:none;color:#cbd5e1;font-size:12.5px;font-weight:800;cursor:pointer;">' + NORA_SVG_IC.cmt + ' ' + cCnt + '</button>' +
       '<button onclick="NORA_POSTS_MOD.kirimGiftPost(\'' + pt.uid + '\',\'' + (pt.nama || "").replace(/'/g, "") + '\')" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:none;color:#fde68a;font-size:12.5px;font-weight:800;cursor:pointer;">' + NORA_SVG_IC.gift + ' Gift</button>' +
       '<button onclick="NORA_POSTS_MOD.bagikanPost(\'' + (pt.nama || "").replace(/'/g, "") + '\',\'' + (pt.text || "Foto di Nora").replace(/'/g, "").slice(0, 60) + '\')" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:none;color:#7dd3fc;font-size:12.5px;font-weight:800;cursor:pointer;">' + NORA_SVG_IC.share + ' Bagikan</button>' +
     '</div></div>';
 };
-window.NORA_POSTS_MOD.toggleLike = async (pid, isLiked) => {
-  const u = NORA_APP.getUser(); if (!u) return;
-  await fetch(FB_POST + "/posts/" + pid + "/likes/" + u.id + ".json", isLiked ? { method: "DELETE" } : { method: "PUT", headers: {"Content-Type":"application/json"}, body: "true" });
-  if (document.getElementById("np-feed-list")) NORA_POSTS_MOD.renderFeed(u);
-  if (document.getElementById("prof-my-posts")) NORA_POSTS_MOD.renderProfilSlot(u);
+window._noraPostLikeBusy = window._noraPostLikeBusy || {};
+window.NORA_POSTS_MOD.toggleLike = async (pid) => {
+  const u = NORA_APP.getUser(); if (!u || !pid) return;
+  if (window._noraPostLikeBusy[pid]) return;
+  window._noraPostLikeBusy[pid] = true;
+  const btns = document.querySelectorAll('#np-like-' + pid);
+  const first = btns[0];
+  const wasLiked = first ? first.dataset.liked === "1" : false;
+  const nextLiked = !wasLiked;
+  const nextCnt = Math.max(0, (first ? Number(first.dataset.cnt || 0) : 0) + (nextLiked ? 1 : -1));
+  btns.forEach(b => {
+    b.dataset.liked = nextLiked ? "1" : "0";
+    b.dataset.cnt = String(nextCnt);
+    b.style.color = nextLiked ? "#f472b6" : "#a59ec2";
+    b.style.transform = "scale(1.22)";
+    setTimeout(() => { b.style.transform = ""; }, 150);
+    b.innerHTML = (nextLiked ? NORA_SVG_IC.heartOn : NORA_SVG_IC.heartOff) + ' <span class="np-lcnt">' + nextCnt + '</span>';
+  });
+  try {
+    await fetch(FB_POST + "/posts/" + pid + "/likes/" + u.id + ".json", wasLiked ? { method: "DELETE" } : { method: "PUT", headers: {"Content-Type":"application/json"}, body: "true" });
+  } catch (e) {}
+  setTimeout(() => { window._noraPostLikeBusy[pid] = false; }, 350);
 };
 window.NORA_POSTS_MOD.bagikanPost = (nama, teks) => {
   const str = "✨ Postingan " + nama + " di Nora: \"" + teks + "\" — " + location.origin + location.pathname;
