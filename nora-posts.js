@@ -288,13 +288,8 @@ window.NORA_POSTS_MOD.bukaKomentar = async (pid) => {
   };
   document.getElementById("cmt-snd").onclick = kirimKomentar; document.getElementById("cmt-inp").onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); kirimKomentar(); } };
 };
-window.NORA_POSTS_MOD.kirimGiftPost = (tid, tnama) => {
-  const u = NORA_APP.getUser(); if (!u) return;
-  if (tid === u.id) return NORA_APP.noraAlert("Postingan Sendiri", "Warga lain dapat mengirim gift pada postinganmu!", "🎁");
-  const gifts = (window.NORA_CATALOG?.GIFTS || []).slice(0, 6);
-  const ov = NORA_APP.buatModalBase();
-  ov.innerHTML = '<div class="card" style="width:100%;max-width:355px;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><span style="font-weight:900;font-size:16px;">🎁 Kirim Gift ke ' + tnama + '</span><button onclick="document.getElementById(\'nora-modal\').remove()" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:none;color:#a59ec2;font-size:18px;">✕</button></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">' +
-    gifts.map(g => '<div onclick="NORA_POSTS_MOD._eksekusiGift(\'' + tid + '\',\'' + tnama + '\',\'' + g.id + '\')" style="background:#181526;border:1px solid rgba(167,139,250,.28);border-radius:14px;padding:10px 6px;text-align:center;cursor:pointer;"><div style="font-size:26px;">' + g.ikon + '</div><div style="font-size:12px;font-weight:900;margin-top:3px;">' + g.nama + '</div><div style="font-size:11px;color:#7dd3fc;font-weight:800;">💎 ' + Number(g.dm).toLocaleString("id-ID") + '</div></div>').join("") + '</div></div>';
+window.NORA_POSTS_MOD.kirimGiftPost = () => {
+  NORA_APP.noraAlert("Gift Postingan", "Fitur kirim Gift pada postingan saat ini sedang <b>Dalam Pengembangan</b>.", "🎁");
 };
 window.NORA_POSTS_MOD._eksekusiGift = async (tid, tnama, gid) => {
   const u = NORA_APP.getUser(), g = (window.NORA_CATALOG?.GIFTS || []).find(x => x.id === gid);
